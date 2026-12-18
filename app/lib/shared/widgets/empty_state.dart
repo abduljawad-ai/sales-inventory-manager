@@ -39,8 +39,9 @@ class EmptyState extends StatelessWidget {
                 const SizedBox(height: ShopTokens.sm),
                 Text(
                   message!,
-                  style: context.texts.bodyMedium
-                      ?.copyWith(color: colors.onSurfaceVariant),
+                  style: context.texts.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -92,8 +93,9 @@ class ErrorState extends StatelessWidget {
                 const SizedBox(height: ShopTokens.sm),
                 Text(
                   message!,
-                  style: context.texts.bodyMedium
-                      ?.copyWith(color: colors.onSurfaceVariant),
+                  style: context.texts.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -101,7 +103,9 @@ class ErrorState extends StatelessWidget {
                 const SizedBox(height: ShopTokens.lg),
                 OutlinedButton(
                   onPressed: onRetry,
-                  child: Text(retryLabel ?? AppLocalizations.of(context).tryAgain),
+                  child: Text(
+                    retryLabel ?? AppLocalizations.of(context).tryAgain,
+                  ),
                 ),
               ],
             ],

@@ -37,5 +37,162 @@
   "outOfStock": "Out of stock",
   "lowStock": "Low stock",
   "setupTitle": "Setup needed",
-  "setupMessage": "Start the app with SUPABASE_URL and SUPABASE_ANON_KEY. See the README."
+  "setupMessage": "Start the app with SUPABASE_URL and SUPABASE_ANON_KEY. See the README.",
+  "noInternetTryAgain": "No internet. Please try again when connected.",
+  "errUnitMaxStock": "A single phone can only have 1 in stock.",
+  "stockSearchHint": "Search by name or model",
+  "filterAll": "All",
+  "filterHidden": "Hidden",
+  "addProduct": "Add product",
+  "stockNoMatches": "No products match your search.",
+  "showAsGrid": "Show as grid",
+  "showAsList": "Show as list",
+  "newProductTitle": "Add product",
+  "editProductTitle": "Edit product",
+  "addPhoto": "Add photo",
+  "changePhoto": "Change photo",
+  "photoHint": "Take a photo or choose one",
+  "choosePhotoTitle": "Add a photo",
+  "photoFromCamera": "Take a photo",
+  "photoFromGallery": "Choose from gallery",
+  "photoFailed": "Could not open that photo. Please try again.",
+  "nameLabel": "Product name",
+  "categoryLabel": "Category",
+  "sellingPriceLabel": "Selling price",
+  "buyingPriceLabel": "Buying price",
+  "howManyLabel": "How many in stock",
+  "warnBelowLabel": "Warn me when stock is below",
+  "moreDetails": "More details",
+  "brandLabel": "Brand",
+  "compatibleModelsLabel": "Works with models",
+  "conditionLabel": "Condition",
+  "conditionNew": "New",
+  "conditionUsed": "Used",
+  "conditionRefurbished": "Refurbished",
+  "shelfLabel": "Shelf location",
+  "notesLabel": "Notes",
+  "oneUsedPhone": "This is one used phone",
+  "oneUsedPhoneHelp": "Use this for one phone. Stock is fixed at 1 and you can add its IMEI.",
+  "imeiLabel": "IMEI number (optional)",
+  "saveButton": "Save",
+  "saving": "Saving…",
+  "saveAndAddAnother": "Save & add another",
+  "copyLastProduct": "Copy last product",
+  "productSaved": "Product saved.",
+  "productSavedPhotoFailed": "Product saved, but the photo could not be uploaded. Open the product and add the photo again.",
+  "errNameRequired": "Please enter a product name.",
+  "errCategoryRequired": "Please choose a category.",
+  "errPriceRequired": "Please enter the selling price.",
+  "errPriceInvalid": "Please enter the selling price as a number.",
+  "errQtyRequired": "Please enter how many you have.",
+  "errQtyInvalid": "Please enter how many you have as a whole number.",
+  "errQtyNegative": "How many in stock cannot be less than 0.",
+  "errNumberInvalid": "Please enter a number.",
+  "errNumberNegative": "This number cannot be less than 0.",
+  "productNotFound": "Product not found.",
+  "inStockCount": "In stock: {count}",
+  "@inStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockHistory": "Stock history",
+  "noHistory": "No stock changes yet.",
+  "addStock": "Add stock",
+  "fixStockCount": "Fix stock count",
+  "hideProduct": "Hide product",
+  "showProduct": "Show product again",
+  "hiddenNotice": "This product is hidden. It does not show while selling.",
+  "hideConfirmTitle": "Hide this product?",
+  "hideConfirmBody": "It will not show while selling. You can show it again later.",
+  "editButton": "Edit",
+  "addStockHelp": "How many are you adding?",
+  "fixStockHelp": "How many do you have now?",
+  "noteOptional": "Note (optional)",
+  "stockUpdated": "Stock updated.",
+  "countFixed": "Stock count fixed.",
+  "productHidden": "Product hidden.",
+  "productShown": "Product is showing again.",
+  "moveInitial": "First stock",
+  "moveRestock": "Add stock",
+  "moveSale": "Sold",
+  "moveSaleVoid": "Sale cancelled",
+  "moveAdjustment": "Stock fixed",
+  "moveDamage": "Damaged",
+  "inStockToggle": "In stock",
+  "cartBar": "Cart ({count}) · {total} →",
+  "@cartBar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cartTitle": "Cart",
+  "cartEmpty": "Please add something to the cart first.",
+  "confirmSale": "Confirm sale",
+  "saleSaved": "Sale saved",
+  "saleSaving": "Saving sale…",
+  "paymentMethodLabel": "Payment method",
+  "customerNameLabel": "Customer name (optional)",
+  "customerPhoneLabel": "Customer phone (optional)",
+  "priceLabel": "Price",
+  "removeItem": "Remove",
+  "less": "Less",
+  "more": "More",
+  "notEnoughStock": "Not enough stock for {name} ({count} left).",
+  "@notEnoughStock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notEnoughStockSimple": "Not enough stock for {name}.",
+  "@notEnoughStockSimple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productUnavailable": "This product is no longer available.",
+  "paymentMethodsFailed": "Could not load payment methods. Please try again.",
+  "saleDetailTitle": "Sale",
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customerLabel": "Customer",
+  "totalLabel": "Total",
+  "saleNotFound": "Sale not found.",
+  "homeSalesToday": "Today's sales",
+  "homeSaleCount": "Number of sales",
+  "homeProfit": "Today's profit",
+  "homeLowStock": "Low stock items",
+  "liveActivity": "Live activity",
+  "noActivityYet": "Sales will show up here as they happen.",
+  "soldBelowPrice": "Sold below price",
+  "byPaymentTitle": "By payment method",
+  "byEmployeeTitle": "By employee",
+  "salesCount": "{count, plural, =1{1 sale} other{{count} sales}}",
+  "@salesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

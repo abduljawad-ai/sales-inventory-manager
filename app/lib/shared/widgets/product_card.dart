@@ -96,8 +96,11 @@ class _Thumb extends StatelessWidget {
     final colors = context.colors;
     final placeholder = ColoredBox(
       color: colors.surfaceContainerHigh,
-      child: Icon(Icons.inventory_2_outlined,
-          size: 40, color: colors.onSurfaceVariant),
+      child: Icon(
+        Icons.inventory_2_outlined,
+        size: 40,
+        color: colors.onSurfaceVariant,
+      ),
     );
     final u = url;
     if (u == null || u.isEmpty) return placeholder;

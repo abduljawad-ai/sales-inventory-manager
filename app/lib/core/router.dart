@@ -7,8 +7,11 @@ import '../features/auth/auth_providers.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/turned_off_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
+import '../features/inventory/product_detail_screen.dart';
+import '../features/inventory/product_form_screen.dart';
 import '../features/inventory/stock_screen.dart';
 import '../features/sales/my_sales_screen.dart';
+import '../features/sales/sale_detail_screen.dart';
 import '../features/sales/sales_screen.dart';
 import '../features/sales/sell_screen.dart';
 import '../features/settings/more_screen.dart';
@@ -45,10 +48,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         return isAdmin ? '/home' : '/sell';
       }
 
-      const adminPaths = {'/home', '/stock', '/sales', '/more'};
-      const employeePaths = {'/sell', '/my-sales'};
-      if (isAdmin && employeePaths.contains(loc)) return '/home';
-      if (!isAdmin && adminPaths.contains(loc)) return '/sell';
+      final adminPaths = {'/home', '/stock', '/sales', '/more'};
+      final employeePaths = {'/sell', '/my-sales'};
+      final inAdminArea =
+          adminPaths.contains(loc) ||
+          loc.startsWith('/stock/') ||
+          loc.startsWith('/sales/');
+      final inEmployeeArea =
+          employeePaths.contains(loc) || loc.startsWith('/my-sales/');
+      if (isAdmin && inEmployeeArea) return '/home';
+      if (!isAdmin && inAdminArea) return '/sell';
       return null;
     },
     routes: [
@@ -88,30 +97,71 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/home',
-              builder: (context, state) => const DashboardScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/stock',
-              builder: (context, state) => const StockScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/sales',
-              builder: (context, state) => const SalesScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/more',
-              builder: (context, state) => const MoreScreen(),
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/stock',
+                builder: (context, state) {
+                  final lowStock = state.uri.queryParameters['lowStock'] == '1';
+                  return StockScreen(
+                    key: ValueKey('stock-$lowStock'),
+                    initialLowStock: lowStock,
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) => const ProductFormScreen(),
+                  ),
+                  GoRoute(
+                    path: 'product/:id',
+                    builder: (context, state) => ProductDetailScreen(
+                      productId: state.pathParameters['id']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) => ProductFormScreen(
+                          productId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/sales',
+                builder: (context, state) => const SalesScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) =>
+                        SaleDetailScreen(saleId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/more',
+                builder: (context, state) => const MoreScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       StatefulShellRoute.indexedStack(
@@ -134,18 +184,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/sell',
-              builder: (context, state) => const SellScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/my-sales',
-              builder: (context, state) => const MySalesScreen(),
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/sell',
+                builder: (context, state) => const SellScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/my-sales',
+                builder: (context, state) => const MySalesScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) =>
+                        SaleDetailScreen(saleId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     ],

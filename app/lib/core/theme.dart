@@ -97,14 +97,28 @@ class ShopColors extends ThemeExtension<ShopColors> {
     return ShopColors(
       warning: Color.lerp(warning, other.warning, t)!,
       onWarning: Color.lerp(onWarning, other.onWarning, t)!,
-      warningContainer: Color.lerp(warningContainer, other.warningContainer, t)!,
-      onWarningContainer:
-          Color.lerp(onWarningContainer, other.onWarningContainer, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
+      onWarningContainer: Color.lerp(
+        onWarningContainer,
+        other.onWarningContainer,
+        t,
+      )!,
       success: Color.lerp(success, other.success, t)!,
       onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
-      successContainer: Color.lerp(successContainer, other.successContainer, t)!,
-      onSuccessContainer:
-          Color.lerp(onSuccessContainer, other.onSuccessContainer, t)!,
+      successContainer: Color.lerp(
+        successContainer,
+        other.successContainer,
+        t,
+      )!,
+      onSuccessContainer: Color.lerp(
+        onSuccessContainer,
+        other.onSuccessContainer,
+        t,
+      )!,
     );
   }
 }
@@ -228,8 +242,10 @@ class ShopTheme {
         filled: true,
         fillColor: scheme.surfaceContainerLowest,
         constraints: const BoxConstraints(minHeight: ShopTokens.tapTarget),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         labelStyle: textTheme.bodyMedium?.copyWith(
           color: scheme.onSurfaceVariant,
         ),
@@ -292,8 +308,9 @@ class ShopTheme {
         selectedColor: scheme.primaryContainer,
         disabledColor: scheme.surfaceContainer,
         labelStyle: textTheme.labelMedium,
-        secondaryLabelStyle:
-            textTheme.labelMedium?.copyWith(color: scheme.onPrimaryContainer),
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: scheme.onPrimaryContainer,
+        ),
         side: BorderSide(color: scheme.outlineVariant),
         shape: RoundedRectangleBorder(borderRadius: controlRadius),
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -334,14 +351,20 @@ class ShopTheme {
         backgroundColor: scheme.surfaceContainerLow,
         indicatorColor: scheme.primaryContainer,
         indicatorShape: RoundedRectangleBorder(borderRadius: controlRadius),
-        selectedIconTheme:
-            IconThemeData(size: 24, color: scheme.onPrimaryContainer),
-        unselectedIconTheme:
-            IconThemeData(size: 24, color: scheme.onSurfaceVariant),
-        selectedLabelTextStyle:
-            textTheme.labelLarge?.copyWith(color: scheme.onPrimaryContainer),
-        unselectedLabelTextStyle:
-            textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
+        selectedIconTheme: IconThemeData(
+          size: 24,
+          color: scheme.onPrimaryContainer,
+        ),
+        unselectedIconTheme: IconThemeData(
+          size: 24,
+          color: scheme.onSurfaceVariant,
+        ),
+        selectedLabelTextStyle: textTheme.labelLarge?.copyWith(
+          color: scheme.onPrimaryContainer,
+        ),
+        unselectedLabelTextStyle: textTheme.labelLarge?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
       tooltipTheme: TooltipThemeData(
@@ -349,12 +372,15 @@ class ShopTheme {
           color: scheme.inverseSurface,
           borderRadius: controlRadius,
         ),
-        textStyle: textTheme.bodyMedium?.copyWith(color: scheme.onInverseSurface),
+        textStyle: textTheme.bodyMedium?.copyWith(
+          color: scheme.onInverseSurface,
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: scheme.inverseSurface,
-        contentTextStyle:
-            textTheme.bodyMedium?.copyWith(color: scheme.onInverseSurface),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: scheme.onInverseSurface,
+        ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: controlRadius),
       ),

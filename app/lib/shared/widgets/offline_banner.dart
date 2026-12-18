@@ -18,13 +18,18 @@ class OfflineBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            Icon(Icons.cloud_off_outlined, size: 20, color: shop.onWarningContainer),
+            Icon(
+              Icons.cloud_off_outlined,
+              size: 20,
+              color: shop.onWarningContainer,
+            ),
             const SizedBox(width: ShopTokens.sm),
             Expanded(
               child: Text(
                 message,
-                style: context.texts.bodyMedium
-                    ?.copyWith(color: shop.onWarningContainer),
+                style: context.texts.bodyMedium?.copyWith(
+                  color: shop.onWarningContainer,
+                ),
               ),
             ),
           ],

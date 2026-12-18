@@ -7,6 +7,9 @@ app/build/
 app/.pub/
 app/windows/flutter/ephemeral/
 app/android/.gradle/
+app/android/build/
+app/android/app/.cxx/
+app/android/.kotlin/
 app/android/local.properties
 app/android/app/debug/
 app/android/app/profile/

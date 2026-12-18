@@ -122,4 +122,362 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupMessage =>
       'Start the app with SUPABASE_URL and SUPABASE_ANON_KEY. See the README.';
+
+  @override
+  String get noInternetTryAgain =>
+      'No internet. Please try again when connected.';
+
+  @override
+  String get errUnitMaxStock => 'A single phone can only have 1 in stock.';
+
+  @override
+  String get stockSearchHint => 'Search by name or model';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterHidden => 'Hidden';
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get stockNoMatches => 'No products match your search.';
+
+  @override
+  String get showAsGrid => 'Show as grid';
+
+  @override
+  String get showAsList => 'Show as list';
+
+  @override
+  String get newProductTitle => 'Add product';
+
+  @override
+  String get editProductTitle => 'Edit product';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get photoHint => 'Take a photo or choose one';
+
+  @override
+  String get choosePhotoTitle => 'Add a photo';
+
+  @override
+  String get photoFromCamera => 'Take a photo';
+
+  @override
+  String get photoFromGallery => 'Choose from gallery';
+
+  @override
+  String get photoFailed => 'Could not open that photo. Please try again.';
+
+  @override
+  String get nameLabel => 'Product name';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get sellingPriceLabel => 'Selling price';
+
+  @override
+  String get buyingPriceLabel => 'Buying price';
+
+  @override
+  String get howManyLabel => 'How many in stock';
+
+  @override
+  String get warnBelowLabel => 'Warn me when stock is below';
+
+  @override
+  String get moreDetails => 'More details';
+
+  @override
+  String get brandLabel => 'Brand';
+
+  @override
+  String get compatibleModelsLabel => 'Works with models';
+
+  @override
+  String get conditionLabel => 'Condition';
+
+  @override
+  String get conditionNew => 'New';
+
+  @override
+  String get conditionUsed => 'Used';
+
+  @override
+  String get conditionRefurbished => 'Refurbished';
+
+  @override
+  String get shelfLabel => 'Shelf location';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get oneUsedPhone => 'This is one used phone';
+
+  @override
+  String get oneUsedPhoneHelp =>
+      'Use this for one phone. Stock is fixed at 1 and you can add its IMEI.';
+
+  @override
+  String get imeiLabel => 'IMEI number (optional)';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get saveAndAddAnother => 'Save & add another';
+
+  @override
+  String get copyLastProduct => 'Copy last product';
+
+  @override
+  String get productSaved => 'Product saved.';
+
+  @override
+  String get productSavedPhotoFailed =>
+      'Product saved, but the photo could not be uploaded. Open the product and add the photo again.';
+
+  @override
+  String get errNameRequired => 'Please enter a product name.';
+
+  @override
+  String get errCategoryRequired => 'Please choose a category.';
+
+  @override
+  String get errPriceRequired => 'Please enter the selling price.';
+
+  @override
+  String get errPriceInvalid => 'Please enter the selling price as a number.';
+
+  @override
+  String get errQtyRequired => 'Please enter how many you have.';
+
+  @override
+  String get errQtyInvalid =>
+      'Please enter how many you have as a whole number.';
+
+  @override
+  String get errQtyNegative => 'How many in stock cannot be less than 0.';
+
+  @override
+  String get errNumberInvalid => 'Please enter a number.';
+
+  @override
+  String get errNumberNegative => 'This number cannot be less than 0.';
+
+  @override
+  String get productNotFound => 'Product not found.';
+
+  @override
+  String inStockCount(int count) {
+    return 'In stock: $count';
+  }
+
+  @override
+  String get stockHistory => 'Stock history';
+
+  @override
+  String get noHistory => 'No stock changes yet.';
+
+  @override
+  String get addStock => 'Add stock';
+
+  @override
+  String get fixStockCount => 'Fix stock count';
+
+  @override
+  String get hideProduct => 'Hide product';
+
+  @override
+  String get showProduct => 'Show product again';
+
+  @override
+  String get hiddenNotice =>
+      'This product is hidden. It does not show while selling.';
+
+  @override
+  String get hideConfirmTitle => 'Hide this product?';
+
+  @override
+  String get hideConfirmBody =>
+      'It will not show while selling. You can show it again later.';
+
+  @override
+  String get editButton => 'Edit';
+
+  @override
+  String get addStockHelp => 'How many are you adding?';
+
+  @override
+  String get fixStockHelp => 'How many do you have now?';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get stockUpdated => 'Stock updated.';
+
+  @override
+  String get countFixed => 'Stock count fixed.';
+
+  @override
+  String get productHidden => 'Product hidden.';
+
+  @override
+  String get productShown => 'Product is showing again.';
+
+  @override
+  String get moveInitial => 'First stock';
+
+  @override
+  String get moveRestock => 'Add stock';
+
+  @override
+  String get moveSale => 'Sold';
+
+  @override
+  String get moveSaleVoid => 'Sale cancelled';
+
+  @override
+  String get moveAdjustment => 'Stock fixed';
+
+  @override
+  String get moveDamage => 'Damaged';
+
+  @override
+  String get inStockToggle => 'In stock';
+
+  @override
+  String cartBar(int count, String total) {
+    return 'Cart ($count) · $total →';
+  }
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String get cartEmpty => 'Please add something to the cart first.';
+
+  @override
+  String get confirmSale => 'Confirm sale';
+
+  @override
+  String get saleSaved => 'Sale saved';
+
+  @override
+  String get saleSaving => 'Saving sale…';
+
+  @override
+  String get paymentMethodLabel => 'Payment method';
+
+  @override
+  String get customerNameLabel => 'Customer name (optional)';
+
+  @override
+  String get customerPhoneLabel => 'Customer phone (optional)';
+
+  @override
+  String get priceLabel => 'Price';
+
+  @override
+  String get removeItem => 'Remove';
+
+  @override
+  String get less => 'Less';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String notEnoughStock(String name, int count) {
+    return 'Not enough stock for $name ($count left).';
+  }
+
+  @override
+  String notEnoughStockSimple(String name) {
+    return 'Not enough stock for $name.';
+  }
+
+  @override
+  String get productUnavailable => 'This product is no longer available.';
+
+  @override
+  String get paymentMethodsFailed =>
+      'Could not load payment methods. Please try again.';
+
+  @override
+  String get saleDetailTitle => 'Sale';
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerLabel => 'Customer';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get saleNotFound => 'Sale not found.';
+
+  @override
+  String get homeSalesToday => 'Today\'s sales';
+
+  @override
+  String get homeSaleCount => 'Number of sales';
+
+  @override
+  String get homeProfit => 'Today\'s profit';
+
+  @override
+  String get homeLowStock => 'Low stock items';
+
+  @override
+  String get liveActivity => 'Live activity';
+
+  @override
+  String get noActivityYet => 'Sales will show up here as they happen.';
+
+  @override
+  String get soldBelowPrice => 'Sold below price';
+
+  @override
+  String get byPaymentTitle => 'By payment method';
+
+  @override
+  String get byEmployeeTitle => 'By employee';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales',
+      one: '1 sale',
+    );
+    return '$_temp0';
+  }
 }

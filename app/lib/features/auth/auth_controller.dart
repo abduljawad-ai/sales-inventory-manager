@@ -19,9 +19,13 @@ class AuthController extends ChangeNotifier {
 
   final SupabaseClient _client;
   StreamSubscription<AuthState>? _sub;
+  final _profileChanges = StreamController<AppProfile?>.broadcast();
 
   AuthStatus _status = AuthStatus.unknown;
   AppProfile? _profile;
+
+  /// Emits the current profile (or null) whenever sign-in state changes.
+  Stream<AppProfile?> get profileChanges => _profileChanges.stream;
 
   AuthStatus get status => _status;
   AppProfile? get profile => _profile;
@@ -69,7 +73,7 @@ class AuthController extends ChangeNotifier {
         _setTurnedOff();
         return;
       }
-      _profile = AppProfile.fromMap(row);
+      _setProfile(AppProfile.fromMap(row));
       _status = AuthStatus.signedIn;
       notifyListeners();
     } catch (_) {
@@ -116,7 +120,7 @@ class AuthController extends ChangeNotifier {
         return null;
       }
 
-      _profile = AppProfile.fromMap(row);
+      _setProfile(AppProfile.fromMap(row));
       _status = AuthStatus.signedIn;
       notifyListeners();
       return null;
@@ -164,8 +168,13 @@ class AuthController extends ChangeNotifier {
     _setSignedOut();
   }
 
+  void _setProfile(AppProfile? profile) {
+    _profile = profile;
+    if (!_profileChanges.isClosed) _profileChanges.add(profile);
+  }
+
   void _setSignedOut() {
-    _profile = null;
+    _setProfile(null);
     if (_status != AuthStatus.signedOut) {
       _status = AuthStatus.signedOut;
       notifyListeners();
@@ -173,7 +182,7 @@ class AuthController extends ChangeNotifier {
   }
 
   void _setTurnedOff() {
-    _profile = null;
+    _setProfile(null);
     _status = AuthStatus.turnedOff;
     notifyListeners();
   }
@@ -181,6 +190,7 @@ class AuthController extends ChangeNotifier {
   @override
   void dispose() {
     _sub?.cancel();
+    _profileChanges.close();
     super.dispose();
   }
 }
