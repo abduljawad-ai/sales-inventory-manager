@@ -152,7 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showAsList => 'Show as list';
 
   @override
-  String get newProductTitle => 'Add product';
+  String get newProductTitle => 'New product';
 
   @override
   String get editProductTitle => 'Edit product';
@@ -194,7 +194,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howManyLabel => 'How many in stock';
 
   @override
-  String get warnBelowLabel => 'Warn me when stock is below';
+  String get warnBelowLabel => 'Warn below';
 
   @override
   String get moreDetails => 'More details';
@@ -479,5 +479,272 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 sale',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get liveLabel => 'Live';
+
+  @override
+  String get shopTimeLabel => 'Shop time (PKT)';
+
+  @override
+  String get shopFallback => 'My shop';
+
+  @override
+  String get viewStock => 'View stock →';
+
+  @override
+  String get viewAllSales => 'View all sales →';
+
+  @override
+  String acrossPaymentTypes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Across $count payment types',
+      one: 'Across 1 payment type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastSaleAt(String time) {
+    return 'Last sale $time';
+  }
+
+  @override
+  String get noSalesYet => 'No sales yet today';
+
+  @override
+  String marginToday(String percent) {
+    return '$percent% margin today';
+  }
+
+  @override
+  String productsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lowShort => 'low';
+
+  @override
+  String get outShort => 'out';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get viewGrid => 'Grid';
+
+  @override
+  String get inStockOnly => 'In stock only';
+
+  @override
+  String get sellHint => 'Tap any product to add to cart';
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get totalPaid => 'Total paid';
+
+  @override
+  String get itemsSold => 'Items sold';
+
+  @override
+  String qtyCount(int count) {
+    return 'Qty $count';
+  }
+
+  @override
+  String get paidAtCounter => 'Paid at counter';
+
+  @override
+  String get saleFixNotice =>
+      'Need to fix a mistake? Ask the owner to cancel this sale.';
+
+  @override
+  String get toggleDarkMode => 'Switch to dark mode';
+
+  @override
+  String get toggleLightMode => 'Switch to light mode';
+
+  @override
+  String get ownerAdminLabel => 'Owner · Admin';
+
+  @override
+  String get counterLabel => 'Counter';
+
+  @override
+  String get backLabel => 'Back';
+
+  @override
+  String todaySalesWithCount(int count) {
+    return 'Today\'s sales ($count)';
+  }
+
+  @override
+  String lowItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockSummary(int total, int low, int out) {
+    return '$total products · $low low stock · $out out of stock';
+  }
+
+  @override
+  String allCount(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String lowCount(int count) {
+    return 'Low ($count)';
+  }
+
+  @override
+  String outCount(int count) {
+    return 'Out ($count)';
+  }
+
+  @override
+  String hiddenCount(int count) {
+    return 'Hidden ($count)';
+  }
+
+  @override
+  String leftCount(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get singleUnit => '1 unit';
+
+  @override
+  String warnBelowShort(int count) {
+    return 'Warn below $count';
+  }
+
+  @override
+  String get inStockPill => 'In stock';
+
+  @override
+  String confirmSaleWithTotal(String total) {
+    return 'Confirm sale · $total';
+  }
+
+  @override
+  String listPricePrefix(String price) {
+    return 'List $price';
+  }
+
+  @override
+  String unitPricePrefix(String price) {
+    return 'Unit $price';
+  }
+
+  @override
+  String todaySalesRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Today · $count sales recorded',
+      one: 'Today · 1 sale recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayTotal => 'Today\'s total';
+
+  @override
+  String itemsSoldUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units',
+      one: '1 unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get waitingForInternet => 'Waiting for internet';
+
+  @override
+  String get backToStock => 'Back to Stock';
+
+  @override
+  String get productPhotoTitle => 'Product photo';
+
+  @override
+  String get pickImage => 'Pick image';
+
+  @override
+  String get moreDetailsOptional => 'More details (optional)';
+
+  @override
+  String get photoHelp =>
+      'Take or pick a clear photo so staff can spot the product fast.';
+
+  @override
+  String get sellForEmployeeLabel => 'Sell';
+
+  @override
+  String get saleLabel => 'Sale';
+
+  @override
+  String get clearCart => 'Clear';
+
+  @override
+  String mySalesSummary(int count) {
+    return 'Today · $count sales recorded';
+  }
+
+  @override
+  String get saleDetailBackTitle => 'Sale';
+
+  @override
+  String get moreAccountHelp => 'Your account and app information';
+
+  @override
+  String get noSalesSelected => 'Pick a sale to see the details';
+
+  @override
+  String get statusOk => 'OK';
+
+  @override
+  String get saveStock => 'Save stock';
+
+  @override
+  String lowStockSummary(Object count) {
+    return '$count low';
+  }
+
+  @override
+  String outOfStockSummary(Object count) {
+    return '$count out';
+  }
+
+  @override
+  String currentlyInStock(String name, int count) {
+    return '$name · Currently $count in stock';
   }
 }

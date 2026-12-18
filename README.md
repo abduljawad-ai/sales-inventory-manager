@@ -3,7 +3,7 @@
 Used-phone and spare-parts shop tracker. Flutter app (Android + Windows), Supabase backend.
 Total running cost: $0 (free tiers only, no payment card).
 
-**Plan:** `plan/part1.md` … `plan/part5.md` (single plan, read in order). Design system: `ui design/shopstock_design_system.md`.
+**Plan:** `plan/part1.md` … `plan/part5.md` (single plan, read in order). Design system: `ui design/shopstockv1/shopstock_design_system.md` ("Shopify Polaris Ledger").
 
 ## Layout
 
@@ -88,19 +88,21 @@ Stop the backend later with `npx supabase@latest stop`.
 - **Phase 3 admin stock (done):** Stock grid/list with live updates (Realtime + refresh on resume), search, category / low-stock / hidden filters; Add/Edit product (one scrolling screen, more-details section, one-phone toggle + IMEI, save & add another, copy last product); photo pipeline (pick, resize to 1024 + 256 thumb in a background isolate, upload to Storage, delete old files on replace); Product detail with buying price, stock history, Add stock / Fix count, Hide/Show product. Friendly plain-words errors for no internet / bad input.
 - **Phase 4 employee selling (done, online only):** Sell tab (search, category chips, In stock toggle, grid, stock badges), cart bar, checkout sheet (quantity stepper, editable price, payment method chips, optional customer name/phone/note), `record_sale` with generated `client_ref`, success check screen, My sales list + read-only sale detail, plain messages for no internet / not enough stock / product unavailable.
 - **Phase 5 live home (done):** Home tiles from `dashboard_summary` (today's sales, number of sales, today's profit, low-stock items → filtered Stock), live activity feed (Realtime, "Sold below price" chip, tap → sale detail), by-payment / by-employee splits, refetch on app resume.
-- **Preview tooling:** local Supabase config (`supabase/config.jsonc`), rerunnable local seed (`supabase/local_seed.sh`), Linux desktop + web dev preview targets. `flutter analyze` clean; 32 Flutter tests green.
-- **Still open before Demo 1 ships:** real free Supabase project (URL + anon key) with migrations applied + owner profile, Android APK build (needs Android cmdline-tools / licences accepted), Windows zip/window verification on an actual Windows machine, same-time live test on two devices.
+- **UI refresh (done):** "Shopify Polaris Ledger" design applied across the Demo 1 screens: new light/dark palette, card/input/pill styling, 228px Windows rail + compact Android top bar and bottom nav, themed pages (Home stat cards + live feed, Stock list/grid, Add product, Sell grid + cart bar/panel, Checkout, My sales, Sale detail, More, Login) and a persisted light/dark toggle.
+- **Preview tooling:** local Supabase config (`supabase/config.jsonc`), rerunnable local seed (`supabase/local_seed.sh`), Linux desktop + web dev preview targets. `flutter analyze` clean; 36 Flutter tests green.
+- **Cloud demo:** free Supabase project created (Mumbai) with migrations 0001–0003 applied, auth configured (public sign-ups off), owner + employee accounts and 5 demo products seeded. GitHub Actions workflow builds the Android release APK and Windows zip using repo variables `SUPABASE_URL` / `SUPABASE_ANON_KEY`.
+- **Still open before Demo 1 ships:** same-time live test on two real devices (owner + employee), and planned transfer of the Supabase project / GitHub repo to the shop owner's accounts. Windows app needs a quick check on an actual Windows PC.
 
 ## Milestones (plan section 15)
 
 | Milestone | Phases | Status |
 |-----------|--------|--------|
-| Demo 1 | 0–5 | Phases 1–5 code complete and previewable; waiting on real Supabase project + Android/Windows build check |
+| Demo 1 | 0–5 | Built and cloud-connected; new UI applied; APK + Windows zip built via GitHub Actions; waiting on real-device live test |
 | Demo 2 | 6–7 | Not started (udhaar ledger, sales list, team, settings, CSV) |
 | Release | 8–9 | Not started (push, offline selling, installer) |
 
 ## Open setup items (need the human)
 
-- Create the Supabase project (needs account + owner email; free plan, no card) → then `supabase db push` / run migrations in order and set auth options (public sign-ups OFF, email confirmation OFF).
-- Create/name the private GitHub repo and push `main` (CI workflow is ready).
+- Real-device check of the Android APK + Windows zip (two devices signed in at once).
+- Handover: transfer the Supabase project and GitHub repo to the shop owner's accounts (Demo 1 is currently hosted under the builder's free account).
 - Create Firebase project (Spark, FCM only) — can wait until Phase 8.

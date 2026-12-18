@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens from `ui design/shopstock_design_system.md` ("Deep Teal Ledger").
+/// Design tokens from `ui design/shopstockv1/shopstock_design_system.md`
+/// ("Shopify Polaris Ledger").
 class ShopTokens {
   const ShopTokens._();
 
@@ -21,7 +22,8 @@ class ShopTokens {
 
   // Minimum tap target
   static const double tapTarget = 48;
-  static const double railWidth = 220;
+  static const double railWidth = 228;
+  static const double wideBreakpoint = 720;
 }
 
 /// Semantic colors that Material's [ColorScheme] does not carry.
@@ -47,25 +49,25 @@ class ShopColors extends ThemeExtension<ShopColors> {
   final Color onSuccessContainer;
 
   static const light = ShopColors(
-    warning: Color(0xFF9B4500),
+    warning: Color(0xFF895100),
     onWarning: Color(0xFFFFFFFF),
-    warningContainer: Color(0xFFFFDBCA),
-    onWarningContainer: Color(0xFF331200),
-    success: Color(0xFF006D30),
+    warningContainer: Color(0xFFFFDCBD),
+    onWarningContainer: Color(0xFF2C1600),
+    success: Color(0xFF006C50),
     onSuccess: Color(0xFFFFFFFF),
-    successContainer: Color(0xFF95F8A7),
-    onSuccessContainer: Color(0xFF00210A),
+    successContainer: Color(0xFF84F8CC),
+    onSuccessContainer: Color(0xFF002116),
   );
 
   static const dark = ShopColors(
-    warning: Color(0xFFFFB68E),
-    onWarning: Color(0xFF532200),
-    warningContainer: Color(0xFF763300),
-    onWarningContainer: Color(0xFFFFDBCA),
-    success: Color(0xFF79DB8D),
-    onSuccess: Color(0xFF003916),
-    successContainer: Color(0xFF005323),
-    onSuccessContainer: Color(0xFF95F8A7),
+    warning: Color(0xFFFFB86D),
+    onWarning: Color(0xFF492900),
+    warningContainer: Color(0xFF683C00),
+    onWarningContainer: Color(0xFFFFDCBD),
+    success: Color(0xFF67DBB1),
+    onSuccess: Color(0xFF003828),
+    successContainer: Color(0xFF00513C),
+    onSuccessContainer: Color(0xFF84F8CC),
   );
 
   @override
@@ -126,86 +128,94 @@ class ShopColors extends ThemeExtension<ShopColors> {
 class ShopTheme {
   const ShopTheme._();
 
-  static const Color _seed = Color(0xFF005154);
-
   static ThemeData light() => _build(Brightness.light);
 
   static ThemeData dark() => _build(Brightness.dark);
 
+  static ColorScheme _scheme(Brightness brightness) {
+    if (brightness == Brightness.light) {
+      return const ColorScheme(
+        brightness: Brightness.light,
+        primary: Color(0xFF00654B),
+        onPrimary: Color(0xFFFFFFFF),
+        primaryContainer: Color(0xFF008060),
+        onPrimaryContainer: Color(0xFFD6FFEB),
+        secondary: Color(0xFF5F5E5E),
+        onSecondary: Color(0xFFFFFFFF),
+        secondaryContainer: Color(0xFFE4E2E1),
+        onSecondaryContainer: Color(0xFF656464),
+        tertiary: Color(0xFF8F3F37),
+        onTertiary: Color(0xFFFFFFFF),
+        tertiaryContainer: Color(0xFFAE564D),
+        onTertiaryContainer: Color(0xFFFFF2F1),
+        error: Color(0xFFBA1C00),
+        onError: Color(0xFFFFFFFF),
+        errorContainer: Color(0xFFFFDAD3),
+        onErrorContainer: Color(0xFF8E1300),
+        surface: Color(0xFFF6FAFE),
+        onSurface: Color(0xFF181C1F),
+        surfaceDim: Color(0xFFD7DADF),
+        surfaceBright: Color(0xFFF6FAFE),
+        surfaceContainerLowest: Color(0xFFFFFFFF),
+        surfaceContainerLow: Color(0xFFF1F4F8),
+        surfaceContainer: Color(0xFFEBEEF3),
+        surfaceContainerHigh: Color(0xFFE5E8ED),
+        surfaceContainerHighest: Color(0xFFDFE3E7),
+        onSurfaceVariant: Color(0xFF3E4944),
+        outline: Color(0xFF6E7A73),
+        outlineVariant: Color(0xFFBDC9C2),
+        inverseSurface: Color(0xFF2D3134),
+        onInverseSurface: Color(0xFFEEF1F5),
+        inversePrimary: Color(0xFF75D9B3),
+      );
+    }
+    return const ColorScheme(
+      brightness: Brightness.dark,
+      primary: Color(0xFF75D9B3),
+      onPrimary: Color(0xFF003828),
+      primaryContainer: Color(0xFF008060),
+      onPrimaryContainer: Color(0xFFD6FFEB),
+      secondary: Color(0xFFC8C6C6),
+      onSecondary: Color(0xFF303030),
+      secondaryContainer: Color(0xFF474747),
+      onSecondaryContainer: Color(0xFFB6B5B4),
+      tertiary: Color(0xFFFFB4AB),
+      onTertiary: Color(0xFF5C1814),
+      tertiaryContainer: Color(0xFFAE564D),
+      onTertiaryContainer: Color(0xFFFFF2F1),
+      error: Color(0xFFFFB4A5),
+      onError: Color(0xFF650B00),
+      errorContainer: Color(0xFF8E1300),
+      onErrorContainer: Color(0xFFFFDAD3),
+      surface: Color(0xFF101417),
+      onSurface: Color(0xFFDFE3E7),
+      surfaceDim: Color(0xFF101417),
+      surfaceBright: Color(0xFF353A3D),
+      surfaceContainerLowest: Color(0xFF0A0F12),
+      surfaceContainerLow: Color(0xFF181C1F),
+      surfaceContainer: Color(0xFF1C2023),
+      surfaceContainerHigh: Color(0xFF262A2E),
+      surfaceContainerHighest: Color(0xFF313539),
+      onSurfaceVariant: Color(0xFFBDC9C2),
+      outline: Color(0xFF87948D),
+      outlineVariant: Color(0xFF3E4944),
+      inverseSurface: Color(0xFFDFE3E7),
+      onInverseSurface: Color(0xFF2D3134),
+      inversePrimary: Color(0xFF006C50),
+    );
+  }
+
   static ThemeData _build(Brightness brightness) {
     final isLight = brightness == Brightness.light;
-    final base = ColorScheme.fromSeed(seedColor: _seed, brightness: brightness);
-    final scheme = isLight
-        ? base.copyWith(
-            primary: const Color(0xFF005154),
-            onPrimary: const Color(0xFFFFFFFF),
-            primaryContainer: const Color(0xFF0F6B6E),
-            onPrimaryContainer: const Color(0xFF9CE9EC),
-            secondary: const Color(0xFFAC3400),
-            onSecondary: const Color(0xFFFFFFFF),
-            secondaryContainer: const Color(0xFFFD6B36),
-            onSecondaryContainer: const Color(0xFF5D1900),
-            tertiary: const Color(0xFF6F3B18),
-            onTertiary: const Color(0xFFFFFFFF),
-            tertiaryContainer: const Color(0xFF8C522D),
-            onTertiaryContainer: const Color(0xFFFFD3BB),
-            error: const Color(0xFFBA1A1A),
-            onError: const Color(0xFFFFFFFF),
-            errorContainer: const Color(0xFFFFDAD6),
-            onErrorContainer: const Color(0xFF93000A),
-            surface: const Color(0xFFF7FAF9),
-            onSurface: const Color(0xFF181C1C),
-            surfaceDim: const Color(0xFFD8DBDA),
-            surfaceBright: const Color(0xFFF7FAF9),
-            surfaceContainerLowest: const Color(0xFFFFFFFF),
-            surfaceContainerLow: const Color(0xFFF1F4F4),
-            surfaceContainer: const Color(0xFFECEEEE),
-            surfaceContainerHigh: const Color(0xFFE6E9E8),
-            surfaceContainerHighest: const Color(0xFFE0E3E3),
-            onSurfaceVariant: const Color(0xFF3F4949),
-            outline: const Color(0xFF6F7979),
-            outlineVariant: const Color(0xFFBEC9C8),
-            inverseSurface: const Color(0xFF2D3131),
-            onInverseSurface: const Color(0xFFEEF1F1),
-            inversePrimary: const Color(0xFF87D3D6),
-          )
-        : base.copyWith(
-            primary: const Color(0xFF87D3D6),
-            onPrimary: const Color(0xFF003738),
-            primaryContainer: const Color(0xFF0F6B6E),
-            onPrimaryContainer: const Color(0xFF9CE9EC),
-            secondary: const Color(0xFFFFB59D),
-            onSecondary: const Color(0xFF5D1800),
-            secondaryContainer: const Color(0xFFB43700),
-            onSecondaryContainer: const Color(0xFFFFD8CC),
-            tertiary: const Color(0xFFFFB68C),
-            onTertiary: const Color(0xFF512302),
-            tertiaryContainer: const Color(0xFF8C522D),
-            onTertiaryContainer: const Color(0xFFFFD3BB),
-            error: const Color(0xFFFFB4AB),
-            onError: const Color(0xFF690005),
-            errorContainer: const Color(0xFF93000A),
-            onErrorContainer: const Color(0xFFFFDAD6),
-            surface: const Color(0xFF101414),
-            onSurface: const Color(0xFFE0E3E3),
-            surfaceDim: const Color(0xFF101414),
-            surfaceBright: const Color(0xFF363A3A),
-            surfaceContainerLowest: const Color(0xFF0B0F0F),
-            surfaceContainerLow: const Color(0xFF181C1C),
-            surfaceContainer: const Color(0xFF1C2020),
-            surfaceContainerHigh: const Color(0xFF272B2B),
-            surfaceContainerHighest: const Color(0xFF323535),
-            onSurfaceVariant: const Color(0xFFBEC9C8),
-            outline: const Color(0xFF889393),
-            outlineVariant: const Color(0xFF3F4949),
-            inverseSurface: const Color(0xFFE0E3E3),
-            onInverseSurface: const Color(0xFF2D3131),
-            inversePrimary: const Color(0xFF0A696C),
-          );
-
+    final scheme = _scheme(brightness);
     final textTheme = _buildTextTheme(scheme);
     final controlRadius = BorderRadius.circular(ShopTokens.radiusControl);
-    final cardRadius = BorderRadius.circular(ShopTokens.radiusCard);
+    final cardRad = BorderRadius.circular(ShopTokens.radiusCard);
+    // Cards sit on `surface-container-lowest` in light mode and on
+    // `surface-container-low` in dark mode (design system elevation rule).
+    final cardColor = isLight
+        ? scheme.surfaceContainerLowest
+        : scheme.surfaceContainerLow;
 
     return ThemeData(
       useMaterial3: true,
@@ -217,20 +227,39 @@ class ShopTheme {
       splashFactory: InkSparkle.splashFactory,
       visualDensity: VisualDensity.standard,
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
+        backgroundColor: scheme.surfaceContainerLow,
         foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.titleMedium,
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainerLowest,
+        color: cardColor,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: cardRadius,
+          borderRadius: cardRad,
           side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: cardColor,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ShopTokens.radiusLarge),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: cardColor,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: cardColor,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(ShopTokens.radiusLarge),
+          ),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -241,17 +270,22 @@ class ShopTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerLowest,
-        constraints: const BoxConstraints(minHeight: ShopTokens.tapTarget),
+        constraints: const BoxConstraints(minHeight: 44),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
+          horizontal: 12,
           vertical: 12,
         ),
-        labelStyle: textTheme.bodyMedium?.copyWith(
+        labelStyle: textTheme.labelMedium?.copyWith(
           color: scheme.onSurfaceVariant,
+        ),
+        floatingLabelStyle: textTheme.labelMedium?.copyWith(
+          color: scheme.primary,
         ),
         hintStyle: textTheme.bodyMedium?.copyWith(
           color: scheme.onSurfaceVariant,
         ),
+        prefixIconColor: scheme.onSurfaceVariant,
+        suffixIconColor: scheme.onSurfaceVariant,
         border: OutlineInputBorder(
           borderRadius: controlRadius,
           borderSide: BorderSide(color: scheme.outlineVariant),
@@ -282,17 +316,18 @@ class ShopTheme {
           disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.38),
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(borderRadius: controlRadius),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(ShopTokens.tapTarget, ShopTokens.tapTarget),
           foregroundColor: scheme.onSurface,
+          backgroundColor: isLight ? scheme.surfaceContainerLowest : null,
           side: BorderSide(color: scheme.outlineVariant),
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(borderRadius: controlRadius),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -305,14 +340,14 @@ class ShopTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: scheme.surfaceContainerLowest,
-        selectedColor: scheme.primaryContainer,
+        selectedColor: scheme.primary,
         disabledColor: scheme.surfaceContainer,
-        labelStyle: textTheme.labelMedium,
+        labelStyle: textTheme.labelMedium?.copyWith(color: scheme.onSurface),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
-          color: scheme.onPrimaryContainer,
+          color: scheme.onPrimary,
         ),
         side: BorderSide(color: scheme.outlineVariant),
-        shape: RoundedRectangleBorder(borderRadius: controlRadius),
+        shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 4),
         showCheckmark: false,
       ),
@@ -321,46 +356,47 @@ class ShopTheme {
         minTileHeight: ShopTokens.tapTarget,
         shape: RoundedRectangleBorder(borderRadius: controlRadius),
         titleTextStyle: textTheme.titleMedium,
-        subtitleTextStyle: textTheme.bodyMedium?.copyWith(
+        subtitleTextStyle: textTheme.labelMedium?.copyWith(
           color: scheme.onSurfaceVariant,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 68,
+        height: 64,
         backgroundColor: scheme.surfaceContainerLow,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: scheme.surfaceContainerHighest,
         indicatorShape: RoundedRectangleBorder(borderRadius: controlRadius),
         surfaceTintColor: Colors.transparent,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => textTheme.labelMedium?.copyWith(
+          (states) => textTheme.labelSmall?.copyWith(
             color: states.contains(WidgetState.selected)
-                ? scheme.onPrimaryContainer
+                ? scheme.primary
                 : scheme.onSurfaceVariant,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            size: 24,
+            size: 22,
             color: states.contains(WidgetState.selected)
-                ? scheme.onPrimaryContainer
+                ? scheme.primary
                 : scheme.onSurfaceVariant,
           ),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surfaceContainerLow,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: scheme.surfaceContainerHighest,
         indicatorShape: RoundedRectangleBorder(borderRadius: controlRadius),
-        selectedIconTheme: IconThemeData(
-          size: 24,
-          color: scheme.onPrimaryContainer,
-        ),
+        selectedIconTheme: IconThemeData(size: 22, color: scheme.primary),
         unselectedIconTheme: IconThemeData(
-          size: 24,
+          size: 22,
           color: scheme.onSurfaceVariant,
         ),
         selectedLabelTextStyle: textTheme.labelLarge?.copyWith(
-          color: scheme.onPrimaryContainer,
+          color: scheme.primary,
         ),
         unselectedLabelTextStyle: textTheme.labelLarge?.copyWith(
           color: scheme.onSurfaceVariant,
@@ -372,7 +408,7 @@ class ShopTheme {
           color: scheme.inverseSurface,
           borderRadius: controlRadius,
         ),
-        textStyle: textTheme.bodyMedium?.copyWith(
+        textStyle: textTheme.labelMedium?.copyWith(
           color: scheme.onInverseSurface,
         ),
       ),
@@ -520,7 +556,7 @@ class ShopTheme {
       weight: weight,
       height: 20 / 15,
       color: color ?? Theme.of(context).colorScheme.onSurface,
-    );
+    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
   }
 }
 
@@ -531,4 +567,6 @@ extension ShopThemeContext on BuildContext {
       Theme.of(this).extension<ShopColors>() ?? ShopColors.light;
 
   TextTheme get texts => Theme.of(this).textTheme;
+
+  bool get isWide => MediaQuery.sizeOf(this).width >= ShopTokens.wideBreakpoint;
 }

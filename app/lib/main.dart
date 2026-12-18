@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/env.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'core/theme_controller.dart';
 import 'l10n/gen/app_localizations.dart';
 
 Future<void> main() async {
@@ -20,7 +21,15 @@ Future<void> main() async {
     publishableKey: AppEnv.supabaseAnonKey,
   );
 
-  runApp(const ProviderScope(child: ShopStockApp()));
+  final themeController = ThemeController();
+  await themeController.init();
+
+  runApp(
+    ProviderScope(
+      overrides: [themeControllerProvider.overrideWithValue(themeController)],
+      child: const ShopStockApp(),
+    ),
+  );
 }
 
 class ShopStockApp extends ConsumerWidget {
@@ -29,15 +38,19 @@ class ShopStockApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    return MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      debugShowCheckedModeBanner: false,
-      theme: ShopTheme.light(),
-      darkTheme: ShopTheme.dark(),
-      themeMode: ThemeMode.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
+    final themeController = ref.watch(themeControllerProvider);
+    return ListenableBuilder(
+      listenable: themeController,
+      builder: (context, _) => MaterialApp.router(
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        debugShowCheckedModeBanner: false,
+        theme: ShopTheme.light(),
+        darkTheme: ShopTheme.dark(),
+        themeMode: themeController.mode,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     );
   }
 }

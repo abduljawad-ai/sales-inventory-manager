@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors.dart';
+import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
-import '../../core/formatters.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/product_card.dart';
 import '../inventory/inventory_providers.dart';
 import '../inventory/product_filters.dart';
 import 'checkout_sheet.dart';
 import 'sales_providers.dart';
 
-/// Employee Sell tab: search, category chips, in-stock toggle, product grid,
-/// cart bar and checkout sheet.
+/// Employee Sell tab: search, category pills, in-stock filter, photo-first
+/// product grid, cart bar / persistent cart panel and checkout.
 class SellScreen extends ConsumerStatefulWidget {
   const SellScreen({super.key});
 
@@ -60,79 +61,198 @@ class _SellScreenState extends ConsumerState<SellScreen> {
     final cart = ref.watch(cartProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navSell),
-        automaticallyImplyLeading: false,
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              ShopTokens.page,
-              ShopTokens.sm,
-              ShopTokens.page,
-              ShopTokens.sm,
-            ),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.stockSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).deleteButtonTooltip,
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-              ),
-              onChanged: (value) => setState(() => _query = value),
-            ),
-          ),
-          SizedBox(
-            height: 48,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: ShopTokens.page),
-              children: [
-                ChoiceChip(
-                  label: Text(l10n.filterAll),
-                  selected: _categoryId == null,
-                  onSelected: (_) => setState(() => _categoryId = null),
-                ),
-                for (final c in categories) ...[
-                  const SizedBox(width: ShopTokens.sm),
-                  ChoiceChip(
-                    label: Text(c.name),
-                    selected: _categoryId == c.id,
-                    onSelected: (_) => setState(
-                      () => _categoryId = _categoryId == c.id ? null : c.id,
+      backgroundColor: context.colors.surface,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final compact = width < 600;
+          final showPanel = width >= 1000;
+          final pad = compact ? 12.0 : ShopTokens.page;
+          final cartQty = {
+            for (final line in cart.lines) line.product.id: line.qty,
+          };
+
+          final searchField = TextField(
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.stockSearchHint,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).deleteButtonTooltip,
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
                     ),
-                  ),
-                ],
-                const SizedBox(width: ShopTokens.sm),
-                FilterChip(
-                  label: Text(l10n.inStockToggle),
-                  selected: _inStockOnly,
-                  onSelected: (v) => setState(() => _inStockOnly = v),
+            ),
+            onChanged: (value) => setState(() => _query = value),
+          );
+
+          final categoryPills = <Widget>[
+            FilterPill(
+              label: l10n.filterAll,
+              compact: compact,
+              selected: _categoryId == null,
+              onTap: () => setState(() => _categoryId = null),
+            ),
+            if (compact)
+              FilterPill(
+                label: l10n.inStockToggle,
+                compact: true,
+                selected: _inStockOnly,
+                icon: Icons.check_circle_outline,
+                onTap: () => setState(() => _inStockOnly = !_inStockOnly),
+              ),
+            for (final c in categories)
+              FilterPill(
+                label: c.name,
+                compact: compact,
+                selected: _categoryId == c.id,
+                onTap: () => setState(
+                  () => _categoryId = _categoryId == c.id ? null : c.id,
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: ShopTokens.sm),
-          Expanded(child: _buildGrid(context, l10n, productsAsync)),
-          if (!cart.isEmpty)
-            _CartBar(
-              label: l10n.cartBar(cart.itemCount, formatMoney(cart.total)),
-              onTap: () => showCheckoutSheet(context),
-            ),
-        ],
+              ),
+          ];
+
+          final filters = compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                      child: searchField,
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 44,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.symmetric(horizontal: pad),
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < categoryPills.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 6),
+                              categoryPills[i],
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        pad,
+                        ShopTokens.page,
+                        pad,
+                        ShopTokens.sm,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.navSell,
+                            style: context.texts.headlineLarge,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.sellHint,
+                            style: context.texts.bodyMedium?.copyWith(
+                              color: context.colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: pad),
+                      child: Row(
+                        children: [
+                          FilterPill(
+                            label: l10n.inStockOnly,
+                            selected: _inStockOnly,
+                            icon: Icons.check_circle_outline,
+                            onTap: () =>
+                                setState(() => _inStockOnly = !_inStockOnly),
+                          ),
+                          const SizedBox(width: ShopTokens.sm),
+                          Expanded(child: searchField),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: ShopTokens.sm),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: pad),
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < categoryPills.length; i++) ...[
+                            if (i > 0) const SizedBox(width: ShopTokens.sm),
+                            categoryPills[i],
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+
+          final grid = _buildGrid(
+            context,
+            l10n,
+            productsAsync,
+            cartQty,
+            compact: compact,
+            pad: pad,
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              filters,
+              const SizedBox(height: ShopTokens.sm),
+              Expanded(
+                child: showPanel
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: grid),
+                          const SizedBox(width: ShopTokens.md),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: ShopTokens.md,
+                              bottom: ShopTokens.md,
+                            ),
+                            child: SizedBox(
+                              width: 360,
+                              child: Card(
+                                margin: EdgeInsets.zero,
+                                clipBehavior: Clip.antiAlias,
+                                child: const CheckoutSheet(embedded: true),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : grid,
+              ),
+              if (!showPanel && !cart.isEmpty)
+                _CartBar(
+                  label: l10n.cartBar(cart.itemCount, formatMoney(cart.total)),
+                  checkoutLabel: l10n.checkoutTitle,
+                  onTap: () => showCheckoutSheet(context),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -141,7 +261,10 @@ class _SellScreenState extends ConsumerState<SellScreen> {
     BuildContext context,
     AppLocalizations l10n,
     AsyncValue<List<Product>> productsAsync,
-  ) {
+    Map<String, int> cartQty, {
+    required bool compact,
+    required double pad,
+  }) {
     if (!productsAsync.hasValue) {
       if (productsAsync.hasError) {
         return ErrorState(
@@ -181,27 +304,20 @@ class _SellScreenState extends ConsumerState<SellScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final columns = width >= 1400
-            ? 6
-            : width >= 1100
-            ? 5
-            : width >= 850
+        final columns = width >= 1000
             ? 4
-            : width >= 600
+            : width >= 740
+            ? 3
+            : width >= 480
             ? 3
             : 2;
         return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(
-            ShopTokens.page,
-            0,
-            ShopTokens.page,
-            ShopTokens.lg,
-          ),
+          padding: EdgeInsets.fromLTRB(pad, 0, compact ? pad : pad, 24),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            mainAxisSpacing: ShopTokens.md,
-            crossAxisSpacing: ShopTokens.md,
-            childAspectRatio: 0.68,
+            crossAxisCount: compact ? 2 : columns,
+            mainAxisSpacing: compact ? 8 : ShopTokens.md,
+            crossAxisSpacing: compact ? 8 : ShopTokens.md,
+            childAspectRatio: 0.8,
           ),
           itemCount: visible.length,
           itemBuilder: (context, i) {
@@ -211,6 +327,8 @@ class _SellScreenState extends ConsumerState<SellScreen> {
               thumbUrl: storage.publicUrl(p.thumbPath),
               outOfStockLabel: l10n.outOfStock,
               lowStockLabel: l10n.lowStock,
+              stockLabel: p.isUnit ? l10n.singleUnit : l10n.leftCount(p.qty),
+              cartQty: cartQty[p.id] ?? 0,
               onTap: () => _addToCart(context, p),
             );
           },
@@ -221,9 +339,14 @@ class _SellScreenState extends ConsumerState<SellScreen> {
 }
 
 class _CartBar extends StatelessWidget {
-  const _CartBar({required this.label, required this.onTap});
+  const _CartBar({
+    required this.label,
+    required this.checkoutLabel,
+    required this.onTap,
+  });
 
   final String label;
+  final String checkoutLabel;
   final VoidCallback onTap;
 
   @override
@@ -237,12 +360,36 @@ class _CartBar extends StatelessWidget {
           onTap: onTap,
           child: SizedBox(
             height: 56,
-            child: Center(
-              child: Text(
-                label,
-                style: context.texts.titleMedium?.copyWith(
-                  color: colors.onPrimary,
-                ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 20,
+                    color: colors.onPrimary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.labelLarge?.copyWith(
+                        color: colors.onPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    checkoutLabel,
+                    style: context.texts.labelMedium?.copyWith(
+                      color: colors.onPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(Icons.arrow_forward, size: 18, color: colors.onPrimary),
+                ],
               ),
             ),
           ),

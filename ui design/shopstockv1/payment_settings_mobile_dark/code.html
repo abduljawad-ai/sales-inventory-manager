@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Settings — ShopStock Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#00654B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#008060',
+        'light-on-primary-container': '#D6FFEB',
+        'light-secondary': '#5F5E5E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4E2E1',
+        'light-on-secondary-container': '#656464',
+        'light-tertiary': '#8F3F37',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#AE564D',
+        'light-on-tertiary-container': '#FFF2F1',
+        'light-error': '#BA1C00',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD3',
+        'light-on-error-container': '#8E1300',
+        'light-background': '#F6FAFE',
+        'light-on-background': '#181C1F',
+        'light-surface': '#F6FAFE',
+        'light-surface-dim': '#D7DADF',
+        'light-surface-bright': '#F6FAFE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F8',
+        'light-surface-container': '#EBEEF3',
+        'light-surface-container-high': '#E5E8ED',
+        'light-surface-container-highest': '#DFE3E7',
+        'light-on-surface': '#181C1F',
+        'light-surface-variant': '#D9E5DD',
+        'light-on-surface-variant': '#3E4944',
+        'light-outline': '#6E7A73',
+        'light-outline-variant': '#BDC9C2',
+        'light-inverse-surface': '#2D3134',
+        'light-inverse-on-surface': '#EEF1F5',
+        'light-inverse-primary': '#75D9B3',
+        'light-warning': '#895100',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCBD',
+        'light-on-warning-container': '#2C1600',
+        'light-success': '#006C50',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#84F8CC',
+        'light-on-success-container': '#002116',
+        'dark-primary': '#75D9B3',
+        'dark-on-primary': '#003828',
+        'dark-primary-container': '#008060',
+        'dark-on-primary-container': '#D6FFEB',
+        'dark-secondary': '#C8C6C6',
+        'dark-on-secondary': '#303030',
+        'dark-secondary-container': '#474747',
+        'dark-on-secondary-container': '#B6B5B4',
+        'dark-tertiary': '#FFB4AB',
+        'dark-on-tertiary': '#5C1814',
+        'dark-tertiary-container': '#AE564D',
+        'dark-on-tertiary-container': '#FFF2F1',
+        'dark-error': '#FFB4A5',
+        'dark-on-error': '#650B00',
+        'dark-error-container': '#8E1300',
+        'dark-on-error-container': '#FFDAD3',
+        'dark-background': '#101417',
+        'dark-on-background': '#DFE3E7',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#353A3D',
+        'dark-surface-container-lowest': '#0A0F12',
+        'dark-surface-container-low': '#181C1F',
+        'dark-surface-container': '#1C2023',
+        'dark-surface-container-high': '#262A2E',
+        'dark-surface-container-highest': '#313539',
+        'dark-on-surface': '#DFE3E7',
+        'dark-surface-variant': '#3E4944',
+        'dark-on-surface-variant': '#BDC9C2',
+        'dark-outline': '#87948D',
+        'dark-outline-variant': '#3E4944',
+        'dark-inverse-surface': '#DFE3E7',
+        'dark-inverse-on-surface': '#2D3134',
+        'dark-inverse-primary': '#006C50',
+        'dark-warning': '#FFB86D',
+        'dark-on-warning': '#492900',
+        'dark-warning-container': '#683C00',
+        'dark-on-warning-container': '#FFDCBD',
+        'dark-success': '#67DBB1',
+        'dark-on-success': '#003828',
+        'dark-success-container': '#00513C',
+        'dark-on-success-container': '#84F8CC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'page-margin': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Schibsted Grotesk"', 'sans-serif'],
+        'headline': ['"Schibsted Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'feed-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'feed-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background antialiased">
+  <div class="min-h-[884px] flex flex-col bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Contextual Top App Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 flex items-center justify-between gap-2">
+      <a href="../more-mobile-dark/More.html" class="inline-flex items-center gap-1 min-h-[44px] text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Back</span>
+      </a>
+
+      <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Payment methods</span>
+
+      <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:border-dark-outline-variant">
+        <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+      </button>
+    </header>
+
+    <!-- Compact Main Content -->
+    <main class="flex-1 px-3 py-3 flex flex-col gap-3">
+
+      <!-- Compact Header + Add Method -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface leading-tight">Payment methods</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">5 turned on at counter</p>
+        </div>
+        <button id="open-add-method" type="button" class="inline-flex items-center justify-center gap-1 min-h-[40px] px-3 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Add</span>
+        </button>
+      </div>
+
+      <!-- Save Confirmation Banner -->
+      <div id="save-banner" role="status" hidden class="px-3 py-2 rounded-md bg-light-success-container text-light-on-success-container dark:bg-dark-success-container dark:text-dark-on-success-container flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Payment settings saved.</span>
+      </div>
+
+      <!-- Counter Payment Options Card (All Single-Row) -->
+      <section aria-label="Available payment methods" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden">
+        <ul class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+
+          <!-- 1. Cash -->
+          <li class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded bg-light-surface-variant text-light-primary dark:bg-dark-surface-variant dark:text-dark-primary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">payments</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">Cash</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container dark:bg-dark-success-container dark:text-dark-on-success-container">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Default</span>
+                  </span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Always on</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Cash payment method" disabled class="w-[48px] h-[28px] rounded-full bg-light-primary dark:bg-dark-primary p-1 flex items-center justify-end opacity-70 cursor-not-allowed shrink-0">
+              <span class="w-5 h-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+
+          <!-- 2. JazzCash -->
+          <li class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded overflow-hidden inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 28 28" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" rx="4" fill="#C8102E"></rect><path d="M0 20 Q14 14 28 20 L28 28 L0 28 Z" fill="#FDB913" opacity="0.9"></path><text x="14" y="16.5" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="-0.5">JC</text></svg>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">JazzCash</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">0300-4128910</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="min-h-[36px] px-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+              </button>
+              <button type="button" role="switch" aria-checked="true" aria-label="Toggle JazzCash" data-toggle-switch class="w-[48px] h-[28px] rounded-full bg-light-primary dark:bg-dark-primary p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change">
+                <span class="w-5 h-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+              </button>
+            </div>
+          </li>
+
+          <!-- 3. Easypaisa -->
+          <li class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded overflow-hidden inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 28 28" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" rx="4" fill="#00A651"></rect><circle cx="21" cy="7" r="2.5" fill="#FFFFFF" opacity="0.35"></circle><text x="14" y="18" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="-0.5">ep</text></svg>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">Easypaisa</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">0345-8821045</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="min-h-[36px] px-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+              </button>
+              <button type="button" role="switch" aria-checked="true" aria-label="Toggle Easypaisa" data-toggle-switch class="w-[48px] h-[28px] rounded-full bg-light-primary dark:bg-dark-primary p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change">
+                <span class="w-5 h-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+              </button>
+            </div>
+          </li>
+
+          <!-- 4. Bank Transfer -->
+          <li class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded bg-light-surface-variant text-light-primary dark:bg-dark-surface-variant dark:text-dark-primary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">account_balance</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">Bank Transfer</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Meezan · 2910</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="min-h-[36px] px-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+              </button>
+              <button type="button" role="switch" aria-checked="true" aria-label="Toggle Bank Transfer" data-toggle-switch class="w-[48px] h-[28px] rounded-full bg-light-primary dark:bg-dark-primary p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change">
+                <span class="w-5 h-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+              </button>
+            </div>
+          </li>
+
+          <!-- 5. Udhaar (pay later) -->
+          <li class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded bg-light-warning-container text-light-secondary dark:bg-dark-secondary-container dark:text-dark-on-secondary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">Udhaar (pay later)</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Requires name &amp; phone</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Toggle Udhaar pay later" data-toggle-switch class="w-[48px] h-[28px] rounded-full bg-light-primary dark:bg-dark-primary p-1 flex items-center justify-end shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="w-5 h-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+
+          <!-- 6. Card / POS Machine -->
+          <li class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded bg-light-surface-container text-light-on-surface-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">credit_card</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">Card / POS Machine</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Off · Hidden at counter</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Toggle Card or POS Machine" data-toggle-switch class="w-[48px] h-[28px] rounded-full bg-light-outline-variant dark:bg-dark-outline-variant p-1 flex items-center justify-start shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="w-5 h-5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface"></span>
+            </button>
+          </li>
+
+        </ul>
+      </section>
+
+      <!-- Counter Default + Udhaar Rules Combined Compact Card -->
+      <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-3 flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="default-method" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Counter default method</label>
+          <select id="default-method" class="min-h-[44px] px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <option value="cash" selected>Cash</option>
+            <option value="jazzcash">JazzCash</option>
+            <option value="easypaisa">Easypaisa</option>
+            <option value="bank">Bank Transfer</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">Require name &amp; phone</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">For Udhaar sales</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" aria-label="Require customer name and phone for Udhaar" data-toggle-switch class="w-[48px] h-[28px] rounded-full bg-light-primary dark:bg-dark-primary p-1 flex items-center justify-end shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="w-5 h-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="udhaar-limit" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Warn when customer owes over (Rs)</label>
+          <input id="udhaar-limit" type="text" value="10,000" class="min-h-[44px] px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md tabular-nums">
+        </div>
+
+        <button id="save-settings-btn" type="button" class="min-h-[44px] px-4 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary w-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Save changes</span>
+        </button>
+      </article>
+
+    </main>
+
+    <!-- Persistent Mobile Bottom Navigation -->
+    <nav aria-label="Bottom navigation" class="sticky bottom-0 z-40 bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-1 py-0.5">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../admin-home-mobile-dark/AdminHome.html" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../stock-mobile-dark/Stock.html" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Stock</span>
+          </a>
+        </li>
+        <li>
+          <a href="../sales-mobile-dark/Sales.html" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Sales</span>
+          </a>
+        </li>
+        <li>
+          <a href="../udhaar-mobile-dark/Udhaar.html" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Udhaar</span>
+          </a>
+        </li>
+        <li>
+          <a href="../more-mobile-dark/More.html" aria-current="page" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary bg-light-surface-variant/60 dark:bg-dark-surface-variant/60">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">More</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <!-- Add Payment Method Modal -->
+  <div id="add-method-modal" role="dialog" aria-modal="true" aria-labelledby="add-method-title" hidden class="fixed inset-0 z-50 bg-light-on-surface/50 dark:bg-dark-background/70 flex items-center justify-center p-4">
+    <div class="w-full max-w-[340px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-4 flex flex-col gap-3">
+      <header class="flex flex-col gap-0.5">
+        <h2 id="add-method-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Add payment method</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Add a wallet or bank account for checkout.</p>
+      </header>
+      <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-1">
+          <label for="method-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Method name</label>
+          <input id="method-name" type="text" placeholder="e.g. SadaPay or HBL Bank" class="min-h-[44px] px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="method-account" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Account number or mobile</label>
+          <input id="method-account" type="text" placeholder="e.g. 0300-1234567" class="min-h-[44px] px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="close-add-method" type="button" class="min-h-[44px] px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Cancel</span>
+        </button>
+        <button id="confirm-add-method" type="button" class="min-h-[44px] px-3 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Add method</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      if (btn && icon) {
+        btn.addEventListener('click', function () {
+          const isDark = document.documentElement.classList.toggle('dark');
+          icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+      document.querySelectorAll('[data-toggle-switch]').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          const checked = sw.getAttribute('aria-checked') === 'true';
+          const next = !checked;
+          sw.setAttribute('aria-checked', String(next));
+          if (next) {
+            sw.classList.remove('bg-light-outline-variant', 'dark:bg-dark-outline-variant', 'justify-start');
+            sw.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'justify-end');
+          } else {
+            sw.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'justify-end');
+            sw.classList.add('bg-light-outline-variant', 'dark:bg-dark-outline-variant', 'justify-start');
+          }
+        });
+      });
+      const saveBtn = document.getElementById('save-settings-btn');
+      const saveBanner = document.getElementById('save-banner');
+      if (saveBtn && saveBanner) saveBtn.addEventListener('click', function () { saveBanner.hidden = false; });
+      const modal = document.getElementById('add-method-modal');
+      const openModal = document.getElementById('open-add-method');
+      const closeModal = document.getElementById('close-add-method');
+      const confirmModal = document.getElementById('confirm-add-method');
+      if (openModal && modal) openModal.addEventListener('click', function () { modal.hidden = false; });
+      if (closeModal && modal) closeModal.addEventListener('click', function () { modal.hidden = true; });
+      if (confirmModal && modal && saveBanner) confirmModal.addEventListener('click', function () { modal.hidden = true; saveBanner.hidden = false; });
+    })();
+  </script>
+
+
+</body></html>

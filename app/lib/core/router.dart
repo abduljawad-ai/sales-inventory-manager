@@ -72,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           final l10n = AppLocalizations.of(context);
           return AppShell(
             navigationShell: navigationShell,
+            location: state.uri.path,
             destinations: [
               AppDestination(
                 label: l10n.navHome,
@@ -90,8 +91,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               AppDestination(
                 label: l10n.navMore,
-                icon: Icons.more_horiz_outlined,
-                selectedIcon: Icons.more_horiz,
+                icon: Icons.tune,
+                selectedIcon: Icons.tune,
               ),
             ],
           );
@@ -169,6 +170,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           final l10n = AppLocalizations.of(context);
           return AppShell(
             navigationShell: navigationShell,
+            location: state.uri.path,
             destinations: [
               AppDestination(
                 label: l10n.navSell,

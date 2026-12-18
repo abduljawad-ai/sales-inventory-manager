@@ -43,7 +43,12 @@ void main() {
       'payment_methods': {'name': 'Cash'},
       'sold_by_profile': {'full_name': 'Ali'},
       'sale_items': [
-        {'product_name': 'Panel', 'qty': 1, 'unit_price': 4500, 'list_price': 4500},
+        {
+          'product_name': 'Panel',
+          'qty': 1,
+          'unit_price': 4500,
+          'list_price': 4500,
+        },
       ],
     });
     expect(normal.soldBelowPrice, isFalse);
@@ -57,8 +62,18 @@ void main() {
       'total': 800,
       'voided': false,
       'sale_items': [
-        {'product_name': 'Panel', 'qty': 1, 'unit_price': 800, 'list_price': 1000},
-        {'product_name': 'Port', 'qty': 2, 'unit_price': 200, 'list_price': 200},
+        {
+          'product_name': 'Panel',
+          'qty': 1,
+          'unit_price': 800,
+          'list_price': 1000,
+        },
+        {
+          'product_name': 'Port',
+          'qty': 2,
+          'unit_price': 200,
+          'list_price': 200,
+        },
       ],
     });
     expect(discounted.soldBelowPrice, isTrue);
@@ -71,7 +86,9 @@ void main() {
       'created_at': '2026-12-18T10:00:00Z',
       'total': 1000,
       'voided': true,
-      'payment_methods': [{'name': 'JazzCash'}],
+      'payment_methods': [
+        {'name': 'JazzCash'},
+      ],
       'sale_items': [
         {'product_name': 'Port', 'qty': 2, 'unit_price': 500},
       ],
@@ -88,7 +105,12 @@ void main() {
       'customer_name': 'Ahmed',
       'customer_phone': '03001234567',
       'sale_items': [
-        {'product_name': 'Port', 'qty': 2, 'unit_price': 500, 'list_price': 600},
+        {
+          'product_name': 'Port',
+          'qty': 2,
+          'unit_price': 500,
+          'list_price': 600,
+        },
       ],
     });
     expect(detail.customerName, 'Ahmed');
@@ -97,13 +119,13 @@ void main() {
 
   test('Product flags low stock and out of stock', () {
     Product p(int qty, {int threshold = 2}) => Product(
-          id: 'p',
-          name: 'Panel',
-          trackMode: TrackMode.quantity,
-          salePrice: 100,
-          qty: qty,
-          lowStockThreshold: threshold,
-        );
+      id: 'p',
+      name: 'Panel',
+      trackMode: TrackMode.quantity,
+      salePrice: 100,
+      qty: qty,
+      lowStockThreshold: threshold,
+    );
     expect(p(0).isOutOfStock, isTrue);
     expect(p(0).isLowStock, isTrue);
     expect(p(2).isLowStock, isTrue);

@@ -8,6 +8,7 @@ List<Product> filterProducts(
   String query = '',
   String? categoryId,
   bool lowStockOnly = false,
+  bool outOfStockOnly = false,
   bool hiddenOnly = false,
 }) {
   final q = query.trim().toLowerCase();
@@ -17,6 +18,7 @@ List<Product> filterProducts(
     if (hiddenOnly ? p.active : !p.active) continue;
     if (categoryId != null && p.categoryId != categoryId) continue;
     if (lowStockOnly && p.qty > p.lowStockThreshold) continue;
+    if (outOfStockOnly && p.qty > 0) continue;
     if (q.isNotEmpty) {
       final hay = [
         p.name,

@@ -219,7 +219,7 @@ class MySalesController extends AsyncNotifier<List<SaleSummary>> {
         .from('sales')
         .select(
           'id, created_at, total, voided, payment_methods(name), '
-          'sale_items(product_name, qty, unit_price)',
+          'sale_items(product_name, qty, unit_price, products(thumb_path))',
         )
         .eq('sold_by', userId)
         .gte('created_at', range.from.toIso8601String())
@@ -254,19 +254,20 @@ class MySalesController extends AsyncNotifier<List<SaleSummary>> {
 }
 
 /// Read-only detail for one sale (employee's own sale, enforced by RLS).
-final saleDetailProvider = FutureProvider.autoDispose.family<SaleDetail, String>(
-  (ref, id) async {
-    final client = ref.watch(supabaseProvider);
-    final row = await client
-        .from('sales')
-        .select(
-          'id, created_at, total, voided, customer_name, customer_phone, note, '
-          'payment_methods(name), '
-          'sale_items(product_name, qty, unit_price, list_price)',
-        )
-        .eq('id', id)
-        .maybeSingle();
-    if (row == null) throw StateError('sale_not_found');
-    return SaleDetail.fromMap(Map<String, dynamic>.from(row));
-  },
-);
+final saleDetailProvider = FutureProvider.autoDispose.family<SaleDetail, String>((
+  ref,
+  id,
+) async {
+  final client = ref.watch(supabaseProvider);
+  final row = await client
+      .from('sales')
+      .select(
+        'id, created_at, total, voided, customer_name, customer_phone, note, '
+        'payment_methods(name), '
+        'sale_items(product_name, qty, unit_price, list_price, products(thumb_path))',
+      )
+      .eq('id', id)
+      .maybeSingle();
+  if (row == null) throw StateError('sale_not_found');
+  return SaleDetail.fromMap(Map<String, dynamic>.from(row));
+});

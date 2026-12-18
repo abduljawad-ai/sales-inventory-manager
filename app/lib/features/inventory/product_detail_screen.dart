@@ -9,8 +9,10 @@ import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/price_text.dart';
 import '../../shared/widgets/product_image.dart';
+import '../../shared/widgets/theme_toggle_button.dart';
 import 'inventory_providers.dart';
 
 /// Admin product detail: big photo, fields, stock history and stock actions.
@@ -26,243 +28,288 @@ class ProductDetailScreen extends ConsumerWidget {
     final categories =
         ref.watch(categoriesProvider).value ?? const <Category>[];
 
+    final wide = context.isWide;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          detailAsync.value?.product.name ?? l10n.navStock,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          if (detailAsync.hasValue)
-            IconButton(
-              tooltip: l10n.editButton,
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => context.push('/stock/product/$productId/edit'),
+      backgroundColor: context.colors.surface,
+      body: Column(
+        children: [
+          ContextualHeader(
+            title: detailAsync.value?.product.name ?? l10n.navStock,
+            backLabel: wide ? l10n.backToStock : l10n.backLabel,
+            onBack: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/stock');
+              }
+            },
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (detailAsync.hasValue)
+                  IconButton(
+                    tooltip: l10n.editButton,
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () =>
+                        context.push('/stock/product/$productId/edit'),
+                  ),
+                const ThemeToggleButton(compact: true),
+              ],
             ),
-          const SizedBox(width: ShopTokens.sm),
-        ],
-      ),
-      body: detailAsync.when(
-        loading: () => Center(
-          child: Semantics(
-            label: l10n.loading,
-            child: const CircularProgressIndicator(),
           ),
-        ),
-        error: (error, _) {
-          final notFound =
-              error is StateError && error.message == 'product_not_found';
-          return ErrorState(
-            title: notFound ? l10n.productNotFound : l10n.somethingWentWrong,
-            message: notFound ? null : friendlyError(error, l10n),
-            onRetry: notFound
-                ? null
-                : () => ref.invalidate(productDetailProvider(productId)),
-            retryLabel: l10n.tryAgain,
-          );
-        },
-        data: (detail) {
-          final p = detail.product;
-          final storage = ref.read(productImageStorageProvider);
-          final fullUrl = storage.publicUrl(
-            p.imagePath?.isNotEmpty == true ? p.imagePath : p.thumbPath,
-          );
-          final categoryName = categories
-              .where((c) => c.id == p.categoryId)
-              .map((c) => c.name)
-              .firstOrNull;
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              ShopTokens.page,
-              ShopTokens.sm,
-              ShopTokens.page,
-              ShopTokens.section,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 820),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!p.active) ...[
-                      _HiddenNotice(message: l10n.hiddenNotice),
-                      const SizedBox(height: ShopTokens.md),
-                    ],
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: AspectRatio(
-                          aspectRatio: 4 / 3,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              ShopTokens.radiusLarge,
-                            ),
-                            child: ProductImage(url: fullUrl, iconSize: 56),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: ShopTokens.lg),
-                    Text(p.name, style: context.texts.headlineMedium),
-                    const SizedBox(height: ShopTokens.sm),
-                    Wrap(
-                      spacing: ShopTokens.md,
-                      runSpacing: ShopTokens.sm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        PriceText(
-                          p.salePrice,
-                          size: 24,
-                          weight: FontWeight.w700,
-                        ),
-                        if (p.isOutOfStock)
-                          _Badge(
-                            label: l10n.outOfStock,
-                            background: context.colors.errorContainer,
-                            foreground: context.colors.onErrorContainer,
-                          )
-                        else if (p.isLowStock)
-                          _Badge(
-                            label: l10n.lowStock,
-                            background: context.shopColors.warningContainer,
-                            foreground: context.shopColors.onWarningContainer,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: ShopTokens.lg),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(ShopTokens.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (detail.costPrice != null)
-                              _InfoRow(
-                                label: l10n.buyingPriceLabel,
-                                child: PriceText(detail.costPrice!),
-                              ),
-                            _InfoRow(
-                              label: l10n.howManyLabel,
-                              child: Text(
-                                '${p.qty}',
-                                style: ShopTheme.mono(context, size: 16),
-                              ),
-                            ),
-                            if (p.isUnit)
-                              _InfoRow(
-                                label: l10n.oneUsedPhone,
-                                child: Text(
-                                  p.imei?.isNotEmpty == true ? p.imei! : '—',
-                                  style: ShopTheme.mono(context, size: 15),
-                                ),
-                              ),
-                            if (categoryName != null)
-                              _InfoRow(
-                                label: l10n.categoryLabel,
-                                child: Text(categoryName),
-                              ),
-                            if (p.brand?.isNotEmpty == true)
-                              _InfoRow(
-                                label: l10n.brandLabel,
-                                child: Text(p.brand!),
-                              ),
-                            if (p.compatibleModels?.isNotEmpty == true)
-                              _InfoRow(
-                                label: l10n.compatibleModelsLabel,
-                                child: Text(p.compatibleModels!),
-                              ),
-                            _InfoRow(
-                              label: l10n.conditionLabel,
-                              child: Text(_conditionLabel(l10n, p.condition)),
-                            ),
-                            if (p.shelfLocation?.isNotEmpty == true)
-                              _InfoRow(
-                                label: l10n.shelfLabel,
-                                child: Text(p.shelfLocation!),
-                              ),
-                            if (p.notes?.isNotEmpty == true)
-                              _InfoRow(
-                                label: l10n.notesLabel,
-                                child: Text(p.notes!),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: ShopTokens.lg),
-                    Wrap(
-                      spacing: ShopTokens.md,
-                      runSpacing: ShopTokens.sm,
-                      children: [
-                        if (!p.isUnit)
-                          FilledButton.icon(
-                            onPressed: () =>
-                                _openStockDialog(context, ref, p, fix: false),
-                            icon: const Icon(Icons.add_box_outlined),
-                            label: Text(l10n.addStock),
-                          ),
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              _openStockDialog(context, ref, p, fix: true),
-                          icon: const Icon(Icons.tune),
-                          label: Text(l10n.fixStockCount),
-                        ),
-                        if (p.active)
-                          OutlinedButton.icon(
-                            onPressed: () => _hideProduct(context, ref, p),
-                            icon: const Icon(Icons.visibility_off_outlined),
-                            label: Text(l10n.hideProduct),
-                          )
-                        else
-                          OutlinedButton.icon(
-                            onPressed: () => _showProduct(context, ref, p),
-                            icon: const Icon(Icons.visibility_outlined),
-                            label: Text(l10n.showProduct),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: ShopTokens.section),
-                    Text(l10n.stockHistory, style: context.texts.titleLarge),
-                    const SizedBox(height: ShopTokens.md),
-                    if (detail.movements.isEmpty)
-                      Text(
-                        l10n.noHistory,
-                        style: context.texts.bodyMedium?.copyWith(
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                      )
-                    else
-                      Card(
-                        child: Column(
-                          children: [
-                            for (
-                              var i = 0;
-                              i < detail.movements.length;
-                              i++
-                            ) ...[
-                              if (i > 0) const Divider(),
-                              _MovementRow(
-                                movement: detail.movements[i],
-                                label: _movementLabel(
-                                  l10n,
-                                  detail.movements[i].reason,
-                                ),
-                                inStockLabel: l10n.inStockCount(
-                                  detail.movements[i].qtyAfter,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                  ],
+          Expanded(
+            child: detailAsync.when(
+              loading: () => Center(
+                child: Semantics(
+                  label: l10n.loading,
+                  child: const CircularProgressIndicator(),
                 ),
               ),
+              error: (error, _) {
+                final notFound =
+                    error is StateError && error.message == 'product_not_found';
+                return ErrorState(
+                  title: notFound
+                      ? l10n.productNotFound
+                      : l10n.somethingWentWrong,
+                  message: notFound ? null : friendlyError(error, l10n),
+                  onRetry: notFound
+                      ? null
+                      : () => ref.invalidate(productDetailProvider(productId)),
+                  retryLabel: l10n.tryAgain,
+                );
+              },
+              data: (detail) {
+                final p = detail.product;
+                final storage = ref.read(productImageStorageProvider);
+                final fullUrl = storage.publicUrl(
+                  p.imagePath?.isNotEmpty == true ? p.imagePath : p.thumbPath,
+                );
+                final categoryName = categories
+                    .where((c) => c.id == p.categoryId)
+                    .map((c) => c.name)
+                    .firstOrNull;
+
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    ShopTokens.page,
+                    ShopTokens.sm,
+                    ShopTokens.page,
+                    ShopTokens.section,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 920),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!p.active) ...[
+                            _HiddenNotice(message: l10n.hiddenNotice),
+                            const SizedBox(height: ShopTokens.md),
+                          ],
+                          Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 520),
+                              child: AspectRatio(
+                                aspectRatio: 4 / 3,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                    ShopTokens.radiusLarge,
+                                  ),
+                                  child: ProductImage(
+                                    url: fullUrl,
+                                    iconSize: 56,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: ShopTokens.lg),
+                          Text(p.name, style: context.texts.headlineMedium),
+                          const SizedBox(height: ShopTokens.sm),
+                          Wrap(
+                            spacing: ShopTokens.md,
+                            runSpacing: ShopTokens.sm,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              PriceText(
+                                p.salePrice,
+                                size: 24,
+                                weight: FontWeight.w700,
+                              ),
+                              if (p.isOutOfStock)
+                                _Badge(
+                                  label: l10n.outOfStock,
+                                  background: context.colors.errorContainer,
+                                  foreground: context.colors.onErrorContainer,
+                                )
+                              else if (p.isLowStock)
+                                _Badge(
+                                  label: l10n.lowStock,
+                                  background:
+                                      context.shopColors.warningContainer,
+                                  foreground:
+                                      context.shopColors.onWarningContainer,
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: ShopTokens.lg),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(ShopTokens.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (detail.costPrice != null)
+                                    _InfoRow(
+                                      label: l10n.buyingPriceLabel,
+                                      child: PriceText(detail.costPrice!),
+                                    ),
+                                  _InfoRow(
+                                    label: l10n.howManyLabel,
+                                    child: Text(
+                                      '${p.qty}',
+                                      style: ShopTheme.mono(context, size: 16),
+                                    ),
+                                  ),
+                                  if (p.isUnit)
+                                    _InfoRow(
+                                      label: l10n.oneUsedPhone,
+                                      child: Text(
+                                        p.imei?.isNotEmpty == true
+                                            ? p.imei!
+                                            : '—',
+                                        style: ShopTheme.mono(
+                                          context,
+                                          size: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  if (categoryName != null)
+                                    _InfoRow(
+                                      label: l10n.categoryLabel,
+                                      child: Text(categoryName),
+                                    ),
+                                  if (p.brand?.isNotEmpty == true)
+                                    _InfoRow(
+                                      label: l10n.brandLabel,
+                                      child: Text(p.brand!),
+                                    ),
+                                  if (p.compatibleModels?.isNotEmpty == true)
+                                    _InfoRow(
+                                      label: l10n.compatibleModelsLabel,
+                                      child: Text(p.compatibleModels!),
+                                    ),
+                                  _InfoRow(
+                                    label: l10n.conditionLabel,
+                                    child: Text(
+                                      _conditionLabel(l10n, p.condition),
+                                    ),
+                                  ),
+                                  if (p.shelfLocation?.isNotEmpty == true)
+                                    _InfoRow(
+                                      label: l10n.shelfLabel,
+                                      child: Text(p.shelfLocation!),
+                                    ),
+                                  if (p.notes?.isNotEmpty == true)
+                                    _InfoRow(
+                                      label: l10n.notesLabel,
+                                      child: Text(p.notes!),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: ShopTokens.lg),
+                          Wrap(
+                            spacing: ShopTokens.md,
+                            runSpacing: ShopTokens.sm,
+                            children: [
+                              if (!p.isUnit)
+                                FilledButton.icon(
+                                  onPressed: () => _openStockDialog(
+                                    context,
+                                    ref,
+                                    p,
+                                    fix: false,
+                                  ),
+                                  icon: const Icon(Icons.add_box_outlined),
+                                  label: Text(l10n.addStock),
+                                ),
+                              OutlinedButton.icon(
+                                onPressed: () => _openStockDialog(
+                                  context,
+                                  ref,
+                                  p,
+                                  fix: true,
+                                ),
+                                icon: const Icon(Icons.tune),
+                                label: Text(l10n.fixStockCount),
+                              ),
+                              if (p.active)
+                                OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _hideProduct(context, ref, p),
+                                  icon: const Icon(
+                                    Icons.visibility_off_outlined,
+                                  ),
+                                  label: Text(l10n.hideProduct),
+                                )
+                              else
+                                OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _showProduct(context, ref, p),
+                                  icon: const Icon(Icons.visibility_outlined),
+                                  label: Text(l10n.showProduct),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: ShopTokens.section),
+                          Text(
+                            l10n.stockHistory,
+                            style: context.texts.titleLarge,
+                          ),
+                          const SizedBox(height: ShopTokens.md),
+                          if (detail.movements.isEmpty)
+                            Text(
+                              l10n.noHistory,
+                              style: context.texts.bodyMedium?.copyWith(
+                                color: context.colors.onSurfaceVariant,
+                              ),
+                            )
+                          else
+                            Card(
+                              child: Column(
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < detail.movements.length;
+                                    i++
+                                  ) ...[
+                                    if (i > 0) const Divider(),
+                                    _MovementRow(
+                                      movement: detail.movements[i],
+                                      label: _movementLabel(
+                                        l10n,
+                                        detail.movements[i].reason,
+                                      ),
+                                      inStockLabel: l10n.inStockCount(
+                                        detail.movements[i].qtyAfter,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

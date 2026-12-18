@@ -379,7 +379,7 @@ abstract class AppLocalizations {
   /// No description provided for @newProductTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add product'**
+  /// **'New product'**
   String get newProductTitle;
 
   /// No description provided for @editProductTitle.
@@ -463,7 +463,7 @@ abstract class AppLocalizations {
   /// No description provided for @warnBelowLabel.
   ///
   /// In en, this message translates to:
-  /// **'Warn me when stock is below'**
+  /// **'Warn below'**
   String get warnBelowLabel;
 
   /// No description provided for @moreDetails.
@@ -975,6 +975,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 sale} other{{count} sales}}'**
   String salesCount(int count);
+
+  /// No description provided for @liveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveLabel;
+
+  /// No description provided for @shopTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop time (PKT)'**
+  String get shopTimeLabel;
+
+  /// No description provided for @shopFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'My shop'**
+  String get shopFallback;
+
+  /// No description provided for @viewStock.
+  ///
+  /// In en, this message translates to:
+  /// **'View stock →'**
+  String get viewStock;
+
+  /// No description provided for @viewAllSales.
+  ///
+  /// In en, this message translates to:
+  /// **'View all sales →'**
+  String get viewAllSales;
+
+  /// No description provided for @acrossPaymentTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Across 1 payment type} other{Across {count} payment types}}'**
+  String acrossPaymentTypes(int count);
+
+  /// No description provided for @lastSaleAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sale {time}'**
+  String lastSaleAt(String time);
+
+  /// No description provided for @noSalesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet today'**
+  String get noSalesYet;
+
+  /// No description provided for @marginToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% margin today'**
+  String marginToday(String percent);
+
+  /// No description provided for @productsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String productsCount(int count);
+
+  /// No description provided for @lowShort.
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get lowShort;
+
+  /// No description provided for @outShort.
+  ///
+  /// In en, this message translates to:
+  /// **'out'**
+  String get outShort;
+
+  /// No description provided for @viewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get viewList;
+
+  /// No description provided for @viewGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get viewGrid;
+
+  /// No description provided for @inStockOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock only'**
+  String get inStockOnly;
+
+  /// No description provided for @sellHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any product to add to cart'**
+  String get sellHint;
+
+  /// No description provided for @checkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkoutTitle;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayLabel;
+
+  /// No description provided for @totalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total paid'**
+  String get totalPaid;
+
+  /// No description provided for @itemsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Items sold'**
+  String get itemsSold;
+
+  /// No description provided for @qtyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty {count}'**
+  String qtyCount(int count);
+
+  /// No description provided for @paidAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at counter'**
+  String get paidAtCounter;
+
+  /// No description provided for @saleFixNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Need to fix a mistake? Ask the owner to cancel this sale.'**
+  String get saleFixNotice;
+
+  /// No description provided for @toggleDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark mode'**
+  String get toggleDarkMode;
+
+  /// No description provided for @toggleLightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light mode'**
+  String get toggleLightMode;
+
+  /// No description provided for @ownerAdminLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner · Admin'**
+  String get ownerAdminLabel;
+
+  /// No description provided for @counterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get counterLabel;
+
+  /// No description provided for @backLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backLabel;
+
+  /// No description provided for @todaySalesWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sales ({count})'**
+  String todaySalesWithCount(int count);
+
+  /// No description provided for @lowItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String lowItemsCount(int count);
+
+  /// No description provided for @stockSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} products · {low} low stock · {out} out of stock'**
+  String stockSummary(int total, int low, int out);
+
+  /// No description provided for @allCount.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String allCount(int count);
+
+  /// No description provided for @lowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Low ({count})'**
+  String lowCount(int count);
+
+  /// No description provided for @outCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Out ({count})'**
+  String outCount(int count);
+
+  /// No description provided for @hiddenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden ({count})'**
+  String hiddenCount(int count);
+
+  /// No description provided for @leftCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String leftCount(int count);
+
+  /// No description provided for @singleUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'1 unit'**
+  String get singleUnit;
+
+  /// No description provided for @warnBelowShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn below {count}'**
+  String warnBelowShort(int count);
+
+  /// No description provided for @inStockPill.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get inStockPill;
+
+  /// No description provided for @confirmSaleWithTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm sale · {total}'**
+  String confirmSaleWithTotal(String total);
+
+  /// No description provided for @listPricePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'List {price}'**
+  String listPricePrefix(String price);
+
+  /// No description provided for @unitPricePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit {price}'**
+  String unitPricePrefix(String price);
+
+  /// No description provided for @todaySalesRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Today · 1 sale recorded} other{Today · {count} sales recorded}}'**
+  String todaySalesRecorded(int count);
+
+  /// No description provided for @todayTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s total'**
+  String get todayTotal;
+
+  /// No description provided for @itemsSoldUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unit} other{{count} units}}'**
+  String itemsSoldUnits(int count);
+
+  /// No description provided for @waitingForInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for internet'**
+  String get waitingForInternet;
+
+  /// No description provided for @backToStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Stock'**
+  String get backToStock;
+
+  /// No description provided for @productPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photo'**
+  String get productPhotoTitle;
+
+  /// No description provided for @pickImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick image'**
+  String get pickImage;
+
+  /// No description provided for @moreDetailsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'More details (optional)'**
+  String get moreDetailsOptional;
+
+  /// No description provided for @photoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take or pick a clear photo so staff can spot the product fast.'**
+  String get photoHelp;
+
+  /// No description provided for @sellForEmployeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get sellForEmployeeLabel;
+
+  /// No description provided for @saleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get saleLabel;
+
+  /// No description provided for @clearCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearCart;
+
+  /// No description provided for @mySalesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {count} sales recorded'**
+  String mySalesSummary(int count);
+
+  /// No description provided for @saleDetailBackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get saleDetailBackTitle;
+
+  /// No description provided for @moreAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and app information'**
+  String get moreAccountHelp;
+
+  /// No description provided for @noSalesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a sale to see the details'**
+  String get noSalesSelected;
+
+  /// No description provided for @statusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get statusOk;
+
+  /// No description provided for @saveStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Save stock'**
+  String get saveStock;
+
+  /// No description provided for @lowStockSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} low'**
+  String lowStockSummary(Object count);
+
+  /// No description provided for @outOfStockSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out'**
+  String outOfStockSummary(Object count);
+
+  /// No description provided for @currentlyInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · Currently {count} in stock'**
+  String currentlyInStock(String name, int count);
 }
 
 class _AppLocalizationsDelegate

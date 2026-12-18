@@ -1,33 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/shop_providers.dart';
 import '../../core/theme.dart';
+import '../../features/auth/auth_providers.dart';
+import '../../features/inventory/inventory_providers.dart';
+import '../../l10n/gen/app_localizations.dart';
+import 'status_badge.dart';
+import 'theme_toggle_button.dart';
 
 class AppDestination {
   const AppDestination({
     required this.label,
     required this.icon,
     required this.selectedIcon,
+    this.badgeCount = 0,
   });
 
   final String label;
   final IconData icon;
   final IconData selectedIcon;
+  final int badgeCount;
 }
 
-/// Adaptive shell: bottom navigation on Android (narrow), 220px left rail on
-/// Windows (wide). Same branches behind both.
-class AppShell extends StatelessWidget {
+/// Adaptive shell matching the ShopStock design system:
+/// - Windows (wide): 228px left rail with brand, nav list, profile footer and
+///   theme toggle.
+/// - Android (narrow): compact branded top bar on root tabs (nested screens
+///   show their own contextual header) and bottom navigation bar.
+class AppShell extends ConsumerWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
     required this.destinations,
+    required this.location,
   });
 
   final StatefulNavigationShell navigationShell;
   final List<AppDestination> destinations;
+  final String location;
 
-  static const double _wideBreakpoint = 720;
+  static bool _isRootLocation(String loc) {
+    return loc == '/home' ||
+        loc == '/stock' ||
+        loc == '/sales' ||
+        loc == '/more' ||
+        loc == '/sell' ||
+        loc == '/my-sales';
+  }
 
   void _goTo(int index) {
     navigationShell.goBranch(
@@ -36,26 +57,155 @@ class AppShell extends StatelessWidget {
     );
   }
 
+  String? _initials(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return null;
+    final parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length >= 2 && parts.last.isNotEmpty) {
+      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+    }
+    return trimmed.substring(0, 1).toUpperCase();
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final isWide = MediaQuery.sizeOf(context).width >= _wideBreakpoint;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final profile = ref.watch(authProfileProvider);
+    final shopName = ref.watch(shopNameProvider).value ?? '';
+    final isAdmin = profile?.isAdmin ?? false;
+
+    int lowStockCount = 0;
+    if (isAdmin) {
+      final products = ref.watch(stockControllerProvider).value;
+      if (products != null) {
+        lowStockCount = products.where((p) => p.isLowStock).length;
+      }
+    }
+
+    final resolvedDestinations = [
+      for (final d in destinations)
+        if (d.label == l10n.navStock && lowStockCount > 0)
+          AppDestination(
+            label: d.label,
+            icon: d.icon,
+            selectedIcon: d.selectedIcon,
+            badgeCount: lowStockCount,
+          )
+        else
+          d,
+    ];
+
+    final isWide =
+        MediaQuery.sizeOf(context).width >= ShopTokens.wideBreakpoint;
+    final brandSubtitle = isAdmin
+        ? (shopName.isNotEmpty ? shopName : l10n.shopFallback)
+        : profile == null
+        ? (shopName.isNotEmpty ? shopName : l10n.shopFallback)
+        : profile.fullName;
 
     if (!isWide) {
+      final showTopBar = _isRootLocation(location);
       return Scaffold(
-        body: navigationShell,
+        body: Column(
+          children: [
+            if (showTopBar)
+              Container(
+                decoration: BoxDecoration(
+                  color: context.colors.surfaceContainerLow,
+                  border: Border(
+                    bottom: BorderSide(color: context.colors.outlineVariant),
+                  ),
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: context.colors.primary,
+                            borderRadius: BorderRadius.circular(
+                              ShopTokens.radiusControl,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.smartphone,
+                            size: 18,
+                            color: context.colors.onPrimary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.appTitle,
+                                style: context.texts.titleMedium?.copyWith(
+                                  height: 1.1,
+                                ),
+                              ),
+                              Text(
+                                isAdmin
+                                    ? brandSubtitle
+                                    : '${profile?.fullName ?? brandSubtitle} · ${l10n.counterLabel}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.texts.labelSmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isAdmin && location == '/home') ...[
+                          const SizedBox(width: 6),
+                          StatusBadge(
+                            label: l10n.liveLabel,
+                            tone: StatusTone.success,
+                            icon: Icons.wifi,
+                          ),
+                        ] else if (!isAdmin && location == '/sell') ...[
+                          const SizedBox(width: 6),
+                          StatusBadge(
+                            label: l10n.inStockPill,
+                            tone: StatusTone.success,
+                            icon: Icons.check_circle_outline,
+                          ),
+                        ],
+                        const SizedBox(width: 6),
+                        const ThemeToggleButton(compact: true),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            Expanded(child: navigationShell),
+          ],
+        ),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: colors.outlineVariant)),
+            color: context.colors.surfaceContainerLow,
+            border: Border(
+              top: BorderSide(color: context.colors.outlineVariant),
+            ),
           ),
           child: NavigationBar(
             selectedIndex: navigationShell.currentIndex,
             onDestinationSelected: _goTo,
             destinations: [
-              for (final d in destinations)
+              for (final d in resolvedDestinations)
                 NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
+                  icon: _NavIcon(icon: d.icon, badge: d.badgeCount),
+                  selectedIcon: _NavIcon(
+                    icon: d.selectedIcon,
+                    badge: d.badgeCount,
+                  ),
                   label: d.label,
                 ),
             ],
@@ -67,27 +217,244 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: Row(
         children: [
-          SizedBox(
+          Container(
             width: ShopTokens.railWidth,
-            child: NavigationRail(
-              extended: true,
-              minExtendedWidth: 160,
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: _goTo,
-              destinations: [
-                for (final d in destinations)
-                  NavigationRailDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
-                    label: Text(d.label),
+            color: context.colors.surfaceContainerLow,
+            child: SafeArea(
+              right: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(ShopTokens.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: ShopTokens.sm,
+                              right: ShopTokens.sm,
+                              top: ShopTokens.xs,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: context.colors.primary,
+                                    borderRadius: BorderRadius.circular(
+                                      ShopTokens.radiusControl,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.smartphone,
+                                    size: 22,
+                                    color: context.colors.onPrimary,
+                                  ),
+                                ),
+                                const SizedBox(width: ShopTokens.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        l10n.appTitle,
+                                        style: context.texts.titleMedium
+                                            ?.copyWith(height: 1.15),
+                                      ),
+                                      Text(
+                                        brandSubtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: context.texts.labelSmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: ShopTokens.xl),
+                          for (
+                            var i = 0;
+                            i < resolvedDestinations.length;
+                            i++
+                          ) ...[
+                            if (i > 0) const SizedBox(height: ShopTokens.xs),
+                            _RailNavItem(
+                              destination: resolvedDestinations[i],
+                              selected: i == navigationShell.currentIndex,
+                              onTap: () => _goTo(i),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(
+                      ShopTokens.lg,
+                      ShopTokens.lg,
+                      ShopTokens.lg,
+                      ShopTokens.lg,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: context.colors.outlineVariant),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: context.colors.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            _initials(profile?.fullName ?? '') ?? '?',
+                            style: context.texts.labelMedium?.copyWith(
+                              color: context.colors.onPrimaryContainer,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: ShopTokens.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                profile?.fullName ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.texts.labelLarge?.copyWith(
+                                  height: 1.15,
+                                ),
+                              ),
+                              Text(
+                                isAdmin
+                                    ? l10n.ownerAdminLabel
+                                    : l10n.counterLabel,
+                                style: context.texts.labelSmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: ShopTokens.sm),
+                        const ThemeToggleButton(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          VerticalDivider(
+            width: 1,
+            thickness: 1,
+            color: context.colors.outlineVariant,
+          ),
+          Expanded(child: navigationShell),
+        ],
+      ),
+    );
+  }
+}
+
+class _RailNavItem extends StatelessWidget {
+  const _RailNavItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final fg = selected ? colors.primary : colors.onSurfaceVariant;
+    return Material(
+      color: selected ? colors.surfaceContainerHighest : Colors.transparent,
+      borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: colors.surfaceContainer,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: ShopTokens.tapTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                Icon(
+                  selected ? destination.selectedIcon : destination.icon,
+                  size: 22,
+                  color: fg,
+                ),
+                const SizedBox(width: ShopTokens.md),
+                Expanded(
+                  child: Text(
+                    destination.label,
+                    style: context.texts.labelLarge?.copyWith(
+                      color: fg,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (destination.badgeCount > 0)
+                  Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 24,
+                      minHeight: 24,
+                    ),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: context.shopColors.warningContainer,
+                      borderRadius: BorderRadius.circular(
+                        ShopTokens.radiusPill,
+                      ),
+                    ),
+                    child: Text(
+                      '${destination.badgeCount}',
+                      style: context.texts.labelSmall?.copyWith(
+                        color: context.shopColors.onWarningContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
               ],
             ),
           ),
-          VerticalDivider(width: 1, color: colors.outlineVariant),
-          Expanded(child: navigationShell),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({required this.icon, required this.badge});
+
+  final IconData icon;
+  final int badge;
+
+  @override
+  Widget build(BuildContext context) {
+    if (badge <= 0) return Icon(icon);
+    return Badge(
+      backgroundColor: context.shopColors.warningContainer,
+      textColor: context.shopColors.onWarningContainer,
+      label: Text('$badge'),
+      child: Icon(icon),
     );
   }
 }

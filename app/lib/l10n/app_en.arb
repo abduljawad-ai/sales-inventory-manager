@@ -47,7 +47,7 @@
   "stockNoMatches": "No products match your search.",
   "showAsGrid": "Show as grid",
   "showAsList": "Show as list",
-  "newProductTitle": "Add product",
+  "newProductTitle": "New product",
   "editProductTitle": "Edit product",
   "addPhoto": "Add photo",
   "changePhoto": "Change photo",
@@ -61,7 +61,7 @@
   "sellingPriceLabel": "Selling price",
   "buyingPriceLabel": "Buying price",
   "howManyLabel": "How many in stock",
-  "warnBelowLabel": "Warn me when stock is below",
+  "warnBelowLabel": "Warn below",
   "moreDetails": "More details",
   "brandLabel": "Brand",
   "compatibleModelsLabel": "Works with models",
@@ -190,6 +190,225 @@
   "salesCount": "{count, plural, =1{1 sale} other{{count} sales}}",
   "@salesCount": {
     "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveLabel": "Live",
+  "shopTimeLabel": "Shop time (PKT)",
+  "shopFallback": "My shop",
+  "viewStock": "View stock →",
+  "viewAllSales": "View all sales →",
+  "acrossPaymentTypes": "{count, plural, =1{Across 1 payment type} other{Across {count} payment types}}",
+  "@acrossPaymentTypes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSaleAt": "Last sale {time}",
+  "@lastSaleAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noSalesYet": "No sales yet today",
+  "marginToday": "{percent}% margin today",
+  "@marginToday": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "productsCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowShort": "low",
+  "outShort": "out",
+  "viewList": "List",
+  "viewGrid": "Grid",
+  "inStockOnly": "In stock only",
+  "sellHint": "Tap any product to add to cart",
+  "checkoutTitle": "Checkout",
+  "todayLabel": "Today",
+  "totalPaid": "Total paid",
+  "itemsSold": "Items sold",
+  "qtyCount": "Qty {count}",
+  "@qtyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paidAtCounter": "Paid at counter",
+  "saleFixNotice": "Need to fix a mistake? Ask the owner to cancel this sale.",
+  "toggleDarkMode": "Switch to dark mode",
+  "toggleLightMode": "Switch to light mode",
+  "ownerAdminLabel": "Owner · Admin",
+  "counterLabel": "Counter",
+  "backLabel": "Back",
+  "todaySalesWithCount": "Today's sales ({count})",
+  "@todaySalesWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowItemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@lowItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockSummary": "{total} products · {low} low stock · {out} out of stock",
+  "@stockSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
+  "allCount": "All ({count})",
+  "@allCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowCount": "Low ({count})",
+  "@lowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outCount": "Out ({count})",
+  "@outCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenCount": "Hidden ({count})",
+  "@hiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftCount": "{count} left",
+  "@leftCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "singleUnit": "1 unit",
+  "warnBelowShort": "Warn below {count}",
+  "@warnBelowShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inStockPill": "In stock",
+  "confirmSaleWithTotal": "Confirm sale · {total}",
+  "@confirmSaleWithTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "listPricePrefix": "List {price}",
+  "@listPricePrefix": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPricePrefix": "Unit {price}",
+  "@unitPricePrefix": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySalesRecorded": "{count, plural, =1{Today · 1 sale recorded} other{Today · {count} sales recorded}}",
+  "@todaySalesRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTotal": "Today's total",
+  "itemsSoldUnits": "{count, plural, =1{1 unit} other{{count} units}}",
+  "@itemsSoldUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingForInternet": "Waiting for internet",
+  "backToStock": "Back to Stock",
+  "productPhotoTitle": "Product photo",
+  "pickImage": "Pick image",
+  "moreDetailsOptional": "More details (optional)",
+  "photoHelp": "Take or pick a clear photo so staff can spot the product fast.",
+  "sellForEmployeeLabel": "Sell",
+  "saleLabel": "Sale",
+  "clearCart": "Clear",
+  "mySalesSummary": "Today · {count} sales recorded",
+  "@mySalesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saleDetailBackTitle": "Sale",
+  "moreAccountHelp": "Your account and app information",
+  "noSalesSelected": "Pick a sale to see the details",
+  "statusOk": "OK",
+  "saveStock": "Save stock",
+  "lowStockSummary": "{count} low",
+  "outOfStockSummary": "{count} out",
+  "currentlyInStock": "{name} · Currently {count} in stock",
+  "@currentlyInStock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "count": {
         "type": "int"
       }

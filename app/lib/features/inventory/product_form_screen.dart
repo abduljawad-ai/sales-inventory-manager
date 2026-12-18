@@ -8,7 +8,10 @@ import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/filter_pill.dart';
+import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/product_image.dart';
+import '../../shared/widgets/theme_toggle_button.dart';
 import 'image_uploader.dart';
 import 'inventory_providers.dart';
 
@@ -318,12 +321,36 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final wide = context.isWide;
+
+    Widget scaffold(Widget body) {
+      return Scaffold(
+        backgroundColor: colors.surface,
+        body: Column(
+          children: [
+            ContextualHeader(
+              title: widget.isEdit ? l10n.editProductTitle : l10n.addProduct,
+              backLabel: wide ? l10n.backToStock : l10n.backLabel,
+              onBack: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/stock');
+                }
+              },
+              trailing: const ThemeToggleButton(compact: true),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
 
     if (widget.isEdit && !_loaded) {
       final detailAsync = ref.watch(productDetailProvider(widget.productId!));
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.editProductTitle)),
-        body: detailAsync.when(
+      return scaffold(
+        detailAsync.when(
           loading: () => Center(
             child: Semantics(
               label: l10n.loading,
@@ -352,14 +379,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.isEdit ? l10n.editProductTitle : l10n.newProductTitle,
-        ),
-      ),
-      body: _buildForm(context, l10n),
-    );
+    return scaffold(_buildForm(context, l10n));
   }
 
   Widget _buildForm(BuildContext context, AppLocalizations l10n) {
@@ -373,29 +393,19 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           : _existingThumbPath,
     );
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        ShopTokens.page,
-        ShopTokens.sm,
-        ShopTokens.page,
-        ShopTokens.section,
-      ),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Form(
-            key: _formKey,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final compact = width < 700;
+        final pad = compact ? 12.0 : ShopTokens.page;
+
+        final formCard = Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: EdgeInsets.all(compact ? ShopTokens.md : ShopTokens.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: _photoBox(context, l10n, existingUrl),
-                  ),
-                ),
-                const SizedBox(height: ShopTokens.lg),
                 TextFormField(
                   controller: _name,
                   enabled: !_saving,
@@ -412,7 +422,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 const SizedBox(height: ShopTokens.lg),
                 Text(
                   '${l10n.categoryLabel} *',
-                  style: context.texts.labelLarge,
+                  style: context.texts.labelMedium?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: ShopTokens.sm),
                 if (categoriesAsync.isLoading && categories.isEmpty)
@@ -440,12 +452,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     runSpacing: ShopTokens.sm,
                     children: [
                       for (final c in categories)
-                        ChoiceChip(
-                          label: Text(c.name),
+                        FilterPill(
+                          label: c.name,
                           selected: _categoryId == c.id,
-                          onSelected: _saving
+                          compact: true,
+                          onTap: _saving
                               ? null
-                              : (_) => setState(() {
+                              : () => setState(() {
                                   _categoryId = c.id;
                                   _categoryError = null;
                                 }),
@@ -462,12 +475,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   ),
                 ],
                 const SizedBox(height: ShopTokens.lg),
-                Wrap(
-                  spacing: ShopTokens.md,
-                  runSpacing: ShopTokens.md,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: 220,
+                    Expanded(
                       child: TextFormField(
                         controller: _price,
                         enabled: !_saving,
@@ -490,8 +501,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         },
                       ),
                     ),
-                    SizedBox(
-                      width: 220,
+                    const SizedBox(width: ShopTokens.md),
+                    Expanded(
                       child: TextFormField(
                         controller: _cost,
                         enabled: !_saving,
@@ -515,13 +526,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   ],
                 ),
                 const SizedBox(height: ShopTokens.lg),
-                Wrap(
-                  spacing: ShopTokens.md,
-                  runSpacing: ShopTokens.md,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!widget.isEdit && !_onePhone)
-                      SizedBox(
-                        width: 220,
+                    if (!widget.isEdit && !_onePhone) ...[
+                      Expanded(
                         child: TextFormField(
                           controller: _qty,
                           enabled: !_saving,
@@ -541,8 +550,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           },
                         ),
                       ),
-                    SizedBox(
-                      width: 220,
+                      const SizedBox(width: ShopTokens.md),
+                    ],
+                    Expanded(
                       child: TextFormField(
                         controller: _threshold,
                         enabled: !_saving,
@@ -562,11 +572,26 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         },
                       ),
                     ),
+                    if (widget.isEdit || _onePhone) ...[
+                      const SizedBox(width: ShopTokens.md),
+                      const Expanded(child: SizedBox.shrink()),
+                    ],
                   ],
                 ),
-                const SizedBox(height: ShopTokens.lg),
-                Card(
-                  child: SwitchListTile(
+              ],
+            ),
+          ),
+        );
+
+        final afterForm = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: ShopTokens.lg),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile(
                     value: _onePhone,
                     onChanged: _saving
                         ? null
@@ -578,250 +603,418 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       vertical: ShopTokens.xs,
                     ),
                   ),
-                ),
-                if (_onePhone) ...[
-                  const SizedBox(height: ShopTokens.md),
-                  TextFormField(
-                    controller: _imei,
-                    enabled: !_saving,
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(labelText: l10n.imeiLabel),
-                  ),
+                  if (_onePhone) ...[
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.all(ShopTokens.md),
+                      child: TextFormField(
+                        controller: _imei,
+                        enabled: !_saving,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(labelText: l10n.imeiLabel),
+                      ),
+                    ),
+                  ],
                 ],
-                const SizedBox(height: ShopTokens.md),
-                Card(
-                  child: Theme(
-                    data: Theme.of(
-                      context,
-                    ).copyWith(dividerColor: Colors.transparent),
-                    child: ExpansionTile(
-                      title: Text(l10n.moreDetails),
-                      tilePadding: const EdgeInsets.symmetric(
-                        horizontal: ShopTokens.lg,
+              ),
+            ),
+            const SizedBox(height: ShopTokens.md),
+            Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: Theme(
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  title: Text(l10n.moreDetailsOptional),
+                  tilePadding: const EdgeInsets.symmetric(
+                    horizontal: ShopTokens.lg,
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(
+                    ShopTokens.lg,
+                    0,
+                    ShopTokens.lg,
+                    ShopTokens.lg,
+                  ),
+                  children: [
+                    TextFormField(
+                      controller: _models,
+                      enabled: !_saving,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: l10n.compatibleModelsLabel,
                       ),
-                      childrenPadding: const EdgeInsets.fromLTRB(
-                        ShopTokens.lg,
-                        0,
-                        ShopTokens.lg,
-                        ShopTokens.lg,
+                    ),
+                    const SizedBox(height: ShopTokens.md),
+                    TextFormField(
+                      controller: _shelf,
+                      enabled: !_saving,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(labelText: l10n.shelfLabel),
+                    ),
+                    const SizedBox(height: ShopTokens.md),
+                    TextFormField(
+                      controller: _brand,
+                      enabled: !_saving,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(labelText: l10n.brandLabel),
+                    ),
+                    const SizedBox(height: ShopTokens.md),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.conditionLabel,
+                        style: context.texts.labelMedium?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       ),
+                    ),
+                    const SizedBox(height: ShopTokens.sm),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: ShopTokens.sm,
+                        runSpacing: ShopTokens.sm,
+                        children: [
+                          _conditionChip(l10n, 'new', l10n.conditionNew),
+                          _conditionChip(l10n, 'used', l10n.conditionUsed),
+                          _conditionChip(
+                            l10n,
+                            'refurbished',
+                            l10n.conditionRefurbished,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: ShopTokens.md),
+                    TextFormField(
+                      controller: _notes,
+                      enabled: !_saving,
+                      maxLines: 3,
+                      decoration: InputDecoration(labelText: l10n.notesLabel),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+
+        final actions = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: ShopTokens.xl),
+            SizedBox(
+              width: compact ? null : 420,
+              child: widget.isEdit
+                  ? SizedBox(
+                      height: ShopTokens.tapTarget,
+                      child: FilledButton(
+                        onPressed: _saving
+                            ? null
+                            : () => _save(addAnother: false),
+                        child: _saveButtonChild(l10n),
+                      ),
+                    )
+                  : Row(
                       children: [
-                        TextFormField(
-                          controller: _brand,
-                          enabled: !_saving,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.brandLabel,
-                          ),
-                        ),
-                        const SizedBox(height: ShopTokens.md),
-                        TextFormField(
-                          controller: _models,
-                          enabled: !_saving,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.compatibleModelsLabel,
-                          ),
-                        ),
-                        const SizedBox(height: ShopTokens.md),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            l10n.conditionLabel,
-                            style: context.texts.labelLarge,
-                          ),
-                        ),
-                        const SizedBox(height: ShopTokens.sm),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Wrap(
-                            spacing: ShopTokens.sm,
-                            runSpacing: ShopTokens.sm,
-                            children: [
-                              _conditionChip(l10n, 'new', l10n.conditionNew),
-                              _conditionChip(l10n, 'used', l10n.conditionUsed),
-                              _conditionChip(
-                                l10n,
-                                'refurbished',
-                                l10n.conditionRefurbished,
+                        Expanded(
+                          child: SizedBox(
+                            height: ShopTokens.tapTarget,
+                            child: OutlinedButton(
+                              onPressed: _saving
+                                  ? null
+                                  : () => _save(addAnother: true),
+                              child: Text(
+                                l10n.saveAndAddAnother,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                        const SizedBox(height: ShopTokens.md),
-                        TextFormField(
-                          controller: _shelf,
-                          enabled: !_saving,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.shelfLabel,
-                          ),
-                        ),
-                        const SizedBox(height: ShopTokens.md),
-                        TextFormField(
-                          controller: _notes,
-                          enabled: !_saving,
-                          maxLines: 3,
-                          decoration: InputDecoration(
-                            labelText: l10n.notesLabel,
+                        const SizedBox(width: ShopTokens.md),
+                        Expanded(
+                          child: SizedBox(
+                            height: ShopTokens.tapTarget,
+                            child: FilledButton(
+                              onPressed: _saving
+                                  ? null
+                                  : () => _save(addAnother: false),
+                              child: _saveButtonChild(l10n),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: ShopTokens.xl),
-                SizedBox(
-                  height: ShopTokens.tapTarget,
-                  child: FilledButton(
-                    onPressed: _saving ? null : () => _save(addAnother: false),
-                    child: _saving
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                              const SizedBox(width: ShopTokens.sm),
-                              Text(l10n.saving),
-                            ],
-                          )
-                        : Text(l10n.saveButton),
-                  ),
-                ),
-                if (!widget.isEdit) ...[
-                  const SizedBox(height: ShopTokens.md),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: ShopTokens.sm,
-                    runSpacing: ShopTokens.sm,
-                    children: [
-                      OutlinedButton(
-                        onPressed: _saving
-                            ? null
-                            : () => _save(addAnother: true),
-                        child: Text(l10n.saveAndAddAnother),
-                      ),
-                      TextButton(
-                        onPressed: _saving || !hasLastDraft
-                            ? null
-                            : _copyLastProduct,
-                        child: Text(l10n.copyLastProduct),
-                      ),
-                    ],
+            ),
+          ],
+        );
+
+        final heading = Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.isEdit
+                        ? l10n.editProductTitle
+                        : l10n.newProductTitle,
+                    style: context.texts.headlineMedium,
                   ),
                 ],
-              ],
+              ),
+            ),
+            if (!widget.isEdit) ...[
+              const SizedBox(width: ShopTokens.sm),
+              TextButton.icon(
+                onPressed: _saving || !hasLastDraft ? null : _copyLastProduct,
+                icon: const Icon(Icons.content_copy, size: 16),
+                label: Text(
+                  compact ? l10n.copyLastProduct : l10n.copyLastProduct,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+              ),
+            ],
+          ],
+        );
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            pad,
+            compact ? 10 : ShopTokens.sm,
+            pad,
+            ShopTokens.section,
+          ),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 980),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    heading,
+                    const SizedBox(height: ShopTokens.md),
+                    if (compact) ...[
+                      _photoCard(context, l10n, existingUrl, compact: true),
+                      const SizedBox(height: ShopTokens.md),
+                      formCard,
+                      afterForm,
+                    ] else
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 320,
+                            child: _photoCard(
+                              context,
+                              l10n,
+                              existingUrl,
+                              compact: false,
+                            ),
+                          ),
+                          const SizedBox(width: ShopTokens.lg),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [formCard, afterForm],
+                            ),
+                          ),
+                        ],
+                      ),
+                    Align(
+                      alignment: compact
+                          ? Alignment.center
+                          : Alignment.centerRight,
+                      child: actions,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
+        );
+      },
+    );
+  }
+
+  Widget _saveButtonChild(AppLocalizations l10n) {
+    if (!_saving) return Text(l10n.saveButton);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
         ),
-      ),
+        const SizedBox(width: ShopTokens.sm),
+        Text(l10n.saving),
+      ],
     );
   }
 
   Widget _conditionChip(AppLocalizations l10n, String value, String label) {
-    return ChoiceChip(
-      label: Text(label),
+    return FilterPill(
+      label: label,
       selected: _condition == value,
-      onSelected: _saving ? null : (_) => setState(() => _condition = value),
+      compact: true,
+      onTap: _saving ? null : () => setState(() => _condition = value),
     );
   }
 
-  Widget _photoBox(
+  Widget _photoCard(
     BuildContext context,
     AppLocalizations l10n,
-    String? existingUrl,
-  ) {
+    String? existingUrl, {
+    required bool compact,
+  }) {
     final colors = context.colors;
     final hasPhoto = _pickedBytes != null || existingUrl != null;
 
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: Material(
-        color: colors.surfaceContainerHigh,
+    final preview = _pickedBytes != null
+        ? Image.memory(_pickedBytes!, fit: BoxFit.cover)
+        : ProductImage(url: existingUrl, iconSize: 40);
+
+    if (compact) {
+      return Card(
+        margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ShopTokens.radiusLarge),
-          side: BorderSide(color: colors.outlineVariant),
-        ),
         child: InkWell(
           onTap: _saving ? null : _pickPhoto,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (_pickedBytes != null)
-                Image.memory(_pickedBytes!, fit: BoxFit.cover)
-              else
-                ProductImage(url: existingUrl, iconSize: 48),
-              if (!hasPhoto)
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.add_a_photo_outlined,
-                        size: 40,
-                        color: colors.primary,
+          child: Padding(
+            padding: const EdgeInsets.all(ShopTokens.md),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainer,
+                      border: Border.all(color: colors.outlineVariant),
+                      borderRadius: BorderRadius.circular(
+                        ShopTokens.radiusControl,
                       ),
-                      const SizedBox(height: ShopTokens.sm),
+                    ),
+                    child: hasPhoto
+                        ? preview
+                        : Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 22,
+                            color: colors.primary,
+                          ),
+                  ),
+                ),
+                const SizedBox(width: ShopTokens.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.productPhotoTitle,
+                        style: context.texts.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
                       Text(
                         l10n.photoHint,
-                        style: context.texts.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: ShopTokens.xs),
-                      Text(
-                        l10n.addPhoto,
-                        style: context.texts.labelLarge?.copyWith(
-                          color: colors.primary,
-                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.labelSmall,
                       ),
                     ],
                   ),
-                )
-              else
-                Positioned(
-                  right: ShopTokens.sm,
-                  bottom: ShopTokens.sm,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(
-                        ShopTokens.radiusPill,
+                ),
+                const SizedBox(width: ShopTokens.sm),
+                OutlinedButton(
+                  onPressed: _saving ? null : _pickPhoto,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.upload_outlined, size: 16),
+                      const SizedBox(width: 4),
+                      Text(
+                        hasPhoto ? l10n.changePhoto : l10n.pickImage,
+                        style: context.texts.labelMedium,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.edit_outlined,
-                          size: 16,
-                          color: colors.primary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          l10n.changePhoto,
-                          style: context.texts.labelMedium?.copyWith(
-                            color: colors.primary,
-                          ),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
+      );
+    }
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: _saving ? null : _pickPhoto,
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerLow,
+                  border: Border(
+                    bottom: BorderSide(color: colors.outlineVariant),
+                  ),
+                ),
+                child: hasPhoto
+                    ? preview
+                    : Center(
+                        child: Icon(
+                          Icons.add_a_photo_outlined,
+                          size: 40,
+                          color: colors.primary,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(ShopTokens.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.productPhotoTitle, style: context.texts.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.photoHelp,
+                  style: context.texts.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: ShopTokens.md),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: OutlinedButton.icon(
+                    onPressed: _saving ? null : _pickPhoto,
+                    icon: const Icon(Icons.upload_outlined, size: 18),
+                    label: Text(hasPhoto ? l10n.changePhoto : l10n.addPhoto),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -105,7 +105,7 @@ class DashboardController extends AsyncNotifier<DashboardData> {
           .select(
             'id, created_at, total, voided, payment_methods(name), '
             'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
-            'sale_items(product_name, qty, unit_price, list_price)',
+            'sale_items(product_name, qty, unit_price, list_price, products(thumb_path))',
           )
           .gte('created_at', range.from.toIso8601String())
           .lt('created_at', range.to.toIso8601String())

@@ -71,7 +71,7 @@ class StockController extends AsyncNotifier<List<Product>> {
     final client = ref.read(supabaseProvider);
     final rows = await client
         .from('products')
-        .select()
+        .select('*, product_costs(cost_price)')
         .order('name', ascending: true);
     return (rows as List)
         .map((r) => Product.fromMap(Map<String, dynamic>.from(r as Map)))

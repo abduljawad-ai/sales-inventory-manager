@@ -10,13 +10,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _FakeAuth extends AuthController {
   _FakeAuth()
-      : super(
-          SupabaseClient(
-            'https://example.supabase.co',
-            'test-anon-key',
-            authOptions: const AuthClientOptions(autoRefreshToken: false),
-          ),
-        );
+    : super(
+        SupabaseClient(
+          'https://example.supabase.co',
+          'test-anon-key',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        ),
+      );
 
   @override
   AuthStatus get status => AuthStatus.signedOut;
@@ -35,18 +35,19 @@ class _FakeAuth extends AuthController {
 }
 
 Widget _app() => ProviderScope(
-      overrides: [authControllerProvider.overrideWithValue(_FakeAuth())],
-      child: MaterialApp(
-        theme: ShopTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const LoginScreen(),
-      ),
-    );
+  overrides: [authControllerProvider.overrideWithValue(_FakeAuth())],
+  child: MaterialApp(
+    theme: ShopTheme.light(),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: const LoginScreen(),
+  ),
+);
 
 void main() {
-  testWidgets('login screen renders fields and remember-me on by default',
-      (tester) async {
+  testWidgets('login screen renders fields and remember-me on by default', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
 
     expect(find.text('Welcome back'), findsOneWidget);
@@ -65,16 +66,16 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Please type your username and password.'), findsOneWidget);
+    expect(
+      find.text('Please type your username and password.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('wrong details shows plain-words message', (tester) async {
     await tester.pumpWidget(_app());
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Username'),
-      'ali',
-    );
+    await tester.enterText(find.widgetWithText(TextField, 'Username'), 'ali');
     await tester.enterText(
       find.widgetWithText(TextField, 'Password'),
       'secret',
@@ -82,7 +83,10 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('That username or password is not right.'), findsOneWidget);
+    expect(
+      find.text('That username or password is not right.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('password can be shown and hidden', (tester) async {

@@ -53,13 +53,16 @@ void main() {
 
   test('category and low-stock filters combine', () {
     expect(filterProducts(all, categoryId: 'c2').map((p) => p.id), ['2']);
+    expect(filterProducts(all, lowStockOnly: true).map((p) => p.id), [
+      '2',
+      '4',
+    ]);
     expect(
-      filterProducts(all, lowStockOnly: true).map((p) => p.id),
-      ['2', '4'],
-    );
-    expect(
-      filterProducts(all, categoryId: 'c2', lowStockOnly: true)
-          .map((p) => p.id),
+      filterProducts(
+        all,
+        categoryId: 'c2',
+        lowStockOnly: true,
+      ).map((p) => p.id),
       ['2'],
     );
   });

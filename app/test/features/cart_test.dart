@@ -10,13 +10,13 @@ class _TestProfileNotifier extends AuthProfileNotifier {
 }
 
 Product _product(String id, double price, {int qty = 5}) => Product(
-      id: id,
-      name: 'Product $id',
-      trackMode: TrackMode.quantity,
-      salePrice: price,
-      qty: qty,
-      lowStockThreshold: 2,
-    );
+  id: id,
+  name: 'Product $id',
+  trackMode: TrackMode.quantity,
+  salePrice: price,
+  qty: qty,
+  lowStockThreshold: 2,
+);
 
 void main() {
   late ProviderContainer container;

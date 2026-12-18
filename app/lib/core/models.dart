@@ -120,6 +120,7 @@ class SaleLine {
     required this.qty,
     required this.unitPrice,
     this.listPrice,
+    this.thumbPath,
   });
 
   final String productName;
@@ -127,14 +128,27 @@ class SaleLine {
   final double unitPrice;
   final double? listPrice;
 
+  /// Thumbnail path embedded from `products(thumb_path)` (optional).
+  final String? thumbPath;
+
   factory SaleLine.fromMap(Map<String, dynamic> map) {
     return SaleLine(
       productName: (map['product_name'] as String?) ?? '',
       qty: (map['qty'] as num?)?.toInt() ?? 0,
       unitPrice: (map['unit_price'] as num?)?.toDouble() ?? 0,
       listPrice: (map['list_price'] as num?)?.toDouble(),
+      thumbPath: _thumbFrom(map['products']),
     );
   }
+}
+
+String? _thumbFrom(Object? embedded) {
+  if (embedded is Map) return embedded['thumb_path'] as String?;
+  if (embedded is List && embedded.isNotEmpty) {
+    final first = embedded.first;
+    if (first is Map) return first['thumb_path'] as String?;
+  }
+  return null;
 }
 
 /// A sale row for the employee's "My sales" list.
@@ -380,6 +394,7 @@ class Product {
     this.thumbPath,
     this.notes,
     this.active = true,
+    this.costPrice,
   });
 
   final String id;
@@ -398,6 +413,9 @@ class Product {
   final String? thumbPath;
   final String? notes;
   final bool active;
+
+  /// Buying price (admin only; null/absent for employees).
+  final double? costPrice;
 
   bool get isUnit => trackMode == TrackMode.unit;
   bool get isOutOfStock => qty <= 0;
@@ -423,6 +441,20 @@ class Product {
       thumbPath: map['thumb_path'] as String?,
       notes: map['notes'] as String?,
       active: (map['active'] as bool?) ?? true,
+      costPrice: _costPriceFrom(map['product_costs']),
     );
   }
+}
+
+double? _costPriceFrom(Object? embedded) {
+  if (embedded is Map && embedded['cost_price'] != null) {
+    return (embedded['cost_price'] as num).toDouble();
+  }
+  if (embedded is List && embedded.isNotEmpty) {
+    final first = embedded.first;
+    if (first is Map && first['cost_price'] != null) {
+      return (first['cost_price'] as num).toDouble();
+    }
+  }
+  return null;
 }

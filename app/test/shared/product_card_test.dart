@@ -5,9 +5,11 @@ import 'package:shopstock/core/theme.dart';
 import 'package:shopstock/shared/widgets/product_card.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      theme: ShopTheme.light(),
-      home: Scaffold(body: Center(child: SizedBox(width: 200, child: child))),
-    );
+  theme: ShopTheme.light(),
+  home: Scaffold(
+    body: Center(child: SizedBox(width: 200, child: child)),
+  ),
+);
 
 const _panel = Product(
   id: 'p1',
@@ -20,12 +22,16 @@ const _panel = Product(
 
 void main() {
   testWidgets('ProductCard shows name and price', (tester) async {
-    await tester.pumpWidget(_wrap(ProductCard(
-      product: _panel,
-      thumbUrl: null,
-      outOfStockLabel: 'Out of stock',
-      lowStockLabel: 'Low stock',
-    )));
+    await tester.pumpWidget(
+      _wrap(
+        ProductCard(
+          product: _panel,
+          thumbUrl: null,
+          outOfStockLabel: 'Out of stock',
+          lowStockLabel: 'Low stock',
+        ),
+      ),
+    );
 
     expect(find.text('Samsung A12 panel'), findsOneWidget);
     expect(find.text('Rs 4,500'), findsOneWidget);
@@ -42,12 +48,16 @@ void main() {
       qty: 2,
       lowStockThreshold: 2,
     );
-    await tester.pumpWidget(_wrap(ProductCard(
-      product: low,
-      thumbUrl: null,
-      outOfStockLabel: 'Out of stock',
-      lowStockLabel: 'Low stock',
-    )));
+    await tester.pumpWidget(
+      _wrap(
+        ProductCard(
+          product: low,
+          thumbUrl: null,
+          outOfStockLabel: 'Out of stock',
+          lowStockLabel: 'Low stock',
+        ),
+      ),
+    );
     expect(find.text('Low stock'), findsOneWidget);
     expect(find.text('Out of stock'), findsNothing);
   });
@@ -61,12 +71,16 @@ void main() {
       qty: 0,
       lowStockThreshold: 0,
     );
-    await tester.pumpWidget(_wrap(ProductCard(
-      product: out,
-      thumbUrl: null,
-      outOfStockLabel: 'Out of stock',
-      lowStockLabel: 'Low stock',
-    )));
+    await tester.pumpWidget(
+      _wrap(
+        ProductCard(
+          product: out,
+          thumbUrl: null,
+          outOfStockLabel: 'Out of stock',
+          lowStockLabel: 'Low stock',
+        ),
+      ),
+    );
     expect(find.text('Out of stock'), findsOneWidget);
     expect(find.text('Low stock'), findsNothing);
   });

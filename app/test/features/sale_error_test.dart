@@ -8,7 +8,9 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
 
   test('insufficient stock error becomes a plain-words line', () {
-    final err = PostgrestException(message: 'insufficient stock for Samsung A12 panel');
+    final err = PostgrestException(
+      message: 'insufficient stock for Samsung A12 panel',
+    );
     expect(
       saleErrorMessage(err, l10n),
       'Not enough stock for Samsung A12 panel.',
@@ -22,7 +24,10 @@ void main() {
 
   test('empty sale error becomes cart empty message', () {
     final err = PostgrestException(message: 'sale needs at least one item');
-    expect(saleErrorMessage(err, l10n), 'Please add something to the cart first.');
+    expect(
+      saleErrorMessage(err, l10n),
+      'Please add something to the cart first.',
+    );
   });
 
   test('network error becomes no internet message', () {

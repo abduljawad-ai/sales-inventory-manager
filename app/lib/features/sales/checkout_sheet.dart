@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/formatters.dart';
 import '../../core/ids.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/price_text.dart';
 import '../inventory/inventory_providers.dart';
 import 'sales_providers.dart';
@@ -16,6 +18,7 @@ Future<void> showCheckoutSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     showDragHandle: true,
     builder: (sheetContext) {
       final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
@@ -33,7 +36,10 @@ Future<void> showCheckoutSheet(BuildContext context) {
 }
 
 class CheckoutSheet extends ConsumerStatefulWidget {
-  const CheckoutSheet({super.key});
+  const CheckoutSheet({super.key, this.embedded = false});
+
+  /// True when shown as the persistent cart side panel on wide screens.
+  final bool embedded;
 
   @override
   ConsumerState<CheckoutSheet> createState() => _CheckoutSheetState();
@@ -170,7 +176,12 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
         _saved = true;
       });
       await Future<void>.delayed(const Duration(milliseconds: 900));
-      if (mounted) Navigator.of(context).pop();
+      if (!mounted) return;
+      if (widget.embedded) {
+        setState(() => _saved = false);
+      } else {
+        Navigator.of(context).pop();
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -193,7 +204,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
             Icon(
               Icons.check_circle_rounded,
               size: 72,
-              color: Colors.green.shade600,
+              color: context.shopColors.success,
             ),
             const SizedBox(height: ShopTokens.md),
             Text(l10n.saleSaved, style: context.texts.headlineMedium),
@@ -207,27 +218,44 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
     final payments = paymentsAsync.value ?? const <PaymentMethod>[];
     final selectedPayment = _selectedPayment(payments);
 
+    final cartTitle = cart.isEmpty
+        ? l10n.cartTitle
+        : '${l10n.cartTitle} (${cart.itemCount})';
+
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: widget.embedded ? MainAxisSize.max : MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            ShopTokens.page,
+          padding: EdgeInsets.fromLTRB(
+            widget.embedded ? ShopTokens.md : ShopTokens.page,
             0,
-            ShopTokens.md,
+            widget.embedded ? ShopTokens.sm : ShopTokens.md,
             ShopTokens.sm,
           ),
           child: Row(
             children: [
-              Expanded(
-                child: Text(l10n.cartTitle, style: context.texts.titleLarge),
-              ),
-              PriceText(cart.total, size: 17, weight: FontWeight.w700),
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                icon: const Icon(Icons.close),
-                onPressed: _busy ? null : () => Navigator.of(context).pop(),
-              ),
+              Expanded(child: Text(cartTitle, style: context.texts.titleLarge)),
+              if (widget.embedded && !cart.isEmpty)
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          ref.read(cartProvider.notifier).clear();
+                          setState(() => _error = null);
+                        },
+                  child: Text(l10n.clearCart),
+                )
+              else ...[
+                PriceText(cart.total, size: 17, weight: FontWeight.w700),
+                if (!widget.embedded)
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    icon: const Icon(Icons.close),
+                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
+                  ),
+              ],
             ],
           ),
         ),
@@ -334,12 +362,13 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                     runSpacing: ShopTokens.sm,
                     children: [
                       for (final m in payments)
-                        ChoiceChip(
-                          label: Text(m.name),
+                        FilterPill(
+                          label: m.name,
+                          compact: true,
                           selected: selectedPayment?.id == m.id,
-                          onSelected: _busy
+                          onTap: _busy
                               ? null
-                              : (_) => setState(() => _paymentId = m.id),
+                              : () => setState(() => _paymentId = m.id),
                         ),
                     ],
                   ),
@@ -388,24 +417,20 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                 const SizedBox(height: ShopTokens.lg),
                 SizedBox(
                   height: ShopTokens.tapTarget,
-                  child: FilledButton(
+                  child: FilledButton.icon(
                     onPressed: _busy || cart.isEmpty ? null : _confirm,
-                    child: _busy
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                              const SizedBox(width: ShopTokens.sm),
-                              Text(l10n.saleSaving),
-                            ],
+                    icon: _busy
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(l10n.confirmSale),
+                        : const Icon(Icons.check_circle_outline, size: 20),
+                    label: Text(
+                      _busy
+                          ? l10n.saleSaving
+                          : l10n.confirmSaleWithTotal(formatMoney(cart.total)),
+                    ),
                   ),
                 ),
               ],
@@ -458,11 +483,21 @@ class _CartLineEditor extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: context.texts.titleMedium,
           ),
-          const SizedBox(height: ShopTokens.xs),
+          const SizedBox(height: 2),
+          Text(
+            AppLocalizations.of(
+              context,
+            ).listPricePrefix(formatMoney(line.product.salePrice)),
+            style: context.texts.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: ShopTokens.sm),
           Row(
             children: [
               Container(
                 decoration: BoxDecoration(
+                  color: colors.surfaceContainerLowest,
                   border: Border.all(color: colors.outlineVariant),
                   borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
                 ),
@@ -470,20 +505,29 @@ class _CartLineEditor extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
                       tooltip: line.qty <= 1 ? removeTooltip : lessTooltip,
                       onPressed: enabled ? onDecrease : null,
                       icon: Icon(
                         line.qty <= 1 ? Icons.delete_outline : Icons.remove,
+                        size: 18,
                       ),
                     ),
                     Text(
                       '${line.qty}',
-                      style: ShopTheme.mono(context, size: 16),
+                      style: ShopTheme.mono(context, size: 15),
                     ),
                     IconButton(
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
                       tooltip: moreTooltip,
                       onPressed: enabled ? onIncrease : null,
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(Icons.add, size: 18),
                     ),
                   ],
                 ),
