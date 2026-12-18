@@ -1,0 +1,45 @@
+name: SQL tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sql-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install psql client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Apply stubs, migrations and tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          run_sql() { psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -X -q "$@"; }
+          run_sql -f supabase/tests/00_stubs.sql
+          for f in supabase/migrations/*.sql; do
+            echo "== applying $f"
+            run_sql -f "$f"
+          done
+          for f in supabase/tests/*_test.sql; do
+            echo "== running $f"
+            run_sql -f "$f"
+          done

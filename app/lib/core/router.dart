@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/auth/auth_controller.dart';
+import '../features/auth/auth_providers.dart';
+import '../features/auth/login_screen.dart';
+import '../features/auth/turned_off_screen.dart';
+import '../features/dashboard/dashboard_screen.dart';
+import '../features/inventory/stock_screen.dart';
+import '../features/sales/my_sales_screen.dart';
+import '../features/sales/sales_screen.dart';
+import '../features/sales/sell_screen.dart';
+import '../features/settings/more_screen.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../shared/widgets/app_shell.dart';
+import 'splash_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final auth = ref.watch(authControllerProvider);
+
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: auth,
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+      final status = auth.status;
+
+      switch (status) {
+        case AuthStatus.unknown:
+          return loc == '/' ? null : '/';
+        case AuthStatus.turnedOff:
+          return loc == '/turned-off' ? null : '/turned-off';
+        case AuthStatus.signedOut:
+          return loc == '/login' ? null : '/login';
+        case AuthStatus.signedIn:
+          break;
+      }
+
+      final profile = auth.profile;
+      if (profile == null) return '/';
+
+      final isAdmin = profile.isAdmin;
+      if (loc == '/' || loc == '/login' || loc == '/turned-off') {
+        return isAdmin ? '/home' : '/sell';
+      }
+
+      const adminPaths = {'/home', '/stock', '/sales', '/more'};
+      const employeePaths = {'/sell', '/my-sales'};
+      if (isAdmin && employeePaths.contains(loc)) return '/home';
+      if (!isAdmin && adminPaths.contains(loc)) return '/sell';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/turned-off',
+        builder: (context, state) => const TurnedOffScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          final l10n = AppLocalizations.of(context);
+          return AppShell(
+            navigationShell: navigationShell,
+            destinations: [
+              AppDestination(
+                label: l10n.navHome,
+                icon: Icons.home_outlined,
+                selectedIcon: Icons.home,
+              ),
+              AppDestination(
+                label: l10n.navStock,
+                icon: Icons.inventory_2_outlined,
+                selectedIcon: Icons.inventory_2,
+              ),
+              AppDestination(
+                label: l10n.navSales,
+                icon: Icons.receipt_long_outlined,
+                selectedIcon: Icons.receipt_long,
+              ),
+              AppDestination(
+                label: l10n.navMore,
+                icon: Icons.more_horiz_outlined,
+                selectedIcon: Icons.more_horiz,
+              ),
+            ],
+          );
+        },
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const DashboardScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/stock',
+              builder: (context, state) => const StockScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/sales',
+              builder: (context, state) => const SalesScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/more',
+              builder: (context, state) => const MoreScreen(),
+            ),
+          ]),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          final l10n = AppLocalizations.of(context);
+          return AppShell(
+            navigationShell: navigationShell,
+            destinations: [
+              AppDestination(
+                label: l10n.navSell,
+                icon: Icons.point_of_sale_outlined,
+                selectedIcon: Icons.point_of_sale,
+              ),
+              AppDestination(
+                label: l10n.navMySales,
+                icon: Icons.receipt_outlined,
+                selectedIcon: Icons.receipt,
+              ),
+            ],
+          );
+        },
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/sell',
+              builder: (context, state) => const SellScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/my-sales',
+              builder: (context, state) => const MySalesScreen(),
+            ),
+          ]),
+        ],
+      ),
+    ],
+  );
+});

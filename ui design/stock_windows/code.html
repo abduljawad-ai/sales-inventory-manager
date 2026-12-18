@@ -1,0 +1,742 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock — ShopStock Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#005154',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F6B6E',
+        'light-on-primary-container': '#9CE9EC',
+        'light-secondary': '#AC3400',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD6B36',
+        'light-on-secondary-container': '#5D1900',
+        'light-tertiary': '#6F3B18',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8C522D',
+        'light-on-tertiary-container': '#FFD3BB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF9',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D8DBDA',
+        'light-surface-bright': '#F7FAF9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F4',
+        'light-surface-container': '#ECEEEE',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E3',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DAE5E4',
+        'light-on-surface-variant': '#3F4949',
+        'light-outline': '#6F7979',
+        'light-outline-variant': '#BEC9C8',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F1',
+        'light-inverse-primary': '#87D3D6',
+        'light-warning': '#9B4500',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCA',
+        'light-on-warning-container': '#331200',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#95F8A7',
+        'light-on-success-container': '#00210A',
+        'dark-primary': '#87D3D6',
+        'dark-on-primary': '#003738',
+        'dark-primary-container': '#0F6B6E',
+        'dark-on-primary-container': '#9CE9EC',
+        'dark-secondary': '#FFB59D',
+        'dark-on-secondary': '#5D1800',
+        'dark-secondary-container': '#B43700',
+        'dark-on-secondary-container': '#FFD8CC',
+        'dark-tertiary': '#FFB68C',
+        'dark-on-tertiary': '#512302',
+        'dark-tertiary-container': '#8C522D',
+        'dark-on-tertiary-container': '#FFD3BB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E3',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323535',
+        'dark-on-surface': '#E0E3E3',
+        'dark-surface-variant': '#3F4949',
+        'dark-on-surface-variant': '#BEC9C8',
+        'dark-outline': '#889393',
+        'dark-outline-variant': '#3F4949',
+        'dark-inverse-surface': '#E0E3E3',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#0A696C',
+        'dark-warning': '#FFB68E',
+        'dark-on-warning': '#532200',
+        'dark-warning-container': '#763300',
+        'dark-on-warning-container': '#FFDBCA',
+        'dark-success': '#79DB8D',
+        'dark-on-success': '#003916',
+        'dark-success-container': '#005323',
+        'dark-on-success-container': '#95F8A7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'page-margin': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Schibsted Grotesk"', 'sans-serif'],
+        'headline': ['"Schibsted Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'feed-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'feed-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'feed-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background antialiased">
+  <div class="min-h-[1024px] flex bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Windows Left Rail -->
+    <aside class="w-[228px] shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand & Shop Name -->
+        <div class="px-gutter-sm pt-gutter-xs flex items-center gap-gutter-md">
+          <div class="w-[40px] h-[40px] rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">smartphone</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">ShopStock</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Bismillah Mobile</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main menu">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../admin-home-windows/AdminHome.html" class="min-h-[48px] px-gutter-lg rounded flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Home</span>
+              </a>
+            </li>
+            <li>
+              <a href="#stock" aria-current="page" class="min-h-[48px] px-gutter-lg rounded flex items-center justify-between gap-gutter-md bg-light-surface-variant text-light-primary dark:bg-dark-surface-variant dark:text-dark-primary font-semibold">
+                <span class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inventory_2</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Stock</span>
+                </span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-[24px] h-[24px] px-gutter-sm rounded-full bg-light-warning-container text-light-on-warning-container dark:bg-dark-warning-container dark:text-dark-on-warning-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">7</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#sales" class="min-h-[48px] px-gutter-lg rounded flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Sales</span>
+              </a>
+            </li>
+            <li>
+              <a href="#udhaar" class="min-h-[48px] px-gutter-lg rounded flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Udhaar</span>
+              </a>
+            </li>
+            <li>
+              <a href="../payment-settings-windows/PaymentSettings.html" class="min-h-[48px] px-gutter-lg rounded flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">tune</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">More</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Owner Footer & Theme Toggle -->
+      <div class="pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-[36px] h-[36px] rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">HT</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface leading-tight">Haji Tariq</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Owner · Admin</p>
+          </div>
+        </div>
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-page-margin flex flex-col gap-gutter-xl">
+
+      <!-- Top Bar -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Stock</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            142 products · 7 low stock · 2 out of stock
+          </p>
+        </div>
+
+        <a href="#add-product" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Add product</span>
+        </a>
+      </header>
+
+      <!-- Search, Filters & View Toggle -->
+      <section aria-label="Search and filter stock" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <!-- Search Bar -->
+          <div class="relative flex-1 min-w-[260px]">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="stock-search" type="search" placeholder="Search product name, brand, or phone model..." class="w-full min-h-[48px] pl-11 pr-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+          </div>
+
+          <!-- List / Grid View Toggle -->
+          <div class="inline-flex rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-1 gap-gutter-xs" role="group" aria-label="View mode">
+            <button id="view-list-btn" type="button" aria-pressed="true" class="min-h-[40px] px-gutter-md rounded inline-flex items-center gap-gutter-xs bg-light-surface-variant text-light-primary dark:bg-dark-surface-variant dark:text-dark-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_list</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">List</span>
+            </button>
+            <button id="view-grid-btn" type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded inline-flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Grid</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category & Status Filter Chips -->
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Stock filters">
+          <button type="button" data-filter="all" aria-selected="true" class="min-h-[40px] px-gutter-lg rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">All (142)</span>
+          </button>
+          <button type="button" data-filter="low" aria-selected="false" class="min-h-[40px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Low stock (7)</span>
+          </button>
+          <button type="button" data-filter="out" aria-selected="false" class="min-h-[40px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Out of stock (2)</span>
+          </button>
+          <button type="button" data-filter="panels" aria-selected="false" class="min-h-[40px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Display &amp; Panels</span>
+          </button>
+          <button type="button" data-filter="batteries" aria-selected="false" class="min-h-[40px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Batteries</span>
+          </button>
+          <button type="button" data-filter="phones" aria-selected="false" class="min-h-[40px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Used Phones</span>
+          </button>
+          <button type="button" data-filter="hidden" aria-selected="false" class="min-h-[40px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Hidden (3)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Stock List View (Default) -->
+      <section id="stock-list-view" aria-label="Stock items list" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden">
+        <ul class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+
+          <!-- Product 1: Low stock -->
+          <li data-stock-item data-tags="all low panels" data-name="Samsung A12 Panel Display" class="px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-lg min-w-0 flex-1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBn9mGuDqfnHjY-Um-XUMinkfp0NwLX1TqBfnRVx0kwb2NtIvj87lJNyX4-90n8V_jfxuU6bUbcaiNohXF-yWKCaqnmizk2IU9guxoyiVAMFL8zOThFNLLt4tgrXEMKyjm-_3riMuQw4vhcwh94HopwHsAO-67Fdyl9auAxhyDgo9jtegub-BAwNm4xVw8FJyyewBYDRRDv9ZGGmNAUzfdLGFsunwLNejKxwAvPi-ROil-7J1XxsmoT4F1-7jY" alt="Samsung A12 Panel" class="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Samsung A12 Panel</span>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-warning-container text-light-on-warning-container dark:bg-dark-warning-container dark:text-dark-on-warning-container">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Low stock</span>
+                  </span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Display &amp; Panels · Shelf A2 · Fits Samsung A12, M12
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xl shrink-0">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-warning dark:text-dark-warning tabular-nums">2 left</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Warn below 3</span>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs min-w-[110px]">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 3,400</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Buying Rs 2,350</span>
+              </div>
+
+              <button type="button" data-add-stock="Samsung A12 Panel" data-current-stock="2" class="min-h-[48px] px-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container hover:bg-light-surface-variant/40 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Product 2: Out of stock -->
+          <li data-stock-item data-tags="all low out batteries" data-name="iPhone 11 Original Battery" class="px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-lg min-w-0 flex-1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDm82it0GzIxnrskBChEKIzFRkoEX1-fEpyp8C8UlPOS0GwqCpelCQs8zyqpZNV4m7snE3gl9ho6qqLs_b4RyD63VNWmEmc_iWxAzEvcuLlMpohxhdFKIs70lM4EWxYVQpSdeg1ZVacnyZ8DHQrw2UGf3LihTnnLDOLGtI7Ci-Ao5mr0-0JjzeCknFo4u7kQty3H7Roahm5UBsZEpg4NEmUdLZNKYBdcpYxM5GaWxCKKE8O9WUDAoX4TZK18cw" alt="iPhone 11 Original Battery" class="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">iPhone 11 Original Battery</span>
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Out of stock</span>
+                  </span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Batteries · Shelf B1 · Apple iPhone 11
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xl shrink-0">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-secondary dark:text-dark-secondary tabular-nums">0 left</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Warn below 2</span>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs min-w-[110px]">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 5,200</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Buying Rs 3,900</span>
+              </div>
+
+              <button type="button" data-add-stock="iPhone 11 Original Battery" data-current-stock="0" class="min-h-[48px] px-gutter-lg rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Product 3: Healthy stock -->
+          <li data-stock-item data-tags="all batteries" data-name="Tecno Spark 8C Battery" class="px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-lg min-w-0 flex-1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pHmK3JfS2m8pyJ68hPkQsl9uEqo_Nw8jq6FVzQRlM8En_eEzmO8nJxx0u9uLWDv4qRylf2Ub7gkISWhNt5JrJL-KW9BC9yMwyO_5YZ40qVINfEM9LNmLi2wPYAK0sryFK7OExXNPgN0joUfTCXmxMRbi-_1kOessOk57dIdA7i8ApwcZRpRsJWUaaXH-zosLw4SrOspjyEeS7qviM6V6hiOBHzeIVfAjBsZ8japxQ4tpHJij1oHl9sIN2U4" alt="Tecno Spark 8C Battery" class="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Tecno Spark 8C Battery</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Batteries · Shelf B4 · Fits Spark 8C, Pop 5
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xl shrink-0">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">14 left</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Warn below 3</span>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs min-w-[110px]">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 1,400</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Buying Rs 1,000</span>
+              </div>
+
+              <button type="button" data-add-stock="Tecno Spark 8C Battery" data-current-stock="14" class="min-h-[48px] px-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container hover:bg-light-surface-variant/40 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Product 4: Used phone (single unit) -->
+          <li data-stock-item data-tags="all phones" data-name="Used Redmi Note 11 128 GB" class="px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-lg min-w-0 flex-1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZLsQx05zKAtPNq5qtj1NleN2n4zweD42R-j-Ks1L0fPRnqhzpG3_jFm39eHULZcbGPsHJxCoebl1o9lwHwfIPUaWqutITPNxkFgvph9ibY3UnyfclYTnwk5KaTr9iMqTCU8wWvfkL3I-BgotyamUpsVJdfOo7-NFI1MTCMhs2Bg7CrGEQes72M3K1BF8nHheqhNN8-kpsKdeF32-dG0P4Me_ebAwHC08bGrX6QxiBg30X7CfsK_FTdEgY" alt="Used Redmi Note 11" class="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Used Redmi Note 11 (128 GB)</span>
+                  <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">One used phone</span>
+                  </span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Used Phones · Glass Case · IMEI ending 4821
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xl shrink-0">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">1 left</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Single unit</span>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs min-w-[110px]">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 24,500</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Buying Rs 20,000</span>
+              </div>
+
+              <button type="button" data-add-stock="Used Redmi Note 11 (128 GB)" data-current-stock="1" class="min-h-[48px] px-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container hover:bg-light-surface-variant/40 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Edit</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Product 5: Charging Jack -->
+          <li data-stock-item data-tags="all" data-name="Vivo Y20 Charging Jack" class="px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-lg min-w-0 flex-1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAeuIPXERgi0RtpBaRxuzBjyvPPlEaFiK094NcxhqZE54d8sdbywk4-aaGX-ERQeXAiwMtwsnAQ6LHRXJ4x3liIm7210MoSYYXtWXgmx5aATmm89T7LZrWiR7U0ppfjkVHV9OqwdIG2jtDzJTYuFqJgji-7hQc6BnC_wYTC5fb_dT6RDnM1u6Ikz7kSEmGKVltkdsnEC2YuvXjyqrbss7cEQFy4BTWYO3djSbeMmb44m_vVZZsnqv8Vkks_Vg" alt="Vivo Y20 Charging Jack" class="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Vivo Y20 Charging Jack</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Charging &amp; Flex · Drawer C3 · Fits Vivo Y20, Y12s
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xl shrink-0">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">26 left</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Warn below 5</span>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs min-w-[110px]">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 900</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Buying Rs 520</span>
+              </div>
+
+              <button type="button" data-add-stock="Vivo Y20 Charging Jack" data-current-stock="26" class="min-h-[48px] px-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container hover:bg-light-surface-variant/40 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Product 6: Low stock Oppo Glass -->
+          <li data-stock-item data-tags="all low panels" data-name="Oppo A54 Front Glass" class="px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-lg min-w-0 flex-1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqjlSW7M4SU6L6LG7rVz9IDgfYdUDDot2iCl_4bRrUQAYZ54kMLdSJ7jSaFujFuUXlAmGtx5-vIIPMeHTa4mSWB_ZfX3pAEfCp_mt7tmvt0AJGbeJcaRLUc70M0tI11ZzF_NeK-dOi7BpL-xapd8bJ6VdVWRBKwzHKsft897p5Vr9952K2DVxmgByHCbvFFzVZtdGO7vMO1ILqLmqKTwKjA_gahaoLMhxTUpEDWZ6BlTcXzAVm0tVk7A" alt="Oppo A54 Front Glass" class="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Oppo A54 Front Glass</span>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-warning-container text-light-on-warning-container dark:bg-dark-warning-container dark:text-dark-on-warning-container">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Low stock</span>
+                  </span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Display &amp; Panels · Shelf A5 · Oppo A54
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xl shrink-0">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-warning dark:text-dark-warning tabular-nums">1 left</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Warn below 3</span>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs min-w-[110px]">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 1,250</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Buying Rs 780</span>
+              </div>
+
+              <button type="button" data-add-stock="Oppo A54 Front Glass" data-current-stock="1" class="min-h-[48px] px-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container hover:bg-light-surface-variant/40 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Product 7: Motherboard -->
+          <li data-stock-item data-tags="all" data-name="Infinix Hot 12 Motherboard" class="px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-lg min-w-0 flex-1">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_NTx3NcovgGGuzla6FV9lUJ9UFZbi2sE66zBwmfFvdWtLjWNGHJRyPOvEF3SZ03ed5kkcz3EtoYQfS4oRvrWo6MVajpr1QdvENZubicuAqjnx-kv-Id3WE6ij9jHUC5zWyzaD3oQV5xpW57z9U1m6Ka2_SxE8NdBAcH9iJjLAx8wvXeYyV2JqB5CeS_fDx0uCvRjHs3o7RPb5NK2ttET6lYP1tidO-2xUTmEixVKLybnH1pLy9trdkfsq" alt="Infinix Hot 12 Motherboard" class="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Infinix Hot 12 Motherboard</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Boards &amp; ICs · Drawer D1 · Infinix Hot 12 (X6817)
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xl shrink-0">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">4 left</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Warn below 2</span>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs min-w-[110px]">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 6,800</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Buying Rs 5,100</span>
+              </div>
+
+              <button type="button" data-add-stock="Infinix Hot 12 Motherboard" data-current-stock="4" class="min-h-[48px] px-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container hover:bg-light-surface-variant/40 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+
+      <!-- Stock Grid View (Hidden by default, toggled via Grid button) -->
+      <section id="stock-grid-view" aria-label="Stock items grid" hidden class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+        <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] bg-light-surface-container-low dark:bg-dark-surface-container overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBn9mGuDqfnHjY-Um-XUMinkfp0NwLX1TqBfnRVx0kwb2NtIvj87lJNyX4-90n8V_jfxuU6bUbcaiNohXF-yWKCaqnmizk2IU9guxoyiVAMFL8zOThFNLLt4tgrXEMKyjm-_3riMuQw4vhcwh94HopwHsAO-67Fdyl9auAxhyDgo9jtegub-BAwNm4xVw8FJyyewBYDRRDv9ZGGmNAUzfdLGFsunwLNejKxwAvPi-ROil-7J1XxsmoT4F1-7jY" alt="Samsung A12 Panel" class="w-full h-full object-cover">
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Samsung A12 Panel</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-warning-container text-light-on-warning-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">2 left</span>
+                </span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Display &amp; Panels · Shelf A2</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 3,400</span>
+              <button type="button" data-add-stock="Samsung A12 Panel" data-current-stock="2" class="min-h-[40px] px-gutter-md rounded border border-light-outline-variant text-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] bg-light-surface-container-low dark:bg-dark-surface-container overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDm82it0GzIxnrskBChEKIzFRkoEX1-fEpyp8C8UlPOS0GwqCpelCQs8zyqpZNV4m7snE3gl9ho6qqLs_b4RyD63VNWmEmc_iWxAzEvcuLlMpohxhdFKIs70lM4EWxYVQpSdeg1ZVacnyZ8DHQrw2UGf3LihTnnLDOLGtI7Ci-Ao5mr0-0JjzeCknFo4u7kQty3H7Roahm5UBsZEpg4NEmUdLZNKYBdcpYxM5GaWxCKKE8O9WUDAoX4TZK18cw" alt="iPhone 11 Original Battery" class="w-full h-full object-cover">
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">iPhone 11 Original Battery</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">0 left</span>
+                </span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Batteries · Shelf B1</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 5,200</span>
+              <button type="button" data-add-stock="iPhone 11 Original Battery" data-current-stock="0" class="min-h-[40px] px-gutter-md rounded bg-light-primary text-light-on-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] bg-light-surface-container-low dark:bg-dark-surface-container overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pHmK3JfS2m8pyJ68hPkQsl9uEqo_Nw8jq6FVzQRlM8En_eEzmO8nJxx0u9uLWDv4qRylf2Ub7gkISWhNt5JrJL-KW9BC9yMwyO_5YZ40qVINfEM9LNmLi2wPYAK0sryFK7OExXNPgN0joUfTCXmxMRbi-_1kOessOk57dIdA7i8ApwcZRpRsJWUaaXH-zosLw4SrOspjyEeS7qviM6V6hiOBHzeIVfAjBsZ8japxQ4tpHJij1oHl9sIN2U4" alt="Tecno Spark 8C Battery" class="w-full h-full object-cover">
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Tecno Spark 8C Battery</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">14 left</span>
+                </span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Batteries · Shelf B4</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rs 1,400</span>
+              <button type="button" data-add-stock="Tecno Spark 8C Battery" data-current-stock="14" class="min-h-[40px] px-gutter-md rounded border border-light-outline-variant text-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Add stock</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Add Stock Modal -->
+  <div id="add-stock-modal" role="dialog" aria-modal="true" aria-labelledby="add-stock-title" hidden class="fixed inset-0 z-50 bg-light-on-surface/50 dark:bg-dark-background/70 flex items-center justify-center p-gutter-xl">
+    <div class="w-full max-w-[440px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <header class="flex flex-col gap-gutter-xs">
+        <h2 id="add-stock-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Add stock</h2>
+        <p id="add-stock-product-name" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Samsung A12 Panel · Currently 2 in stock
+        </p>
+      </header>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="add-stock-qty" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+          How many units received?
+        </label>
+        <input id="add-stock-qty" type="number" min="1" value="5" class="min-h-[48px] px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md tabular-nums">
+      </div>
+
+      <div class="flex items-center justify-end gap-gutter-md">
+        <button id="close-stock-modal" type="button" class="min-h-[48px] px-gutter-lg py-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+        </button>
+        <button id="confirm-stock-modal" type="button" class="min-h-[48px] px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Save stock</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      if (btn && icon) {
+        btn.addEventListener('click', function () {
+          const isDark = document.documentElement.classList.toggle('dark');
+          icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      const listBtn = document.getElementById('view-list-btn');
+      const gridBtn = document.getElementById('view-grid-btn');
+      const listView = document.getElementById('stock-list-view');
+      const gridView = document.getElementById('stock-grid-view');
+
+      if (listBtn && gridBtn && listView && gridView) {
+        listBtn.addEventListener('click', function () {
+          listView.hidden = false;
+          gridView.hidden = true;
+          listBtn.setAttribute('aria-pressed', 'true');
+          gridBtn.setAttribute('aria-pressed', 'false');
+        });
+        gridBtn.addEventListener('click', function () {
+          listView.hidden = true;
+          gridView.hidden = false;
+          gridBtn.setAttribute('aria-pressed', 'true');
+          listBtn.setAttribute('aria-pressed', 'false');
+        });
+      }
+
+      const filterBtns = document.querySelectorAll('[data-filter]');
+      const items = document.querySelectorAll('[data-stock-item]');
+      const searchInput = document.getElementById('stock-search');
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        items.forEach(function (el) {
+          const tags = (el.getAttribute('data-tags') || '').split(' ');
+          const name = (el.getAttribute('data-name') || '').toLowerCase();
+          const matchTag = tags.includes(activeFilter);
+          const matchQuery = !q || name.includes(q);
+          el.hidden = !(matchTag && matchQuery);
+        });
+      }
+
+      filterBtns.forEach(function (fBtn) {
+        fBtn.addEventListener('click', function () {
+          activeFilter = fBtn.getAttribute('data-filter') || 'all';
+          filterBtns.forEach(function (b) {
+            const active = b === fBtn;
+            b.setAttribute('aria-selected', String(active));
+            if (active) {
+              b.className = 'min-h-[40px] px-gutter-lg rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change';
+            } else {
+              b.className = 'min-h-[40px] px-gutter-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change';
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+
+      const modal = document.getElementById('add-stock-modal');
+      const modalName = document.getElementById('add-stock-product-name');
+      const closeModal = document.getElementById('close-stock-modal');
+      const confirmModal = document.getElementById('confirm-stock-modal');
+
+      document.querySelectorAll('[data-add-stock]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!modal || !modalName) return;
+          const pName = b.getAttribute('data-add-stock') || 'Product';
+          const curr = b.getAttribute('data-current-stock') || '0';
+          modalName.textContent = pName + ' · Currently ' + curr + ' in stock';
+          modal.hidden = false;
+        });
+      });
+      if (closeModal && modal) {
+        closeModal.addEventListener('click', function () { modal.hidden = true; });
+      }
+      if (confirmModal && modal) {
+        confirmModal.addEventListener('click', function () { modal.hidden = true; });
+      }
+    })();
+  </script>
+
+
+</body></html>

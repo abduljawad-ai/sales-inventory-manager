@@ -1,0 +1,56 @@
+name: shopstock
+description: "ShopStock — stock and sales tracker"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State, routing, backend
+  supabase_flutter: ^2.18.5
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+
+  # UI
+  cached_network_image: ^4.1.2
+  intl: ^0.20.2
+
+  # Product photos
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
+  image: ^4.13.1
+
+  # Device / app utilities
+  connectivity_plus: ^7.3.2
+  package_info_plus: ^10.2.2
+  shared_preferences: ^2.5.3
+  csv: ^8.1.0
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  fonts:
+    # Variable fonts (OFL) bundled so the app looks the same offline.
+    - family: SchibstedGrotesk
+      fonts:
+        - asset: assets/fonts/SchibstedGrotesk.ttf
+    - family: Commissioner
+      fonts:
+        - asset: assets/fonts/Commissioner.ttf
+    - family: SplineSansMono
+      fonts:
+        - asset: assets/fonts/SplineSansMono.ttf

@@ -1,0 +1,186 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/models.dart';
+
+enum AuthStatus { unknown, signedOut, signedIn, turnedOff }
+
+enum SignInError { missingFields, wrongDetails, noInternet, problem }
+
+/// Owns the signed-in session and the caller's profile (role decides the shell).
+class AuthController extends ChangeNotifier {
+  AuthController(this._client);
+
+  static const _rememberKey = 'remember_me';
+  static const _domain = 'shop.local';
+
+  final SupabaseClient _client;
+  StreamSubscription<AuthState>? _sub;
+
+  AuthStatus _status = AuthStatus.unknown;
+  AppProfile? _profile;
+
+  AuthStatus get status => _status;
+  AppProfile? get profile => _profile;
+  SupabaseClient get client => _client;
+
+  /// Restores a saved session (unless "Remember me" was off last time).
+  Future<void> init() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final remember = prefs.getBool(_rememberKey) ?? true;
+      if (!remember && _client.auth.currentSession != null) {
+        await _client.auth.signOut();
+      }
+    } catch (_) {
+      // Local prefs unavailable — continue with the saved Supabase session.
+    }
+
+    _sub = _client.auth.onAuthStateChange.listen((state) {
+      if (state.event == AuthChangeEvent.signedOut) {
+        _setSignedOut();
+      }
+    });
+
+    if (_client.auth.currentSession == null) {
+      _setSignedOut();
+      return;
+    }
+    await _restoreProfile();
+  }
+
+  Future<void> _restoreProfile() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      _setSignedOut();
+      return;
+    }
+    try {
+      final row = await _client
+          .from('profiles')
+          .select('id, full_name, role, active')
+          .eq('id', userId)
+          .maybeSingle();
+      if (row == null || (row['active'] as bool?) != true) {
+        await _client.auth.signOut();
+        _setTurnedOff();
+        return;
+      }
+      _profile = AppProfile.fromMap(row);
+      _status = AuthStatus.signedIn;
+      notifyListeners();
+    } catch (_) {
+      // Could not reach the server to load the profile; show sign-in again.
+      _setSignedOut();
+    }
+  }
+
+  /// Returns null on success (including "account turned off"), else the error.
+  Future<SignInError?> signIn({
+    required String username,
+    required String password,
+    required bool rememberMe,
+  }) async {
+    final user = username.trim().toLowerCase();
+    if (user.isEmpty || password.isEmpty) {
+      return SignInError.missingFields;
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_rememberKey, rememberMe);
+    } catch (_) {
+      // Not fatal — session persistence falls back to the default.
+    }
+
+    try {
+      final res = await _client.auth.signInWithPassword(
+        email: '$user@$_domain',
+        password: password,
+      );
+      final userId = res.user?.id;
+      if (userId == null) return SignInError.problem;
+
+      final row = await _client
+          .from('profiles')
+          .select('id, full_name, role, active')
+          .eq('id', userId)
+          .maybeSingle();
+
+      if (row == null || (row['active'] as bool?) != true) {
+        await _client.auth.signOut();
+        _setTurnedOff();
+        return null;
+      }
+
+      _profile = AppProfile.fromMap(row);
+      _status = AuthStatus.signedIn;
+      notifyListeners();
+      return null;
+    } on AuthException catch (e) {
+      return _mapAuthError(e.message);
+    } catch (e) {
+      return _isNetworkFailure(e)
+          ? SignInError.noInternet
+          : SignInError.problem;
+    }
+  }
+
+  SignInError _mapAuthError(String message) {
+    final m = message.toLowerCase();
+    if (m.contains('invalid login') ||
+        m.contains('invalid_credentials') ||
+        m.contains('invalid credentials')) {
+      return SignInError.wrongDetails;
+    }
+    if (m.contains('socket') ||
+        m.contains('failed host') ||
+        m.contains('network') ||
+        m.contains('timeout')) {
+      return SignInError.noInternet;
+    }
+    return SignInError.problem;
+  }
+
+  bool _isNetworkFailure(Object e) {
+    final s = e.toString().toLowerCase();
+    return s.contains('sockettception') ||
+        s.contains('socketexception') ||
+        s.contains('failed host lookup') ||
+        s.contains('clientexception') ||
+        s.contains('connection refused') ||
+        s.contains('network');
+  }
+
+  Future<void> signOut() async {
+    try {
+      await _client.auth.signOut();
+    } catch (_) {
+      // Even if the network call fails, clear local auth state.
+    }
+    _setSignedOut();
+  }
+
+  void _setSignedOut() {
+    _profile = null;
+    if (_status != AuthStatus.signedOut) {
+      _status = AuthStatus.signedOut;
+      notifyListeners();
+    }
+  }
+
+  void _setTurnedOff() {
+    _profile = null;
+    _status = AuthStatus.turnedOff;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+}
