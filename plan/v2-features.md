@@ -21,7 +21,9 @@ a long or interrupted session never loses agreed requirements.
   a customer account and do not appear in customer history.
 - Employees cannot read customers. Selling is on the employee **Sell** tab (remaining
   unchanged until V2 work starts); admin has Home / Stock / Sales / Udhaar / More.
-  Admin Home has **+ Add product** but no New Sale button.
+  Admin Home has **+ Add product** but no New Sale button. The shell currently shows
+  a static green **Live** badge (decorative, not real connectivity) and a dark-mode
+  toggle at the bottom of the Windows rail / mobile top bar.
 - Used phones are individual product rows (`track_mode = unit`, max qty 1) with
   **optional** IMEI. Sold phones stay as qty 0 rows. There is no purchase/buy-back
   record and no ownership timeline.
@@ -290,6 +292,28 @@ or an EMI plan.
 - Offline: existing sale queue/idempotency preserved; saved customer picker cached;
   free-text/Unknown work offline; customer link edit later requires internet.
 
+### 1.10 Shell Wi-Fi connection indicator (replaces Live badge + dark-mode toggle)
+
+- Remove the useless static **Live** badge on Admin Home and the shell top bar — it
+  was always green and did not reflect real connectivity.
+- Replace the dark-mode toggle in the shell (bottom footer of Windows rail next to
+  the signed-in user; top bar on Android) with a small animated **Wi-Fi signal**
+  indicator near the shop name / footer.
+- States and colours:
+  - **Green** — connected: internet is working and Supabase is reachable/live sync
+    is working (green signal animation).
+  - **Orange/yellow** — connecting: checking after launch, network change or
+    reconnect.
+  - **Red** — disconnected: no internet, or backend unreachable and not syncing with
+    other devices/employees; red signal with clear "off" mark.
+- Animated signal bars/waves (lightweight; no blur), colour-tinted container, tooltip
+  and screen-reader label ("Connected", "Connecting…", "No internet").
+- Updates automatically on network change and app resume, with a small periodic
+  backend reachability probe.
+- Does not change offline sale queue or the existing offline banner.
+- Implementation is client-side only — no database migration needed. Other screen
+  header toggles are unchanged unless the owner asks to remove them.
+
 ---
 
 ## 2. Technical plan (conceptual — finalize when building)
@@ -367,6 +391,10 @@ or an EMI plan.
 - **Udhaar:** due/overdue/due-today filters, extend reminder date with note/log,
   call + WhatsApp prefill button, EMI plan section with schedule/payment status/tags
   and edit controls (admin).
+- **Shell connection indicator:** animated Wi-Fi status widget in the shell (green
+  connected / orange connecting / red no internet) replacing the static Live badge
+  and shell dark-mode toggle; uses connectivity stream + lightweight Supabase probe
+  + periodic retry; no migration.
 - All user-visible strings in simple everyday English via `app_en.arb`; run
   `flutter gen-l10n` after l10n changes.
 - Add unit/widget tests for customer picker logic, sale popup validation, EMI
@@ -384,6 +412,10 @@ or an EMI plan.
 
 ## 3. Build phases (suggested order)
 
+0. **Phase V2-0 — Shell Wi-Fi connection indicator (small pre-step, no migration)**
+   - Remove static Live badge; replace shell dark-mode toggle with animated Wi-Fi
+     signal (green connected / orange connecting / red disconnected), tooltip/
+     semantics, periodic reachability probe + network change/resume refresh; tests.
 1. **Phase V2-1 — Customers foundation + sale linking**
    - Admin customers list/CRUD/search/profile; fields/order; no merge/tags/shop.
    - Employee limited picker; free-text name/Unknown; saved customer required for
@@ -432,3 +464,6 @@ Resolved decisions (do not revisit unless owner changes them):
   amounts, payment marking, early/late/on-time tags, remaining balance sync.
 - Supabase-only; no paid push/SMS/WhatsApp API; local reminders only while app/tray
   active; Android local scheduled where allowed.
+- Shell Wi-Fi indicator (green connected, orange connecting, red no internet)
+  replaces the static Live badge and shell dark-mode toggle; lightweight animation +
+  tooltip/semantics; client-side only.
