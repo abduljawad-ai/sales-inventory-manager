@@ -2,6 +2,8 @@
 app/.dart_tool/
 app/.flutter-plugins
 app/.flutter-plugins-dependencies
+dist/
+# Local build outputs
 app/.packages
 app/build/
 app/.pub/
