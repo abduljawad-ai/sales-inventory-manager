@@ -1,6 +1,6 @@
 import 'dart:isolate';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
 /// Result of shrinking a product photo on the device (plan section 11).
@@ -54,6 +54,8 @@ img.Image _fit(img.Image source, int maxEdge) {
 }
 
 /// Runs [processImageBytes] in a background isolate so the UI stays smooth.
+/// Web has no isolates, so it runs on the main thread there.
 Future<ProcessedImage> processImageInIsolate(Uint8List bytes) {
+  if (kIsWeb) return Future.value(processImageBytes(bytes));
   return Isolate.run(() => processImageBytes(bytes));
 }
