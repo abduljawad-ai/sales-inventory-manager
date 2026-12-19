@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors.dart';
+import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/price_text.dart';
+import '../sales/sale_rules.dart';
 import 'udhaar_customer_screen.dart';
 import 'udhaar_providers.dart';
 
@@ -23,6 +26,7 @@ class UdhaarScreen extends ConsumerStatefulWidget {
 class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
   final _searchController = TextEditingController();
   String _query = '';
+  UdhaarDueFilter _dueFilter = UdhaarDueFilter.all;
   String? _selectedId;
 
   @override
@@ -105,8 +109,14 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
             );
           }
 
+          final today = shopToday();
           final all = customersAsync.requireValue;
-          final visible = _filter(all);
+          var visible = _filter(all)
+              .where((c) => matchesUdhaarDueFilter(c, _dueFilter, today))
+              .toList();
+          if (_dueFilter != UdhaarDueFilter.all) {
+            visible = sortUdhaarByDue(visible);
+          }
           final totalOwed = all.fold<double>(0, (sum, c) => sum + c.balance);
 
           final totalCard = Padding(
@@ -191,6 +201,34 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
             ),
           );
 
+          final filterRow = SizedBox(
+            height: 44,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: pad),
+              child: Row(
+                children: [
+                  for (final (value, label) in [
+                    (UdhaarDueFilter.all, l10n.udhaarFilterAll),
+                    (UdhaarDueFilter.overdue, l10n.udhaarFilterOverdue),
+                    (UdhaarDueFilter.dueToday, l10n.udhaarFilterDueToday),
+                    (UdhaarDueFilter.upcoming, l10n.udhaarFilterUpcoming),
+                    (UdhaarDueFilter.noDate, l10n.udhaarFilterNoDate),
+                  ]) ...[
+                    if (value != UdhaarDueFilter.all)
+                      const SizedBox(width: 6),
+                    FilterPill(
+                      label: label,
+                      compact: compact,
+                      selected: _dueFilter == value,
+                      onTap: () => setState(() => _dueFilter = value),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+
           if (all.isEmpty) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,6 +272,7 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
                         _CustomerRow(
                           customer: visible[i],
                           compact: compact,
+                          today: today,
                           selected: split && visible[i].id == selectedId,
                           onTap: split
                               ? () =>
@@ -253,6 +292,8 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
               padding: EdgeInsets.only(bottom: ShopTokens.section),
               children: [
                 searchField,
+                filterRow,
+                const SizedBox(height: ShopTokens.sm),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: pad),
                   child: listCard,
@@ -285,6 +326,8 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               searchField,
+                              filterRow,
+                              const SizedBox(height: ShopTokens.sm),
                               Expanded(child: list),
                             ],
                           ),
@@ -323,6 +366,8 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
                     padding: EdgeInsets.only(bottom: ShopTokens.section),
                     children: [
                       searchField,
+                      filterRow,
+                      const SizedBox(height: ShopTokens.sm),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: pad),
                         child: listCard,
@@ -343,12 +388,14 @@ class _CustomerRow extends StatelessWidget {
   const _CustomerRow({
     required this.customer,
     required this.compact,
+    required this.today,
     required this.selected,
     required this.onTap,
   });
 
   final UdhaarCustomer customer;
   final bool compact;
+  final DateTime today;
   final bool selected;
   final VoidCallback onTap;
 
@@ -405,6 +452,22 @@ class _CustomerRow extends StatelessWidget {
                         ),
                       ),
                     ],
+                    if (customer.effectiveDueDate != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        _dueLine(
+                          l10n,
+                          customer.effectiveDueDate!,
+                          today,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.labelSmall?.copyWith(
+                          color: _dueColor(context, customer.effectiveDueDate!, today),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -430,6 +493,22 @@ class _CustomerRow extends StatelessWidget {
       ),
     );
   }
+}
+
+String _dueLine(AppLocalizations l10n, DateTime due, DateTime today) {
+  final diff = daysBetweenDateOnly(due, today);
+  final date = formatDateOnly(due);
+  if (diff < 0) return '${l10n.udhaarDueOverdue} · $date';
+  if (diff == 0) return '${l10n.udhaarDueToday} · $date';
+  if (diff == 1) return '${l10n.udhaarDueTomorrow} · $date';
+  return '${l10n.udhaarDueInDays(diff)} · $date';
+}
+
+Color _dueColor(BuildContext context, DateTime due, DateTime today) {
+  final diff = daysBetweenDateOnly(due, today);
+  if (diff < 0) return context.colors.error;
+  if (diff == 0) return context.shopColors.warning;
+  return context.colors.onSurfaceVariant;
 }
 
 String _initials(String name) {

@@ -1,3 +1,5 @@
+import 'formatters.dart';
+
 enum TrackMode { quantity, unit }
 
 enum UserRole { admin, employee }
@@ -173,6 +175,9 @@ class SaleLine {
     this.listPrice,
     this.thumbPath,
     this.unitCost,
+    this.productId,
+    this.trackMode,
+    this.imei,
   });
 
   final String productName;
@@ -186,19 +191,39 @@ class SaleLine {
   /// Buying price (admin only; RLS omits `sale_item_costs` for employees).
   final double? unitCost;
 
+  /// Product link for opening the phone timeline (admin only).
+  final String? productId;
+  final String? trackMode;
+  final String? imei;
+
+  bool get isUnit => trackMode == 'unit';
+
   double? get profit =>
       unitCost == null ? null : (unitPrice - unitCost!) * qty;
 
   factory SaleLine.fromMap(Map<String, dynamic> map) {
+    final product = _embeddedProduct(map['products']);
     return SaleLine(
       productName: (map['product_name'] as String?) ?? '',
       qty: (map['qty'] as num?)?.toInt() ?? 0,
       unitPrice: (map['unit_price'] as num?)?.toDouble() ?? 0,
       listPrice: (map['list_price'] as num?)?.toDouble(),
-      thumbPath: _thumbFrom(map['products']),
+      thumbPath: product?['thumb_path'] as String?,
       unitCost: _unitCostFrom(map['sale_item_costs']),
+      productId: (map['product_id'] as String?) ?? product?['id'] as String?,
+      trackMode: product?['track_mode'] as String?,
+      imei: product?['imei'] as String?,
     );
   }
+}
+
+Map<dynamic, dynamic>? _embeddedProduct(Object? embedded) {
+  if (embedded is Map) return embedded;
+  if (embedded is List && embedded.isNotEmpty) {
+    final first = embedded.first;
+    if (first is Map) return first;
+  }
+  return null;
 }
 
 double? _unitCostFrom(Object? embedded) {
@@ -214,15 +239,6 @@ double? _unitCostFrom(Object? embedded) {
   return null;
 }
 
-String? _thumbFrom(Object? embedded) {
-  if (embedded is Map) return embedded['thumb_path'] as String?;
-  if (embedded is List && embedded.isNotEmpty) {
-    final first = embedded.first;
-    if (first is Map) return first['thumb_path'] as String?;
-  }
-  return null;
-}
-
 /// A sale row for the employee's "My sales" list.
 class SaleSummary {
   const SaleSummary({
@@ -234,6 +250,7 @@ class SaleSummary {
     required this.lines,
     this.soldByName = '',
     this.customerName,
+    this.customerId,
     this.onCredit = false,
   });
 
@@ -245,6 +262,7 @@ class SaleSummary {
   final List<SaleLine> lines;
   final String soldByName;
   final String? customerName;
+  final String? customerId;
   final bool onCredit;
 
   int get itemCount => lines.fold(0, (sum, l) => sum + l.qty);
@@ -261,6 +279,7 @@ class SaleSummary {
         map['sold_by_profile'] ?? map['profiles'],
       ),
       customerName: map['customer_name'] as String?,
+      customerId: map['customer_id'] as String?,
       onCredit: (map['on_credit'] as bool?) ?? false,
     );
   }
@@ -290,8 +309,12 @@ class SaleDetail {
     this.customerId,
     this.onCredit = false,
     this.soldByName = '',
+    this.soldById,
     this.voidReason,
     this.voidedAt,
+    this.nextReminderDate,
+    this.reminderNote,
+    this.downPayment = 0,
   });
 
   final String id;
@@ -306,8 +329,14 @@ class SaleDetail {
   final String? customerId;
   final bool onCredit;
   final String soldByName;
+  final String? soldById;
   final String? voidReason;
   final DateTime? voidedAt;
+  final DateTime? nextReminderDate;
+  final String? reminderNote;
+  final double downPayment;
+
+  bool get hasSavedCustomer => customerId != null && customerId!.isNotEmpty;
 
   double get totalProfit =>
       lines.fold<double>(0, (sum, l) => sum + (l.profit ?? 0));
@@ -329,10 +358,14 @@ class SaleDetail {
       soldByName: _embeddedFullName(
         map['sold_by_profile'] ?? map['profiles'],
       ),
+      soldById: map['sold_by'] as String?,
       voidReason: map['void_reason'] as String?,
       voidedAt: map['voided_at'] == null
           ? null
           : DateTime.parse(map['voided_at'] as String),
+      nextReminderDate: parseDateOnly(map['next_reminder_date']),
+      reminderNote: map['reminder_note'] as String?,
+      downPayment: (map['down_payment'] as num?)?.toDouble() ?? 0,
     );
   }
 }
@@ -344,19 +377,47 @@ class UdhaarCustomer {
     required this.name,
     this.phone,
     required this.balance,
+    this.nextReminderDate,
+    this.nextDueDate,
   });
 
   final String id;
   final String name;
   final String? phone;
   final double balance;
+  final DateTime? nextReminderDate;
+
+  /// Earliest due date across simple reminders and unpaid EMI installments.
+  final DateTime? nextDueDate;
+
+  DateTime? get effectiveDueDate => nextDueDate ?? nextReminderDate;
+
+  UdhaarCustomer copyWith({
+    String? name,
+    String? phone,
+    double? balance,
+    DateTime? nextReminderDate,
+    DateTime? nextDueDate,
+  }) {
+    return UdhaarCustomer(
+      id: id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      balance: balance ?? this.balance,
+      nextReminderDate: nextReminderDate ?? this.nextReminderDate,
+      nextDueDate: nextDueDate ?? this.nextDueDate,
+    );
+  }
 
   factory UdhaarCustomer.fromMap(Map<String, dynamic> map) {
+    final due = parseDateOnly(map['next_reminder_date']);
     return UdhaarCustomer(
       id: map['customer_id'] as String,
       name: (map['name'] as String?) ?? '',
       phone: map['phone'] as String?,
       balance: (map['balance'] as num?)?.toDouble() ?? 0,
+      nextReminderDate: due,
+      nextDueDate: due,
     );
   }
 }
@@ -372,6 +433,12 @@ class CustomerLedgerEntry {
     this.note,
     this.voided = false,
     this.lines = const [],
+    this.paidDate,
+    this.soldByName,
+    this.nextReminderDate,
+    this.reminderNote,
+    this.downPayment = 0,
+    this.reminderLogs = const [],
   });
 
   final String id;
@@ -382,15 +449,437 @@ class CustomerLedgerEntry {
   final String? note;
   final bool voided;
   final List<SaleLine> lines;
+  final DateTime? paidDate;
+  final String? soldByName;
+  final DateTime? nextReminderDate;
+  final String? reminderNote;
+  final double downPayment;
+  final List<ReminderLogEntry> reminderLogs;
 
   int get itemCount => lines.fold(0, (sum, l) => sum + l.qty);
 }
 
+class ReminderLogEntry {
+  const ReminderLogEntry({
+    required this.id,
+    required this.saleId,
+    required this.createdAt,
+    this.oldDate,
+    this.oldNote,
+    required this.newDate,
+    this.note,
+  });
+
+  final int id;
+  final String saleId;
+  final DateTime createdAt;
+  final DateTime? oldDate;
+  final String? oldNote;
+  final DateTime newDate;
+  final String? note;
+
+  factory ReminderLogEntry.fromMap(Map<String, dynamic> map) {
+    return ReminderLogEntry(
+      id: (map['id'] as num).toInt(),
+      saleId: map['sale_id'] as String,
+      createdAt: DateTime.parse(map['created_at'] as String),
+      oldDate: parseDateOnly(map['old_date']),
+      oldNote: map['old_note'] as String?,
+      newDate: parseDateOnly(map['new_date']) ?? DateTime.utc(1970),
+      note: map['note'] as String?,
+    );
+  }
+}
+
 class CustomerLedger {
-  const CustomerLedger({required this.customer, required this.entries});
+  const CustomerLedger({
+    required this.customer,
+    required this.entries,
+    this.plans = const [],
+  });
 
   final UdhaarCustomer customer;
   final List<CustomerLedgerEntry> entries;
+  final List<EmiPlan> plans;
+}
+
+enum InstallmentTiming { overdue, dueToday, upcoming }
+enum InstallmentPaidTiming { early, onTime, late }
+
+/// One row of `installments` with derived paid/due statuses.
+class Installment {
+  const Installment({
+    required this.id,
+    required this.planId,
+    required this.seq,
+    required this.dueDate,
+    required this.amount,
+    this.paidAmount = 0,
+    this.paidDate,
+  });
+
+  final String id;
+  final String planId;
+  final int seq;
+  final DateTime dueDate;
+  final double amount;
+  final double paidAmount;
+  final DateTime? paidDate;
+
+  bool get isPaid => paidAmount >= amount - 0.005;
+  bool get isPartlyPaid => !isPaid && paidAmount > 0.005;
+  bool get isUnpaid => paidAmount <= 0.005;
+  double get remainingAmount {
+    final left = amount - paidAmount;
+    return left < 0 ? 0 : left;
+  }
+
+  InstallmentTiming timingOn(DateTime today) {
+    final diff = daysBetweenDateOnly(dueDate, today);
+    if (diff < 0) return InstallmentTiming.overdue;
+    if (diff == 0) return InstallmentTiming.dueToday;
+    return InstallmentTiming.upcoming;
+  }
+
+  /// Paid early / late / on time tag; null until fully paid.
+  InstallmentPaidTiming? get paidTiming {
+    final paid = paidDate;
+    if (!isPaid || paid == null) return null;
+    final diff = daysBetweenDateOnly(paid, dueDate);
+    if (diff < 0) return InstallmentPaidTiming.early;
+    if (diff > 0) return InstallmentPaidTiming.late;
+    return InstallmentPaidTiming.onTime;
+  }
+
+  /// Days late (positive) or early (negative); null when not paid.
+  int? get paidDayDifference {
+    final paid = paidDate;
+    if (!isPaid || paid == null) return null;
+    return daysBetweenDateOnly(paid, dueDate);
+  }
+
+  factory Installment.fromMap(Map<String, dynamic> map) {
+    return Installment(
+      id: map['id'] as String,
+      planId: map['plan_id'] as String,
+      seq: (map['seq'] as num?)?.toInt() ?? 0,
+      dueDate: parseDateOnly(map['due_date']) ?? DateTime.utc(1970),
+      amount: (map['amount'] as num?)?.toDouble() ?? 0,
+      paidAmount: (map['paid_amount'] as num?)?.toDouble() ?? 0,
+      paidDate: parseDateOnly(map['paid_date']),
+    );
+  }
+}
+
+/// One `installment_plans` row plus its schedule.
+class EmiPlan {
+  const EmiPlan({
+    required this.id,
+    required this.saleId,
+    required this.customerId,
+    required this.totalPrice,
+    required this.downPayment,
+    this.downPaymentMethodId,
+    this.downPaymentMethodName,
+    required this.financedAmount,
+    required this.months,
+    required this.firstDueDate,
+    required this.status,
+    required this.createdAt,
+    this.installments = const [],
+  });
+
+  final String id;
+  final String saleId;
+  final String customerId;
+  final double totalPrice;
+  final double downPayment;
+  final String? downPaymentMethodId;
+  final String? downPaymentMethodName;
+  final double financedAmount;
+  final int months;
+  final DateTime firstDueDate;
+  final String status;
+  final DateTime createdAt;
+  final List<Installment> installments;
+
+  bool get isActive => status == 'active';
+  bool get isCancelled => status == 'cancelled';
+
+  double get paidTowardPlan =>
+      installments.fold<double>(0, (sum, i) => sum + i.paidAmount);
+  double get remainingBalance {
+    final left = financedAmount - paidTowardPlan;
+    return left < 0 ? 0 : left;
+  }
+
+  double get totalReceived => downPayment + paidTowardPlan;
+  bool get isFullyPaid => isActive && remainingBalance <= 0.005;
+
+  Installment? get nextUnpaid {
+    final unpaid = installments.where((i) => !i.isPaid).toList()
+      ..sort((a, b) {
+        final byDate = a.dueDate.compareTo(b.dueDate);
+        return byDate != 0 ? byDate : a.seq.compareTo(b.seq);
+      });
+    return unpaid.isEmpty ? null : unpaid.first;
+  }
+
+  factory EmiPlan.fromMap(
+    Map<String, dynamic> map, {
+    String? downPaymentMethodName,
+  }) {
+    final raw = map['installments'];
+    final schedule = raw is List
+        ? raw
+              .whereType<Map>()
+              .map(
+                (e) =>
+                    Installment.fromMap(Map<String, dynamic>.from(e)),
+              )
+              .toList()
+        : <Installment>[];
+    schedule.sort((a, b) {
+      final bySeq = a.seq.compareTo(b.seq);
+      return bySeq != 0 ? bySeq : a.dueDate.compareTo(b.dueDate);
+    });
+    return EmiPlan(
+      id: map['id'] as String,
+      saleId: map['sale_id'] as String,
+      customerId: map['customer_id'] as String,
+      totalPrice: (map['total_price'] as num?)?.toDouble() ?? 0,
+      downPayment: (map['down_payment'] as num?)?.toDouble() ?? 0,
+      downPaymentMethodId: map['down_payment_method_id'] as String?,
+      downPaymentMethodName: downPaymentMethodName,
+      financedAmount: (map['financed_amount'] as num?)?.toDouble() ?? 0,
+      months: (map['months'] as num?)?.toInt() ?? 0,
+      firstDueDate: parseDateOnly(map['first_due_date']) ?? DateTime.utc(1970),
+      status: (map['status'] as String?) ?? 'active',
+      createdAt: DateTime.parse(map['created_at'] as String),
+      installments: schedule,
+    );
+  }
+}
+
+/// Full admin customer record (`customers` + current balance).
+class CustomerRecord {
+  const CustomerRecord({
+    required this.id,
+    required this.name,
+    this.cnic,
+    this.phone,
+    this.address,
+    this.email,
+    this.notes,
+    this.openingBalance = 0,
+    this.balance = 0,
+    this.nextReminderDate,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String name;
+  final String? cnic;
+  final String? phone;
+  final String? address;
+  final String? email;
+  final String? notes;
+  final double openingBalance;
+  final double balance;
+  final DateTime? nextReminderDate;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  factory CustomerRecord.fromMap(Map<String, dynamic> map) {
+    return CustomerRecord(
+      id: map['id'] as String,
+      name: (map['name'] as String?) ?? '',
+      cnic: map['cnic'] as String?,
+      phone: map['phone'] as String?,
+      address: map['address'] as String?,
+      email: map['email'] as String?,
+      notes: map['notes'] as String?,
+      openingBalance: (map['opening_balance'] as num?)?.toDouble() ?? 0,
+      balance: (map['balance'] as num?)?.toDouble() ?? 0,
+      nextReminderDate: parseDateOnly(map['next_reminder_date']),
+      createdAt:
+          DateTime.tryParse((map['created_at'] as String?) ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      updatedAt:
+          DateTime.tryParse((map['updated_at'] as String?) ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    );
+  }
+}
+
+/// Compact saved-customer item returned by `customer_picker()`.
+class CustomerPickerItem {
+  const CustomerPickerItem({required this.id, required this.name, this.phone});
+
+  final String id;
+  final String name;
+  final String? phone;
+
+  factory CustomerPickerItem.fromMap(Map<String, dynamic> map) {
+    return CustomerPickerItem(
+      id: map['id'] as String,
+      name: (map['name'] as String?) ?? '',
+      phone: map['phone'] as String?,
+    );
+  }
+}
+
+/// Customer profile: all linked sales, payments, phones and EMI plans.
+class CustomerProfileData {
+  const CustomerProfileData({
+    required this.customer,
+    required this.sales,
+    required this.payments,
+    required this.plans,
+    this.phonesBought = const [],
+    this.phonesSold = const [],
+  });
+
+  final CustomerRecord customer;
+  double get balance => customer.balance;
+  final List<CustomerSaleRecord> sales;
+  final List<CustomerPaymentRecord> payments;
+  final List<EmiPlan> plans;
+  final List<CustomerPhoneEvent> phonesBought;
+  final List<CustomerPhoneEvent> phonesSold;
+
+  double get totalBusiness {
+    var total = 0.0;
+    for (final s in sales) {
+      if (!s.voided) total += s.total;
+    }
+    return total;
+  }
+}
+
+class CustomerSaleRecord {
+  const CustomerSaleRecord({
+    required this.id,
+    required this.createdAt,
+    required this.total,
+    required this.voided,
+    required this.onCredit,
+    required this.paymentMethodName,
+    this.soldByName = '',
+    this.note,
+    this.lines = const [],
+    this.nextReminderDate,
+    this.reminderNote,
+    this.downPayment = 0,
+    this.reminderLogs = const [],
+  });
+
+  final String id;
+  final DateTime createdAt;
+  final double total;
+  final bool voided;
+  final bool onCredit;
+  final String paymentMethodName;
+  final String soldByName;
+  final String? note;
+  final List<SaleLine> lines;
+  final DateTime? nextReminderDate;
+  final String? reminderNote;
+  final double downPayment;
+  final List<ReminderLogEntry> reminderLogs;
+
+  int get itemCount => lines.fold(0, (sum, l) => sum + l.qty);
+}
+
+class CustomerPaymentRecord {
+  const CustomerPaymentRecord({
+    required this.id,
+    required this.createdAt,
+    this.paidDate,
+    required this.amount,
+    required this.paymentMethodName,
+    this.note,
+  });
+
+  final String id;
+  final DateTime createdAt;
+  final DateTime? paidDate;
+  final double amount;
+  final String paymentMethodName;
+  final String? note;
+}
+
+/// A phone bought from or sold to a customer, for the customer profile.
+class CustomerPhoneEvent {
+  const CustomerPhoneEvent({
+    required this.productId,
+    required this.productName,
+    this.imei,
+    required this.date,
+    required this.amount,
+    this.saleId,
+    this.voided = false,
+  });
+
+  final String productId;
+  final String productName;
+  final String? imei;
+  final DateTime date;
+  final double amount;
+  final String? saleId;
+  final bool voided;
+}
+
+enum PhoneEventKind { purchase, sale }
+
+/// One event on a phone's complete timeline.
+class PhoneHistoryEvent {
+  const PhoneHistoryEvent({
+    required this.id,
+    required this.kind,
+    required this.date,
+    required this.amount,
+    this.purchaseKind,
+    this.sellerName,
+    this.buyerName,
+    this.customerId,
+    this.saleId,
+    this.voided = false,
+    this.unitCost,
+    this.qty = 1,
+    this.paymentMethodName,
+    this.soldByName,
+    this.note,
+  });
+
+  final String id;
+  final PhoneEventKind kind;
+  final DateTime date;
+  final double amount;
+  final String? purchaseKind;
+  final String? sellerName;
+  final String? buyerName;
+  final String? customerId;
+  final String? saleId;
+  final bool voided;
+  final double? unitCost;
+  final int qty;
+  final String? paymentMethodName;
+  final String? soldByName;
+  final String? note;
+
+  bool get isPurchase => kind == PhoneEventKind.purchase;
+  bool get isSale => kind == PhoneEventKind.sale;
+  double? get profit =>
+      unitCost == null ? null : (amount - unitCost!) * qty;
+}
+
+class PhoneHistory {
+  const PhoneHistory({required this.product, required this.events});
+
+  final Product product;
+  final List<PhoneHistoryEvent> events;
 }
 
 String _embeddedName(Object? embedded) {
@@ -503,6 +992,7 @@ class ActivityEntry {
     required this.employeeName,
     required this.paymentMethodName,
     required this.lines,
+    this.customerName,
   });
 
   final String id;
@@ -512,6 +1002,7 @@ class ActivityEntry {
   final String employeeName;
   final String paymentMethodName;
   final List<SaleLine> lines;
+  final String? customerName;
 
   int get itemCount => lines.fold(0, (sum, l) => sum + l.qty);
 
@@ -545,6 +1036,7 @@ class ActivityEntry {
       employeeName: nameOf(map['sold_by_profile']),
       paymentMethodName: payName(map['payment_methods']),
       lines: _linesFrom(map['sale_items']),
+      customerName: map['customer_name'] as String?,
     );
   }
 }

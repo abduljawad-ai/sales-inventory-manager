@@ -22,6 +22,8 @@ Android phone). Full background is in `docs/ops.md`.
       admin app is open/connected (see `docs/ops.md` §4).
 - [ ] Decide with the owner what to do with the sample/test products and sales
       currently in the cloud (keep for training, or clean before real stock).
+- [ ] Create one real saved customer, one used phone with IMEI, and one Udhaar
+      sale with a reminder date to check the new V2 screens on the PC/phone.
 
 ## On the Windows PC (in order)
 
@@ -56,11 +58,17 @@ Android phone). Full background is in `docs/ops.md`.
    owner's phone shows a notification; tap it and the sale opens. Low-stock
    alert fires once when the count crosses the limit. Fully closing the Android
    app stops phone alerts (expected — there is no push service).
-10. **Export:** More → Export → Stock CSV saves and opens.
-11. **Upgrade check:** run `ShopStock-Setup.exe` again over the installed copy
+10. **V2 checks:** More → Customers (add/search/open a customer); More → Phone
+    history (search an IMEI); Stock → add a used phone with IMEI and seller
+    (and try adding the same sold IMEI again to see buy-back); New sale on both
+    Home (owner) and Sell (employee) with saved/typed/Unknown customer; Udhaar
+    customer page (Call/WhatsApp, Extend date, Customer paid with payment date,
+    EMI plan schedule and edit controls).
+11. **Export:** More → Export → Stock CSV saves and opens.
+12. **Upgrade check:** run `ShopStock-Setup.exe` again over the installed copy
     → finishes without error and the owner is still logged in. (Quit the app
     from the tray first if it is running.)
-12. Leave the app open or in the tray if the owner wants PC alerts during shop
+13. Leave the app open or in the tray if the owner wants PC alerts during shop
     hours. Walk through `docs/cheat-sheet.md` with the owner and staff.
 
 ## After the session

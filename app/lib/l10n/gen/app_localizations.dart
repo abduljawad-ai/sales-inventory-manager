@@ -535,7 +535,7 @@ abstract class AppLocalizations {
   /// No description provided for @imeiLabel.
   ///
   /// In en, this message translates to:
-  /// **'IMEI number (optional)'**
+  /// **'IMEI / phone ID'**
   String get imeiLabel;
 
   /// No description provided for @saveButton.
@@ -1483,7 +1483,7 @@ abstract class AppLocalizations {
   /// No description provided for @udhaarNeedsCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Name and phone are needed for udhaar.'**
+  /// **'Please choose a saved customer for udhaar.'**
   String get udhaarNeedsCustomer;
 
   /// No description provided for @customerNameRequiredLabel.
@@ -2541,6 +2541,1332 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start-up setting saved.'**
   String get startWithWindowsSaved;
+
+  /// No description provided for @navCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get navCustomers;
+
+  /// No description provided for @customersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get customersTitle;
+
+  /// No description provided for @customersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved customer records, balances and history'**
+  String get customersSubtitle;
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, phone, CNIC, address or email'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet. Add one to keep their history.'**
+  String get customersEmpty;
+
+  /// No description provided for @customersNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers match your search.'**
+  String get customersNoMatches;
+
+  /// No description provided for @addCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add customer'**
+  String get addCustomer;
+
+  /// No description provided for @newCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get newCustomerTitle;
+
+  /// No description provided for @editCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get editCustomerTitle;
+
+  /// No description provided for @customerNameRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the customer\'s name.'**
+  String get customerNameRequiredMessage;
+
+  /// No description provided for @customerCnicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC (optional)'**
+  String get customerCnicLabel;
+
+  /// No description provided for @customerMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number (optional)'**
+  String get customerMobileLabel;
+
+  /// No description provided for @customerAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get customerAddressLabel;
+
+  /// No description provided for @customerEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get customerEmailLabel;
+
+  /// No description provided for @customerNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get customerNotesLabel;
+
+  /// No description provided for @customerOpeningBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance (optional)'**
+  String get customerOpeningBalanceLabel;
+
+  /// No description provided for @customerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer saved.'**
+  String get customerSaved;
+
+  /// No description provided for @customerDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer deleted.'**
+  String get customerDeleted;
+
+  /// No description provided for @customerDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this customer?'**
+  String get customerDeleteTitle;
+
+  /// No description provided for @customerDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only customers with no sales, payments or phones can be deleted.'**
+  String get customerDeleteBody;
+
+  /// No description provided for @customerHasHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has history and cannot be deleted.'**
+  String get customerHasHistory;
+
+  /// No description provided for @customerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not found.'**
+  String get customerNotFound;
+
+  /// No description provided for @customerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown customer'**
+  String get customerUnknown;
+
+  /// No description provided for @customerFreeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed name'**
+  String get customerFreeText;
+
+  /// No description provided for @customerSavedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved customer'**
+  String get customerSavedBadge;
+
+  /// No description provided for @viewCustomerProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer profile'**
+  String get viewCustomerProfile;
+
+  /// No description provided for @customerProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer profile'**
+  String get customerProfileTitle;
+
+  /// No description provided for @customerBalanceOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes'**
+  String get customerBalanceOwes;
+
+  /// No description provided for @customerBalanceAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get customerBalanceAdvance;
+
+  /// No description provided for @customerPaidUp.
+  ///
+  /// In en, this message translates to:
+  /// **'All paid up'**
+  String get customerPaidUp;
+
+  /// No description provided for @customerTotalBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Total business'**
+  String get customerTotalBusiness;
+
+  /// No description provided for @customerOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get customerOpeningBalance;
+
+  /// No description provided for @customerContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details'**
+  String get customerContactTitle;
+
+  /// No description provided for @customerSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get customerSalesTitle;
+
+  /// No description provided for @customerPaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get customerPaymentsTitle;
+
+  /// No description provided for @customerPhonesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get customerPhonesTitle;
+
+  /// No description provided for @customerPhonesBoughtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones bought from this customer'**
+  String get customerPhonesBoughtTitle;
+
+  /// No description provided for @customerPhonesSoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones sold to this customer'**
+  String get customerPhonesSoldTitle;
+
+  /// No description provided for @customerNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales linked yet.'**
+  String get customerNoSales;
+
+  /// No description provided for @customerNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get customerNoPayments;
+
+  /// No description provided for @customerNoPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'No phones bought or sold yet.'**
+  String get customerNoPhones;
+
+  /// No description provided for @customerPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment plans and reminders'**
+  String get customerPlansTitle;
+
+  /// No description provided for @customerNoPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment plans or reminder dates yet.'**
+  String get customerNoPlans;
+
+  /// No description provided for @saleEditCustomerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get saleEditCustomerButton;
+
+  /// No description provided for @customerSearchOrTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved customers or type a name'**
+  String get customerSearchOrTypeHint;
+
+  /// No description provided for @customerUseTypedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this name without saving'**
+  String get customerUseTypedName;
+
+  /// No description provided for @customerTypedNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale will show the typed name only. It is not linked to a saved customer.'**
+  String get customerTypedNameHelp;
+
+  /// No description provided for @customerPickSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose saved customer'**
+  String get customerPickSaved;
+
+  /// No description provided for @customerUnknownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to save as Unknown customer.'**
+  String get customerUnknownHelp;
+
+  /// No description provided for @customerInlineAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new customer'**
+  String get customerInlineAdd;
+
+  /// No description provided for @customerPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer'**
+  String get customerPickerTitle;
+
+  /// No description provided for @customerPickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or phone'**
+  String get customerPickerSearchHint;
+
+  /// No description provided for @customerPickerOldStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Old stock / seller not recorded'**
+  String get customerPickerOldStock;
+
+  /// No description provided for @customerPickerNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved customers match.'**
+  String get customerPickerNoMatches;
+
+  /// No description provided for @customerPickerNoCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved customers yet.'**
+  String get customerPickerNoCustomers;
+
+  /// No description provided for @customerUpdateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale updated.'**
+  String get customerUpdateSaved;
+
+  /// No description provided for @customerUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update sale customer'**
+  String get customerUpdateTitle;
+
+  /// No description provided for @customerUpdateNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name'**
+  String get customerUpdateNameLabel;
+
+  /// No description provided for @customerUpdateNoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved customer (typed name or Unknown)'**
+  String get customerUpdateNoSaved;
+
+  /// No description provided for @customerNameOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name, press Enter to use it'**
+  String get customerNameOptionalHint;
+
+  /// No description provided for @newSaleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get newSaleButton;
+
+  /// No description provided for @newSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get newSaleTitle;
+
+  /// No description provided for @newSaleSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search product by name, model or IMEI'**
+  String get newSaleSearchHint;
+
+  /// No description provided for @newSaleNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match your search.'**
+  String get newSaleNoMatches;
+
+  /// No description provided for @newSaleAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get newSaleAddProduct;
+
+  /// No description provided for @saleRefLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale reference'**
+  String get saleRefLabel;
+
+  /// No description provided for @okButton.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okButton;
+
+  /// No description provided for @unknownCustomerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown customer'**
+  String get unknownCustomerLabel;
+
+  /// No description provided for @savedCustomerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved customer'**
+  String get savedCustomerLabel;
+
+  /// No description provided for @reminderDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder date (optional)'**
+  String get reminderDateLabel;
+
+  /// No description provided for @reminderNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder note (optional)'**
+  String get reminderNoteLabel;
+
+  /// No description provided for @pickDateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get pickDateButton;
+
+  /// No description provided for @clearDateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get clearDateButton;
+
+  /// No description provided for @downPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment'**
+  String get downPaymentLabel;
+
+  /// No description provided for @downPaymentMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment method'**
+  String get downPaymentMethodLabel;
+
+  /// No description provided for @downPaymentAtSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment paid at sale'**
+  String get downPaymentAtSale;
+
+  /// No description provided for @udhaarFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get udhaarFilterAll;
+
+  /// No description provided for @udhaarFilterOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get udhaarFilterOverdue;
+
+  /// No description provided for @udhaarFilterDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get udhaarFilterDueToday;
+
+  /// No description provided for @udhaarFilterUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get udhaarFilterUpcoming;
+
+  /// No description provided for @udhaarFilterNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get udhaarFilterNoDate;
+
+  /// No description provided for @udhaarNoFilterMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers in this list.'**
+  String get udhaarNoFilterMatches;
+
+  /// No description provided for @udhaarDueOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get udhaarDueOverdue;
+
+  /// No description provided for @udhaarDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get udhaarDueToday;
+
+  /// No description provided for @udhaarDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days} days'**
+  String udhaarDueInDays(int days);
+
+  /// No description provided for @udhaarDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get udhaarDueTomorrow;
+
+  /// No description provided for @udhaarNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get udhaarNextDue;
+
+  /// No description provided for @udhaarExtendDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend date'**
+  String get udhaarExtendDate;
+
+  /// No description provided for @udhaarExtendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change next reminder date'**
+  String get udhaarExtendTitle;
+
+  /// No description provided for @udhaarExtendNewDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New date'**
+  String get udhaarExtendNewDateLabel;
+
+  /// No description provided for @udhaarExtendNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get udhaarExtendNoteLabel;
+
+  /// No description provided for @udhaarExtendSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reminder'**
+  String get udhaarExtendSave;
+
+  /// No description provided for @udhaarReminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder date saved.'**
+  String get udhaarReminderSaved;
+
+  /// No description provided for @udhaarReminderDateMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a date.'**
+  String get udhaarReminderDateMissing;
+
+  /// No description provided for @udhaarReminderHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder changes'**
+  String get udhaarReminderHistoryTitle;
+
+  /// No description provided for @udhaarReminderOldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Old date'**
+  String get udhaarReminderOldDate;
+
+  /// No description provided for @udhaarReminderNewDate.
+  ///
+  /// In en, this message translates to:
+  /// **'New date'**
+  String get udhaarReminderNewDate;
+
+  /// No description provided for @udhaarWhatsAppButton.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get udhaarWhatsAppButton;
+
+  /// No description provided for @udhaarWhatsAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, this is a friendly reminder about the {amount} you owe. Please pay when you can. Thank you.'**
+  String udhaarWhatsAppMessage(String name, String amount);
+
+  /// No description provided for @udhaarWhatsAppFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open WhatsApp.'**
+  String get udhaarWhatsAppFailed;
+
+  /// No description provided for @udhaarPaymentDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date'**
+  String get udhaarPaymentDateLabel;
+
+  /// No description provided for @notifUdhaarDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reminder'**
+  String get notifUdhaarDueTitle;
+
+  /// No description provided for @notifUdhaarDueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {amount} due'**
+  String notifUdhaarDueBody(String name, String amount);
+
+  /// No description provided for @emiPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment plan'**
+  String get emiPlanTitle;
+
+  /// No description provided for @emiPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment plans'**
+  String get emiPlansTitle;
+
+  /// No description provided for @emiSetupToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up monthly payments'**
+  String get emiSetupToggle;
+
+  /// No description provided for @emiSetupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Split the rest into monthly payments. Down payment is optional.'**
+  String get emiSetupHelp;
+
+  /// No description provided for @emiMonthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How many monthly payments?'**
+  String get emiMonthsLabel;
+
+  /// No description provided for @emiFirstDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First payment date'**
+  String get emiFirstDueLabel;
+
+  /// No description provided for @emiSchedulePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment schedule'**
+  String get emiSchedulePreviewTitle;
+
+  /// No description provided for @emiFinancedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay in monthly payments'**
+  String get emiFinancedLabel;
+
+  /// No description provided for @emiMonthlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Each month (about)'**
+  String get emiMonthlyLabel;
+
+  /// No description provided for @emiLastPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment'**
+  String get emiLastPaymentLabel;
+
+  /// No description provided for @emiTotalPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total price'**
+  String get emiTotalPriceLabel;
+
+  /// No description provided for @emiDownPaymentMethodRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose how the down payment was paid.'**
+  String get emiDownPaymentMethodRequired;
+
+  /// No description provided for @emiMonthsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter how many monthly payments as a whole number.'**
+  String get emiMonthsRequired;
+
+  /// No description provided for @emiFirstDueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose the first payment date.'**
+  String get emiFirstDueRequired;
+
+  /// No description provided for @emiDownPaymentTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment must be less than the total.'**
+  String get emiDownPaymentTooBig;
+
+  /// No description provided for @emiDownPaymentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the down payment as a number.'**
+  String get emiDownPaymentInvalid;
+
+  /// No description provided for @emiPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get emiPaid;
+
+  /// No description provided for @emiPartlyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly paid'**
+  String get emiPartlyPaid;
+
+  /// No description provided for @emiUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get emiUnpaid;
+
+  /// No description provided for @emiOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get emiOverdue;
+
+  /// No description provided for @emiDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get emiDueToday;
+
+  /// No description provided for @emiUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get emiUpcoming;
+
+  /// No description provided for @emiPaidEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid early'**
+  String get emiPaidEarly;
+
+  /// No description provided for @emiPaidOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get emiPaidOnTime;
+
+  /// No description provided for @emiPaidLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid late'**
+  String get emiPaidLate;
+
+  /// No description provided for @emiPaidLateDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid late by {days, plural, =1{1 day} other{{days} days}}'**
+  String emiPaidLateDays(int days);
+
+  /// No description provided for @emiPaidEarlyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid early by {days, plural, =1{1 day} other{{days} days}}'**
+  String emiPaidEarlyDays(int days);
+
+  /// No description provided for @emiCancelledPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get emiCancelledPlan;
+
+  /// No description provided for @emiPlanPaidOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get emiPlanPaidOff;
+
+  /// No description provided for @emiActivePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get emiActivePlan;
+
+  /// No description provided for @emiPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get emiPaidLabel;
+
+  /// No description provided for @emiRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get emiRemainingLabel;
+
+  /// No description provided for @emiDownPaymentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment'**
+  String get emiDownPaymentLine;
+
+  /// No description provided for @emiInstallmentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment {number}'**
+  String emiInstallmentNumber(int number);
+
+  /// No description provided for @emiEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment'**
+  String get emiEditTitle;
+
+  /// No description provided for @emiEditDueDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get emiEditDueDateLabel;
+
+  /// No description provided for @emiEditAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get emiEditAmountLabel;
+
+  /// No description provided for @emiEditAmountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The last unpaid payment adjusts automatically.'**
+  String get emiEditAmountHelp;
+
+  /// No description provided for @emiEditSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save payment'**
+  String get emiEditSave;
+
+  /// No description provided for @emiEditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment updated.'**
+  String get emiEditSaved;
+
+  /// No description provided for @emiEditLastHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the last unpaid payment. Its amount adjusts automatically.'**
+  String get emiEditLastHint;
+
+  /// No description provided for @emiEditAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the amount as a number.'**
+  String get emiEditAmountInvalid;
+
+  /// No description provided for @emiEditAmountTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be more than what is already paid.'**
+  String get emiEditAmountTooSmall;
+
+  /// No description provided for @emiEditDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a due date.'**
+  String get emiEditDateRequired;
+
+  /// No description provided for @emiPushDatesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Move all unpaid dates'**
+  String get emiPushDatesButton;
+
+  /// No description provided for @emiPushDatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move all unpaid dates'**
+  String get emiPushDatesTitle;
+
+  /// No description provided for @emiPushDatesDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Move by how many days? (use minus to move earlier)'**
+  String get emiPushDatesDaysLabel;
+
+  /// No description provided for @emiPushDatesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Move dates'**
+  String get emiPushDatesSave;
+
+  /// No description provided for @emiPushDatesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment dates moved.'**
+  String get emiPushDatesSaved;
+
+  /// No description provided for @emiPushDaysRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter how many days.'**
+  String get emiPushDaysRequired;
+
+  /// No description provided for @emiPushDaysZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a number that is not zero.'**
+  String get emiPushDaysZero;
+
+  /// No description provided for @emiEmptySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get emiEmptySchedule;
+
+  /// No description provided for @emiPaymentAllocHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments go to the oldest unpaid payment first.'**
+  String get emiPaymentAllocHint;
+
+  /// No description provided for @emiCancelledHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment plan was cancelled when the sale was cancelled.'**
+  String get emiCancelledHelp;
+
+  /// No description provided for @emiVoidBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale has EMI payments. Handle the refund before cancelling.'**
+  String get emiVoidBlocked;
+
+  /// No description provided for @emiPaidDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get emiPaidDateLabel;
+
+  /// No description provided for @emiEditGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment updated.'**
+  String get emiEditGood;
+
+  /// No description provided for @phoneIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI / phone ID'**
+  String get phoneIdLabel;
+
+  /// No description provided for @phoneIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the IMEI or phone ID.'**
+  String get phoneIdRequired;
+
+  /// No description provided for @phoneIdInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This IMEI is already in stock.'**
+  String get phoneIdInStock;
+
+  /// No description provided for @phoneIdDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'That IMEI number is already used by another phone.'**
+  String get phoneIdDuplicate;
+
+  /// No description provided for @buybackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy this phone back'**
+  String get buybackTitle;
+
+  /// No description provided for @buybackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was in stock before. Buying it back will add it to stock again and keep its full history.'**
+  String get buybackHelp;
+
+  /// No description provided for @buybackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save buy-back'**
+  String get buybackButton;
+
+  /// No description provided for @buybackSellerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who brought this phone back?'**
+  String get buybackSellerLabel;
+
+  /// No description provided for @buybackLookupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check that IMEI. Please try again.'**
+  String get buybackLookupError;
+
+  /// No description provided for @sellerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from customer'**
+  String get sellerLabel;
+
+  /// No description provided for @sellerOldStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Old stock / seller not recorded'**
+  String get sellerOldStock;
+
+  /// No description provided for @sellerNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller not recorded'**
+  String get sellerNotRecorded;
+
+  /// No description provided for @phoneHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone history'**
+  String get phoneHistoryTitle;
+
+  /// No description provided for @phoneHistorySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search phone by IMEI, model or brand'**
+  String get phoneHistorySearchHint;
+
+  /// No description provided for @phoneHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No phones match your search.'**
+  String get phoneHistoryEmpty;
+
+  /// No description provided for @phoneHistoryNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No history for this phone yet.'**
+  String get phoneHistoryNoEvents;
+
+  /// No description provided for @phoneHistoryBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from {seller}'**
+  String phoneHistoryBought(String seller);
+
+  /// No description provided for @phoneHistoryBoughtBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought back from {seller}'**
+  String phoneHistoryBoughtBack(String seller);
+
+  /// No description provided for @phoneHistoryOldStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Added as old stock'**
+  String get phoneHistoryOldStock;
+
+  /// No description provided for @phoneHistorySold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to {buyer}'**
+  String phoneHistorySold(String buyer);
+
+  /// No description provided for @phoneHistoryUnknownBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown customer'**
+  String get phoneHistoryUnknownBuyer;
+
+  /// No description provided for @phoneHistoryProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit {amount}'**
+  String phoneHistoryProfit(String amount);
+
+  /// No description provided for @phoneHistoryInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get phoneHistoryInStock;
+
+  /// No description provided for @phoneHistorySoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in stock'**
+  String get phoneHistorySoldOut;
+
+  /// No description provided for @phoneHistoryCancelledSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled sale'**
+  String get phoneHistoryCancelledSale;
+
+  /// No description provided for @phoneHistoryOpenSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sale'**
+  String get phoneHistoryOpenSale;
+
+  /// No description provided for @phoneHistoryView.
+  ///
+  /// In en, this message translates to:
+  /// **'View phone history'**
+  String get phoneHistoryView;
+
+  /// No description provided for @phoneHistoryProductLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone history'**
+  String get phoneHistoryProductLink;
+
+  /// No description provided for @phoneHistoryBuybackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought back'**
+  String get phoneHistoryBuybackNote;
+
+  /// No description provided for @moreCustomersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer details, balances and history.'**
+  String get moreCustomersHelp;
+
+  /// No description provided for @morePhonesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Search phones by IMEI and see their full history.'**
+  String get morePhonesHelp;
+
+  /// No description provided for @buybackPlusNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying price was updated when this phone came back.'**
+  String get buybackPlusNote;
+
+  /// No description provided for @phoneHistoryPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get phoneHistoryPurchase;
+
+  /// No description provided for @phoneHistorySale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get phoneHistorySale;
+
+  /// No description provided for @buybackLookupNotPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This IMEI belongs to a different product, not a single phone.'**
+  String get buybackLookupNotPhone;
+
+  /// No description provided for @saleCustomerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get saleCustomerLabel;
+
+  /// No description provided for @phoneHistoryTitleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone history'**
+  String get phoneHistoryTitleShort;
+
+  /// No description provided for @customerUdhaarLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open udhaar'**
+  String get customerUdhaarLink;
+
+  /// No description provided for @customerProfileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get customerProfileEditTitle;
+
+  /// No description provided for @searchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchLabel;
+
+  /// No description provided for @deleteButtonKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get deleteButtonKeep;
+
+  /// No description provided for @dateTodayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateTodayButton;
+
+  /// No description provided for @phoneHistoryDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get phoneHistoryDateLabel;
+
+  /// No description provided for @emiPlanCancelledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled plan'**
+  String get emiPlanCancelledNote;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @udhaarPaymentMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get udhaarPaymentMethodLabel;
+
+  /// No description provided for @phoneHistoryBrandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get phoneHistoryBrandLabel;
+
+  /// No description provided for @phoneHistoryNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone not found.'**
+  String get phoneHistoryNoPhone;
+
+  /// No description provided for @updateSaleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update sale'**
+  String get updateSaleButton;
+
+  /// No description provided for @clearCustomerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear customer'**
+  String get clearCustomerButton;
+
+  /// No description provided for @customerPickButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose customer'**
+  String get customerPickButton;
+
+  /// No description provided for @emiPaymentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
+  String emiPaymentCount(int count);
+
+  /// No description provided for @customerProfilePhoneMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number saved.'**
+  String get customerProfilePhoneMissing;
+
+  /// No description provided for @emiPaidOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on {date}'**
+  String emiPaidOnLabel(String date);
+
+  /// No description provided for @phoneHistoryViewSale.
+  ///
+  /// In en, this message translates to:
+  /// **'View sale'**
+  String get phoneHistoryViewSale;
+
+  /// No description provided for @saleCustomerPickerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change customer'**
+  String get saleCustomerPickerChange;
+
+  /// No description provided for @customerFormHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in what you know. Only the name is required.'**
+  String get customerFormHelp;
+
+  /// No description provided for @customerListBalanceOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {amount}'**
+  String customerListBalanceOwes(String amount);
+
+  /// No description provided for @customerListBalanceAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance {amount}'**
+  String customerListBalanceAdvance(String amount);
+
+  /// No description provided for @emiStartDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first payment date is when the first monthly payment is due.'**
+  String get emiStartDateHint;
+
+  /// No description provided for @emiMonthsMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter 120 monthly payments or fewer.'**
+  String get emiMonthsMax;
 }
 
 class _AppLocalizationsDelegate

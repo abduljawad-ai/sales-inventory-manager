@@ -22,14 +22,16 @@ will see on screen.
 
 ## Every day — selling
 
-1. On the employee app you start on **Sell**.
+1. On the employee app you start on **Sell**. Tap **New sale** (or pick products
+   first). On the owner app, tap **New sale** on **Home**.
 2. Tap the products the customer is buying. Use the search bar or category
    chips to find them. Tap the cart button at the bottom (**Cart (2) · Rs
    4,500**).
 3. Check numbers and prices. Choose the payment method (**Cash**, **JazzCash**,
    **Easypaisa**, **Bank Transfer**, or **Udhaar (pay later)**).
-4. Optional: customer name and phone for a normal sale (both are **required**
-   for Udhaar).
+4. Choose the customer: pick a **saved customer**, type a name, or leave it as
+   **Unknown customer**. For **Udhaar** you must pick a saved customer (the
+   owner can add a new customer from the customer picker).
 5. Tap **Confirm sale**. You will see **Sale saved** with a green tick.
 
 If the internet is down, the sale is still saved on the phone and shows
@@ -37,20 +39,47 @@ If the internet is down, the sale is still saved on the phone and shows
 comes back. If something needs attention it shows **Needs fixing** — tell the
 owner and do not delete it unless the owner says so.
 
+If the customer was not chosen correctly, the owner can open the sale and tap
+**Update sale** / **Edit customer**. An employee can fix the customer on their
+own non-Udhaar sale.
+
+## Used phones and phone history
+
+- The owner adds a used phone with **This is one used phone** switched on and
+  types its **IMEI / phone ID** (required and unique). Pick who it was **bought
+  from** or leave it as **Old stock / seller not recorded**.
+- If that IMEI was already sold before, the app opens **Buy this phone back** so
+  the same phone returns to stock with its full history.
+- Open a used phone or **More → Phone history** to search by IMEI or model and
+  see every purchase, buy-back and sale (with profit for the owner).
+
 ## Udhaar (pay later)
 
-- Choose **Udhaar (pay later)** at checkout and enter the customer's name and
-  phone number. The full amount goes on their Udhaar.
-- When the customer pays some or all of the money back, the owner opens
-  **Udhaar** → taps the customer → **Customer paid**, enters the amount and
-  payment method, and saves. The **Owes** balance drops straight away.
-- The customer list shows who owes the most at the top. Use the search box to
-  find a name or phone number quickly. Tap the phone icon to call.
+- Choose **Udhaar (pay later)** and a saved customer at checkout. The full
+  amount (less any down payment for an EMI plan) goes on their Udhaar.
+- The owner can add a **next reminder date** and note on a Udhaar sale. On the
+  **Udhaar** screen use the filter buttons (**Overdue**, **Due today**, **Due
+  soon**, **No date**) to see who to chase first.
+- Tap a customer to open their page: **Customer paid**, **Call** or **WhatsApp**
+  (opens a ready message in WhatsApp — you press send). **Extend date** changes
+  the next reminder and keeps a small history log of previous dates.
+- **Customer paid:** enter the amount, choose the **payment date** (today by
+  default; change it when recording an old payment), choose the payment method
+  and save. The **Owes** balance drops straight away.
+- **Payment plans (EMI):** on a Udhaar sale the owner can switch on **Set up
+  monthly payments**, enter a down payment (optional), number of monthly
+  payments and first payment date. The customer page shows the full schedule
+  with **Paid early / On time / Paid late** tags. Unpaid dates and amounts can
+  be edited; the last unpaid payment adjusts automatically. Use **Move all
+  unpaid dates** to push every unpaid date by a number of days.
+- A sale with EMI payments already taken cannot be cancelled until the refund
+  is handled by the owner.
 
 ## For the owner — admin app
 
 Navigation is **Home · Stock · Sales · Udhaar · More** (bottom bar on Android,
-left side on Windows).
+left side on Windows). The green/orange/red Wi-Fi signal in the header shows
+whether the app is connected and syncing.
 
 - **Home:** today's sales, number of sales, today's profit, low-stock items and
   total Udhaar owed. New sales appear in the live feed below; tap one to see
@@ -58,11 +87,20 @@ left side on Windows).
 - **Stock:** search or filter by category, **Low stock**, or **Hidden**. Tap a
   product to see it, then **Edit**, **Add stock / Fix count**, or **Hide
   product**. Tap **+ Add product** to add a new one — take a photo, fill name,
-  category, selling price, buying price, how many in stock, and save.
+  category, selling price, buying price, how many in stock, and save. Used
+  phones also need a unique IMEI / phone ID and can be bought back later.
 - **Sales:** filter by today / this week / this month / all, by employee, or by
-  payment method. Tap a sale to see items and profit. If a sale was a mistake,
-  tap **Cancel sale**, type the reason and confirm. Stock and Udhaar go back to
-  what they were.
+  payment method. Tap a sale to see items and profit. The owner can change the
+  customer with **Update sale** and open the customer profile or phone history
+  from the sale. If a sale was a mistake, tap **Cancel sale**, type the reason
+  and confirm. Stock and Udhaar go back to what they were (EMI sales with
+  payments must be refunded first).
+- **More → Customers:** search and open customer records (name, phone, CNIC,
+  address, email, notes), see balance, all sales, payments, phones and payment
+  plans, add or edit a customer, or delete one only when it has no history.
+  Customer data is visible to the owner only.
+- **More → Phone history:** search used phones by IMEI, model or brand and see
+  the complete purchase / buy-back / sale timeline.
 - **More → Team:** add an employee (name, username, password), reset a
   password, or turn their access on/off. A turned-off employee cannot log in
   to do anything. The owner account cannot be turned off.
@@ -78,17 +116,19 @@ left side on Windows).
 ## Alerts on the owner's phone / PC
 
 - **Android (owner's phone):** while ShopStock is open (it can be in the
-  background), it shows a notification for every new sale and when an item's
-  stock gets low. Allow notifications when asked. If the app is fully closed,
-  phone alerts pause until it is opened again. On some phones (Xiaomi/Redmi,
-  Vivo, Oppo, Realme, Infinix, Tecno) also allow **Auto-start** and turn
-  **Battery optimisation** off for ShopStock so Android keeps it connected.
-- **Windows:** a toast appears at the corner of the screen for new sales and
-  low stock while ShopStock is open. Closing the window hides the app to the
-  system tray (bottom-right of the taskbar) so it can still show alerts —
-  **click the tray icon** to bring it back, or **right-click → Quit** to close
-  it fully. If no toast appears, check Windows Settings → System →
-  Notifications is on for ShopStock and Focus assist is off.
+  background), it shows a notification for every new sale, when an item's
+  stock gets low, and when a customer's Udhaar reminder/EMI date is today or
+  overdue. Allow notifications when asked. If the app is fully closed, phone
+  alerts pause until it is opened again. On some phones (Xiaomi/Redmi, Vivo,
+  Oppo, Realme, Infinix, Tecno) also allow **Auto-start** and turn **Battery
+  optimisation** off for ShopStock so Android keeps it connected.
+- **Windows:** a toast appears at the corner of the screen for new sales, low
+  stock and due Udhaar reminders while ShopStock is open. Closing the window
+  hides the app to the system tray (bottom-right of the taskbar) so it can
+  still show alerts — **click the tray icon** to bring it back, or
+  **right-click → Quit** to close it fully. If no toast appears, check Windows
+  Settings → System → Notifications is on for ShopStock and Focus assist is
+  off.
 
 ## Good habits
 

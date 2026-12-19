@@ -41,45 +41,49 @@ select tests.expect_error(
 select tests.expect_error('select count(*) from customer_balances', 'permission denied');
 
 -- ============================================================================
--- Admin imports an opening balance; same phone updates the same customer
+-- Admin imports opening balances; V2 has no auto-merge by phone
 -- ============================================================================
 reset role;
 select set_config('request.jwt.claim.sub', :'admin', false);
 set role authenticated;
 
-select save_customer_opening_balance('Old Customer', '03001112222', 500) as c1 \gset
+select save_customer_opening_balance('Old Customer', '03007770000', 500) as c1 \gset
 select tests.assert(
   (select balance from customer_balances where customer_id = :'c1') = 500,
   'opening balance shows in customer balances');
 
-select save_customer_opening_balance('Old Customer Fixed', '03001112222', 700) as c2 \gset
-select tests.assert(:'c1' = :'c2', 'same phone updates the same customer');
+select save_customer_opening_balance('Second Customer', '03007770000', 700) as c2 \gset
+select tests.assert(:'c1' <> :'c2', 'same phone creates a separate customer (no auto-merge)');
 select tests.assert(
-  (select count(*) from customers where phone = '03001112222') = 1,
-  'no duplicate customer for same phone');
+  (select count(*) from customers where phone = '03007770000') = 2,
+  'two customers can share a phone number');
 select tests.assert(
-  (select name from customers where id = :'c1') = 'Old Customer Fixed'
-  and (select opening_balance from customers where id = :'c1') = 700,
-  'opening balance import updates name and amount');
+  (select name from customers where id = :'c1') = 'Old Customer'
+  and (select opening_balance from customers where id = :'c1') = 500,
+  'first customer kept intact');
+select tests.assert(
+  (select name from customers where id = :'c2') = 'Second Customer'
+  and (select opening_balance from customers where id = :'c2') = 700,
+  'second import adds a separate customer');
 
 select tests.expect_error(
-  $$select save_customer_opening_balance('Old Customer', '03001112222', -1)$$,
+  $$select save_customer_opening_balance('Old Customer', '03007770000', -1)$$,
   'valid amount');
 select tests.expect_error(
-  $$select save_customer_opening_balance('', '03001112222', 100)$$,
+  $$select save_customer_opening_balance('', '03007770000', 100)$$,
   'customer''s name');
 select tests.expect_error(
   $$select save_customer_opening_balance('Old Customer', '  ', 100)$$,
   'phone number');
 reset role;
 select tests.expect_error(
-  $$update customers set opening_balance = -5 where phone = '03001112222'$$,
+  format($$update customers set opening_balance = -5 where id = %L$$, :'c1'),
   'check constraint');
 select set_config('request.jwt.claim.sub', :'admin', false);
 set role authenticated;
 
 -- ============================================================================
--- Opening balance combines with udhaar sales and payments
+-- Opening balance combines with udhaar sales and payments (saved customer)
 -- ============================================================================
 select save_product(
   null,
@@ -89,21 +93,21 @@ select save_product(
 
 select record_sale(
   gen_random_uuid(),
-  'Old Customer Fixed',
-  '03001112222',
+  null, null,
   :'credit_id',
   null,
-  jsonb_build_array(jsonb_build_object('product_id', :'p', 'qty', 1, 'unit_price', 1000))
+  jsonb_build_array(jsonb_build_object('product_id', :'p', 'qty', 1, 'unit_price', 1000)),
+  :'c1'
 );
 select tests.assert(
-  (select balance from customer_balances where customer_id = :'c1') = 1700,
+  (select balance from customer_balances where customer_id = :'c1') = 1500,
   'credit sale adds to the opening balance');
 
 select record_customer_payment(
   gen_random_uuid(), :'c1', 200, :'cash_id', 'First payment'
 );
 select tests.assert(
-  (select balance from customer_balances where customer_id = :'c1') = 1500,
+  (select balance from customer_balances where customer_id = :'c1') = 1300,
   'payment reduces opening balance + credit sales');
 
 -- ============================================================================

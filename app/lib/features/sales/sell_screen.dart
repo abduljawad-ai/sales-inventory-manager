@@ -125,7 +125,33 @@ class _SellScreenState extends ConsumerState<SellScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                      padding: EdgeInsets.fromLTRB(pad, 10, pad, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.navSell,
+                              style: context.texts.titleLarge,
+                            ),
+                          ),
+                          FilledButton.icon(
+                            onPressed: () => showNewSaleDialog(context),
+                            icon: const Icon(Icons.point_of_sale, size: 18),
+                            label: Text(l10n.newSaleTitle),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 44),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              textStyle: context.texts.labelMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: ShopTokens.sm),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(pad, 0, pad, 0),
                       child: searchField,
                     ),
                     const SizedBox(height: 8),
@@ -156,19 +182,32 @@ class _SellScreenState extends ConsumerState<SellScreen> {
                         pad,
                         ShopTokens.sm,
                       ),
-                      child: Column(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            l10n.navSell,
-                            style: context.texts.headlineLarge,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.sellHint,
-                            style: context.texts.bodyMedium?.copyWith(
-                              color: context.colors.onSurfaceVariant,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.navSell,
+                                  style: context.texts.headlineLarge,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.sellHint,
+                                  style: context.texts.bodyMedium?.copyWith(
+                                    color: context.colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(width: ShopTokens.sm),
+                          FilledButton.icon(
+                            onPressed: () => showNewSaleDialog(context),
+                            icon: const Icon(Icons.point_of_sale, size: 18),
+                            label: Text(l10n.newSaleTitle),
                           ),
                         ],
                       ),

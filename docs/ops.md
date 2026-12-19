@@ -95,9 +95,13 @@ npx supabase@latest link --project-ref tsttrdjemqvoilmwpdte
 npx supabase@latest db push --remote --password "<db-password>" --yes --skip-vault
 ```
 
-Migrations currently applied: `0001`–`0007` (0006 adds opening udhaar balances
+Migrations currently applied: `0001`–`0011` (0006 adds opening udhaar balances
 and `save_customer_opening_balance`; 0007 removes the unused Firebase/FCM
-`device_tokens` table and webhook triggers).
+`device_tokens` table and webhook triggers; 0008 adds customer records/CRUD,
+saved-customer sale linking and `update_sale_customer`; 0009 adds unique phone
+IMEI records, `phone_purchases`, buy-back and phone history; 0010 adds udhaar
+reminder dates/notes and the extension log; 0011 adds EMI plans, installments,
+down payments and oldest-first payment allocation).
 
 ### Deploy Edge Functions
 
@@ -131,6 +135,9 @@ sale or a low-stock crossing arrives:
   the app is open/connected in the background. Tapping it opens the sale or
   product. Android stops alerts when the phone fully closes/kills the app, so
   keep ShopStock open on the owner's phone during shop hours.
+- **Udhaar due reminders:** while the admin app is running (Windows or Android),
+  customers whose reminder/EMI date is today or overdue also show a local
+  notification once per due date; tapping it opens their Udhaar page.
 
 Only an **admin** login shows these alerts (employees never receive them).
 Allow notifications for ShopStock when Android asks. On Chinese brands

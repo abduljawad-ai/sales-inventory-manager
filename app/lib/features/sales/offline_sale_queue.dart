@@ -11,7 +11,11 @@ import '../../core/errors.dart';
 import '../../core/supabase_provider.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/auth_providers.dart';
+import '../customers/customer_providers.dart';
+import '../dashboard/dashboard_providers.dart';
 import '../inventory/inventory_providers.dart';
+import '../udhaar/udhaar_providers.dart';
+import 'admin_sales_providers.dart';
 import 'sales_providers.dart';
 
 /// One line in a sale saved while the phone had no internet.
@@ -54,9 +58,16 @@ class QueuedSale {
     required this.items,
     required this.createdAt,
     this.onCredit = false,
+    this.customerId,
     this.customerName,
     this.customerPhone,
     this.note,
+    this.nextReminderDate,
+    this.reminderNote,
+    this.downPayment = 0,
+    this.downPaymentMethodId,
+    this.emiMonths,
+    this.emiFirstDue,
     this.status = queuedPending,
     this.error,
   });
@@ -70,9 +81,16 @@ class QueuedSale {
   final List<QueuedSaleItem> items;
   final DateTime createdAt;
   final bool onCredit;
+  final String? customerId;
   final String? customerName;
   final String? customerPhone;
   final String? note;
+  final String? nextReminderDate;
+  final String? reminderNote;
+  final double downPayment;
+  final String? downPaymentMethodId;
+  final int? emiMonths;
+  final String? emiFirstDue;
   final String status;
   final String? error;
 
@@ -90,9 +108,16 @@ class QueuedSale {
       items: items,
       createdAt: createdAt,
       onCredit: onCredit,
+      customerId: customerId,
       customerName: customerName,
       customerPhone: customerPhone,
       note: note,
+      nextReminderDate: nextReminderDate,
+      reminderNote: reminderNote,
+      downPayment: downPayment,
+      downPaymentMethodId: downPaymentMethodId,
+      emiMonths: emiMonths,
+      emiFirstDue: emiFirstDue,
       status: status ?? this.status,
       error: error ?? this.error,
     );
@@ -105,9 +130,16 @@ class QueuedSale {
     'items': items.map((i) => i.toMap()).toList(),
     'created_at': createdAt.toUtc().toIso8601String(),
     'on_credit': onCredit,
+    'customer_id': customerId,
     'customer_name': customerName,
     'customer_phone': customerPhone,
     'note': note,
+    'next_reminder_date': nextReminderDate,
+    'reminder_note': reminderNote,
+    'down_payment': downPayment,
+    'down_payment_method_id': downPaymentMethodId,
+    'emi_months': emiMonths,
+    'emi_first_due': emiFirstDue,
     'status': status,
     'error': error,
   };
@@ -130,9 +162,16 @@ class QueuedSale {
           DateTime.tryParse((map['created_at'] as String?) ?? '')?.toUtc() ??
           DateTime.now().toUtc(),
       onCredit: (map['on_credit'] as bool?) ?? false,
+      customerId: map['customer_id'] as String?,
       customerName: map['customer_name'] as String?,
       customerPhone: map['customer_phone'] as String?,
       note: map['note'] as String?,
+      nextReminderDate: map['next_reminder_date'] as String?,
+      reminderNote: map['reminder_note'] as String?,
+      downPayment: (map['down_payment'] as num?)?.toDouble() ?? 0,
+      downPaymentMethodId: map['down_payment_method_id'] as String?,
+      emiMonths: (map['emi_months'] as num?)?.toInt(),
+      emiFirstDue: map['emi_first_due'] as String?,
       status: (map['status'] as String?) ?? queuedPending,
       error: map['error'] as String?,
     );
@@ -267,21 +306,36 @@ class OfflineQueueController extends AsyncNotifier<List<QueuedSale>> {
                 },
               )
               .toList(),
+          customerId: sale.customerId,
           customerName: sale.customerName,
           customerPhone: sale.customerPhone,
           note: sale.note,
+          nextReminderDate: sale.nextReminderDate,
+          reminderNote: sale.reminderNote,
+          downPayment: sale.downPayment,
+          downPaymentMethodId: sale.downPaymentMethodId,
+          emiMonths: sale.emiMonths,
+          emiFirstDue: sale.emiFirstDue,
         );
     return null;
   }
 
   Future<void> _afterSaved() async {
     if (_disposed) return;
+    final isAdmin = ref.read(authProfileProvider)?.isAdmin ?? false;
     try {
       await ref.read(mySalesControllerProvider.notifier).refresh();
     } catch (_) {}
     if (_disposed) return;
     try {
       await ref.read(stockControllerProvider.notifier).refresh();
+    } catch (_) {}
+    if (!isAdmin) return;
+    try {
+      await ref.read(dashboardControllerProvider.notifier).refresh();
+      await ref.read(adminSalesControllerProvider.notifier).refresh();
+      await ref.read(udhaarCustomersProvider.notifier).refresh();
+      await ref.read(adminCustomersProvider.notifier).refresh();
     } catch (_) {}
   }
 
@@ -386,8 +440,11 @@ String queuedSaleErrorText(String? raw, AppLocalizations l10n) {
     return l10n.productUnavailable;
   }
   if (lower.contains('sale needs at least one item')) return l10n.cartEmpty;
-  if (lower.contains('name and phone are needed for udhaar')) {
+  if (lower.contains('saved customer for udhaar')) {
     return l10n.udhaarNeedsCustomer;
+  }
+  if (lower.contains('emi payments')) {
+    return l10n.emiVoidBlocked;
   }
   if (lower.contains('not allowed') ||
       m.isEmpty ||

@@ -13,6 +13,7 @@ import '../../shared/widgets/product_image.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../inventory/inventory_providers.dart';
 import 'offline_sale_queue.dart';
+import 'sale_rules.dart';
 import 'sale_detail_screen.dart';
 import 'sales_providers.dart';
 
@@ -308,6 +309,10 @@ class _SaleRow extends StatelessWidget {
 
     final meta = [
       if (sale.paymentMethodName.isNotEmpty) sale.paymentMethodName,
+      saleCustomerName(
+        customerName: sale.customerName,
+        unknownLabel: l10n.unknownCustomerLabel,
+      ),
       formatShopTime(sale.createdAt),
     ].join(' · ');
 

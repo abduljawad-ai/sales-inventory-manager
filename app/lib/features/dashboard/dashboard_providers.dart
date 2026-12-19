@@ -103,7 +103,8 @@ class DashboardController extends AsyncNotifier<DashboardData> {
       client
           .from('sales')
           .select(
-            'id, created_at, total, voided, payment_methods(name), '
+            'id, created_at, total, voided, customer_name, customer_id, '
+            'payment_methods(name), '
             'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
             'sale_items(product_name, qty, unit_price, list_price, products(thumb_path))',
           )

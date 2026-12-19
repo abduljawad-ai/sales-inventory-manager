@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/supabase_provider.dart';
 import '../auth/auth_providers.dart';
@@ -84,15 +85,51 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
 
   Future<List<UdhaarCustomer>> _fetch() async {
     final client = ref.read(supabaseProvider);
-    final rows = await client
-        .from('customer_balances')
-        .select('customer_id, name, phone, balance')
-        .gt('balance', 0)
-        .order('balance', ascending: false)
-        .order('name', ascending: true);
-    return (rows as List)
-        .map((r) => UdhaarCustomer.fromMap(Map<String, dynamic>.from(r as Map)))
-        .toList();
+    final results = await Future.wait<dynamic>([
+      client
+          .from('customer_balances')
+          .select('customer_id, name, phone, balance, next_reminder_date')
+          .gt('balance', 0)
+          .order('balance', ascending: false)
+          .order('name', ascending: true),
+      client
+          .from('installment_plans')
+          .select(
+            'customer_id, status, installments(due_date, amount, paid_amount)',
+          )
+          .eq('status', 'active'),
+    ]);
+
+    final emiDue = <String, DateTime>{};
+    for (final raw in results[1] as List) {
+      final plan = Map<String, dynamic>.from(raw as Map);
+      final customerId = plan['customer_id'] as String?;
+      if (customerId == null) continue;
+      final installments = plan['installments'];
+      if (installments is! List) continue;
+      for (final item in installments) {
+        if (item is! Map) continue;
+        final amount = (item['amount'] as num?)?.toDouble() ?? 0;
+        final paid = (item['paid_amount'] as num?)?.toDouble() ?? 0;
+        if (paid >= amount - 0.005) continue;
+        final due = parseDateOnly(item['due_date']);
+        if (due == null) continue;
+        final current = emiDue[customerId];
+        if (current == null || due.isBefore(current)) {
+          emiDue[customerId] = due;
+        }
+      }
+    }
+
+    return (results[0] as List).map((raw) {
+      final map = Map<String, dynamic>.from(raw as Map);
+      final customer = UdhaarCustomer.fromMap(map);
+      final due = emiDue[customer.id];
+      if (due == null) return customer;
+      final simple = customer.nextReminderDate;
+      final earliest = simple == null || due.isBefore(simple) ? due : simple;
+      return customer.copyWith(nextDueDate: earliest);
+    }).toList();
   }
 
   Future<void> refresh() async {
@@ -118,8 +155,8 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
   }
 }
 
-/// One customer's balance + full udhaar history (credit sales and payments),
-/// newest first. Refetches whenever the live customer list updates.
+/// One customer's balance + full udhaar history (credit sales, payments and
+/// EMI plans), newest first. Refetches whenever the live customer list updates.
 final customerLedgerProvider = FutureProvider.autoDispose
     .family<CustomerLedger, String>((ref, customerId) async {
       ref.watch(udhaarCustomersProvider);
@@ -128,13 +165,15 @@ final customerLedgerProvider = FutureProvider.autoDispose
       final results = await Future.wait<dynamic>([
         client
             .from('customer_balances')
-            .select('customer_id, name, phone, balance')
+            .select('customer_id, name, phone, balance, next_reminder_date')
             .eq('customer_id', customerId)
             .maybeSingle(),
         client
             .from('sales')
             .select(
-              'id, created_at, total, voided, note, payment_methods(name), '
+              'id, created_at, total, voided, note, next_reminder_date, '
+              'reminder_note, down_payment, payment_methods(name), '
+              'sale_reminder_logs(*), '
               'sale_items(product_name, qty, unit_price, list_price)',
             )
             .eq('customer_id', customerId)
@@ -142,7 +181,14 @@ final customerLedgerProvider = FutureProvider.autoDispose
             .order('created_at', ascending: false),
         client
             .from('customer_payments')
-            .select('id, created_at, amount, note, payment_methods(name)')
+            .select(
+              'id, created_at, paid_date, amount, note, payment_methods(name)',
+            )
+            .eq('customer_id', customerId)
+            .order('created_at', ascending: false),
+        client
+            .from('installment_plans')
+            .select('*, payment_methods(name), installments(*)')
             .eq('customer_id', customerId)
             .order('created_at', ascending: false),
       ]);
@@ -155,11 +201,7 @@ final customerLedgerProvider = FutureProvider.autoDispose
 
       for (final raw in results[1] as List) {
         final map = Map<String, dynamic>.from(raw as Map);
-        final method = map['payment_methods'];
-        String methodName = '';
-        if (method is Map) {
-          methodName = (method['name'] as String?) ?? '';
-        }
+        final method = _embeddedMap(map['payment_methods']);
         final rawItems = map['sale_items'];
         final lines = <SaleLine>[];
         if (rawItems is List) {
@@ -169,42 +211,89 @@ final customerLedgerProvider = FutureProvider.autoDispose
             }
           }
         }
+        final logs = <ReminderLogEntry>[];
+        final rawLogs = map['sale_reminder_logs'];
+        if (rawLogs is List) {
+          for (final l in rawLogs) {
+            if (l is Map) {
+              logs.add(ReminderLogEntry.fromMap(Map<String, dynamic>.from(l)));
+            }
+          }
+        }
+        logs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
         entries.add(
           CustomerLedgerEntry(
             id: map['id'] as String,
             createdAt: DateTime.parse(map['created_at'] as String),
             isPayment: false,
             amount: (map['total'] as num?)?.toDouble() ?? 0,
-            paymentMethodName: methodName,
+            paymentMethodName: (method?['name'] as String?) ?? '',
             note: map['note'] as String?,
             voided: (map['voided'] as bool?) ?? false,
             lines: lines,
+            nextReminderDate: parseDateOnly(map['next_reminder_date']),
+            reminderNote: map['reminder_note'] as String?,
+            downPayment: (map['down_payment'] as num?)?.toDouble() ?? 0,
+            reminderLogs: logs,
           ),
         );
       }
 
       for (final raw in results[2] as List) {
         final map = Map<String, dynamic>.from(raw as Map);
-        final method = map['payment_methods'];
-        String methodName = '';
-        if (method is Map) {
-          methodName = (method['name'] as String?) ?? '';
-        }
+        final method = _embeddedMap(map['payment_methods']);
         entries.add(
           CustomerLedgerEntry(
             id: map['id'] as String,
             createdAt: DateTime.parse(map['created_at'] as String),
             isPayment: true,
             amount: (map['amount'] as num?)?.toDouble() ?? 0,
-            paymentMethodName: methodName,
+            paymentMethodName: (method?['name'] as String?) ?? '',
             note: map['note'] as String?,
+            paidDate: parseDateOnly(map['paid_date']),
           ),
         );
       }
 
       entries.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return CustomerLedger(customer: customer, entries: entries);
+
+      final plans = <EmiPlan>[];
+      for (final raw in results[3] as List) {
+        final map = Map<String, dynamic>.from(raw as Map);
+        final method = _embeddedMap(map['payment_methods']);
+        plans.add(
+          EmiPlan.fromMap(
+            map,
+            downPaymentMethodName: method?['name'] as String?,
+          ),
+        );
+      }
+
+      DateTime? nextDue = customer.nextReminderDate;
+      for (final plan in plans) {
+        if (!plan.isActive) continue;
+        for (final inst in plan.installments) {
+          if (inst.isPaid) continue;
+          if (nextDue == null || inst.dueDate.isBefore(nextDue)) {
+            nextDue = inst.dueDate;
+          }
+        }
+      }
+
+      return CustomerLedger(
+        customer: customer.copyWith(nextDueDate: nextDue),
+        entries: entries,
+        plans: plans,
+      );
     });
+
+Map<String, dynamic>? _embeddedMap(Object? raw) {
+  if (raw is Map) return Map<String, dynamic>.from(raw);
+  if (raw is List && raw.isNotEmpty && raw.first is Map) {
+    return Map<String, dynamic>.from(raw.first as Map);
+  }
+  return null;
+}
 
 class UdhaarRepository {
   UdhaarRepository(this._client);
@@ -217,6 +306,7 @@ class UdhaarRepository {
     required double amount,
     required String paymentMethodId,
     String? note,
+    String? paidDate,
   }) async {
     final res = await _client.rpc(
       'record_customer_payment',
@@ -226,9 +316,50 @@ class UdhaarRepository {
         'p_amount': amount,
         'p_payment_method_id': paymentMethodId,
         'p_note': note,
+        'p_paid_date': paidDate,
       },
     );
     return res as String;
+  }
+
+  Future<void> extendSaleReminder({
+    required String saleId,
+    required String newDate,
+    String? note,
+  }) async {
+    await _client.rpc(
+      'extend_sale_reminder',
+      params: {
+        'p_sale_id': saleId,
+        'p_new_date': newDate,
+        'p_note': note,
+      },
+    );
+  }
+
+  Future<void> editInstallment({
+    required String installmentId,
+    String? dueDate,
+    double? amount,
+  }) async {
+    await _client.rpc(
+      'edit_installment',
+      params: {
+        'p_installment_id': installmentId,
+        'p_due_date': dueDate,
+        'p_amount': amount,
+      },
+    );
+  }
+
+  Future<void> shiftInstallmentDates({
+    required String planId,
+    required int days,
+  }) async {
+    await _client.rpc(
+      'shift_installment_dates',
+      params: {'p_plan_id': planId, 'p_days': days},
+    );
   }
 }
 

@@ -1,6 +1,6 @@
 # ShopStock — V2 feature plan (Customers, IMEI phone history, Udhaar reminders, EMI)
 
-**Status:** Phase V2-0 (shell Wi-Fi indicator) built; **V2-1+ stay planning only until the owner gives the next go**. Owner said "go" on 2026-12-19 for V2-0 only.
+**Status:** All V2 phases built and verified (V2-0 to V2-5). Migrations `0008`–`0011` applied to cloud; app version `0.2.0+2`; Flutter analyze/tests and SQL tests pass. Real-device checks and owner handover remain.
 **Last updated:** 2026-12-19
 **Baseline:** main at `a3b9b58` (v1 release, `0.1.0+1`, Supabase-only backend, Firebase removed).
 
@@ -418,23 +418,23 @@ or an EMI plan.
    - Remove static Live badge; replace shell dark-mode toggle with animated Wi-Fi
      signal (green connected / orange connecting / red disconnected), tooltip/
      semantics, periodic reachability probe + network change/resume refresh; tests.
-1. **Phase V2-1 — Customers foundation + sale linking**
+1. **Phase V2-1 — Customers foundation + sale linking (done, migration 0008)**
    - Admin customers list/CRUD/search/profile; fields/order; no merge/tags/shop.
    - Employee limited picker; free-text name/Unknown; saved customer required for
      udhaar.
    - New Sale popup on Admin Home and Employee screen (+ Confirm/OK).
    - Sale detail edit customer/update sale; history linking; SQL tests.
-2. **Phase V2-2 — IMEI used phones & buy-back history**
+2. **Phase V2-2 — IMEI used phones & buy-back history (done, migration 0009)**
    - Required unique IMEI/phone ID; same-model separation; Add product initial
      purchase/seller; buy-back detection/flow for sold IMEI; phone timeline;
      customer phone history; search by IMEI/model; admin profit.
-3. **Phase V2-3 — Udhaar reminder dates**
+3. **Phase V2-3 — Udhaar reminder dates (done, migration 0010)**
    - Due date/reminder on credit sales; due/overdue lists; extend date + log; call/
      WhatsApp manual; local alerts while running.
-4. **Phase V2-4 — EMI installment plans**
+4. **Phase V2-4 — EMI installment plans (done, migration 0011)**
    - Plan create fields, schedule, down payment, payment allocation, tags early/late/
      on-time, edit unpaid dates/amounts with last-adjust, remaining balance sync.
-5. **Phase V2-5 — Verification & release**
+5. **Phase V2-5 — Verification & release (done: analyze/tests/SQL/cloud migrations/build 0.2.0+2; manual device checks remain)**
    - ARB/wording, tests, cloud migration, rebuild APK/Windows, docs, device checks.
 
 ---

@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use this for one phone. Stock is fixed at 1 and you can add its IMEI.';
 
   @override
-  String get imeiLabel => 'IMEI number (optional)';
+  String get imeiLabel => 'IMEI / phone ID';
 
   @override
   String get saveButton => 'Save';
@@ -822,7 +822,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get udhaarCallFailed => 'Could not open the phone app.';
 
   @override
-  String get udhaarNeedsCustomer => 'Name and phone are needed for udhaar.';
+  String get udhaarNeedsCustomer =>
+      'Please choose a saved customer for udhaar.';
 
   @override
   String get customerNameRequiredLabel => 'Customer name';
@@ -1395,4 +1396,742 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startWithWindowsSaved => 'Start-up setting saved.';
+
+  @override
+  String get navCustomers => 'Customers';
+
+  @override
+  String get customersTitle => 'Customers';
+
+  @override
+  String get customersSubtitle =>
+      'Saved customer records, balances and history';
+
+  @override
+  String get customersSearchHint =>
+      'Search name, phone, CNIC, address or email';
+
+  @override
+  String get customersEmpty =>
+      'No customers yet. Add one to keep their history.';
+
+  @override
+  String get customersNoMatches => 'No customers match your search.';
+
+  @override
+  String get addCustomer => 'Add customer';
+
+  @override
+  String get newCustomerTitle => 'New customer';
+
+  @override
+  String get editCustomerTitle => 'Edit customer';
+
+  @override
+  String get customerNameRequiredMessage =>
+      'Please enter the customer\'s name.';
+
+  @override
+  String get customerCnicLabel => 'CNIC (optional)';
+
+  @override
+  String get customerMobileLabel => 'Mobile number (optional)';
+
+  @override
+  String get customerAddressLabel => 'Address (optional)';
+
+  @override
+  String get customerEmailLabel => 'Email (optional)';
+
+  @override
+  String get customerNotesLabel => 'Notes (optional)';
+
+  @override
+  String get customerOpeningBalanceLabel => 'Opening balance (optional)';
+
+  @override
+  String get customerSaved => 'Customer saved.';
+
+  @override
+  String get customerDeleted => 'Customer deleted.';
+
+  @override
+  String get customerDeleteTitle => 'Delete this customer?';
+
+  @override
+  String get customerDeleteBody =>
+      'Only customers with no sales, payments or phones can be deleted.';
+
+  @override
+  String get customerHasHistory =>
+      'This customer has history and cannot be deleted.';
+
+  @override
+  String get customerNotFound => 'Customer not found.';
+
+  @override
+  String get customerUnknown => 'Unknown customer';
+
+  @override
+  String get customerFreeText => 'Typed name';
+
+  @override
+  String get customerSavedBadge => 'Saved customer';
+
+  @override
+  String get viewCustomerProfile => 'Customer profile';
+
+  @override
+  String get customerProfileTitle => 'Customer profile';
+
+  @override
+  String get customerBalanceOwes => 'Owes';
+
+  @override
+  String get customerBalanceAdvance => 'Advance';
+
+  @override
+  String get customerPaidUp => 'All paid up';
+
+  @override
+  String get customerTotalBusiness => 'Total business';
+
+  @override
+  String get customerOpeningBalance => 'Opening balance';
+
+  @override
+  String get customerContactTitle => 'Contact details';
+
+  @override
+  String get customerSalesTitle => 'Sales';
+
+  @override
+  String get customerPaymentsTitle => 'Payments';
+
+  @override
+  String get customerPhonesTitle => 'Phones';
+
+  @override
+  String get customerPhonesBoughtTitle => 'Phones bought from this customer';
+
+  @override
+  String get customerPhonesSoldTitle => 'Phones sold to this customer';
+
+  @override
+  String get customerNoSales => 'No sales linked yet.';
+
+  @override
+  String get customerNoPayments => 'No payments yet.';
+
+  @override
+  String get customerNoPhones => 'No phones bought or sold yet.';
+
+  @override
+  String get customerPlansTitle => 'Payment plans and reminders';
+
+  @override
+  String get customerNoPlans => 'No payment plans or reminder dates yet.';
+
+  @override
+  String get saleEditCustomerButton => 'Edit customer';
+
+  @override
+  String get customerSearchOrTypeHint =>
+      'Search saved customers or type a name';
+
+  @override
+  String get customerUseTypedName => 'Use this name without saving';
+
+  @override
+  String get customerTypedNameHelp =>
+      'This sale will show the typed name only. It is not linked to a saved customer.';
+
+  @override
+  String get customerPickSaved => 'Choose saved customer';
+
+  @override
+  String get customerUnknownHelp => 'Leave empty to save as Unknown customer.';
+
+  @override
+  String get customerInlineAdd => 'Add new customer';
+
+  @override
+  String get customerPickerTitle => 'Choose a customer';
+
+  @override
+  String get customerPickerSearchHint => 'Search by name or phone';
+
+  @override
+  String get customerPickerOldStock => 'Old stock / seller not recorded';
+
+  @override
+  String get customerPickerNoMatches => 'No saved customers match.';
+
+  @override
+  String get customerPickerNoCustomers => 'No saved customers yet.';
+
+  @override
+  String get customerUpdateSaved => 'Sale updated.';
+
+  @override
+  String get customerUpdateTitle => 'Update sale customer';
+
+  @override
+  String get customerUpdateNameLabel => 'Customer name';
+
+  @override
+  String get customerUpdateNoSaved =>
+      'No saved customer (typed name or Unknown)';
+
+  @override
+  String get customerNameOptionalHint => 'Type a name, press Enter to use it';
+
+  @override
+  String get newSaleButton => 'New sale';
+
+  @override
+  String get newSaleTitle => 'New sale';
+
+  @override
+  String get newSaleSearchHint => 'Search product by name, model or IMEI';
+
+  @override
+  String get newSaleNoMatches => 'No products match your search.';
+
+  @override
+  String get newSaleAddProduct => 'Add';
+
+  @override
+  String get saleRefLabel => 'Sale reference';
+
+  @override
+  String get okButton => 'OK';
+
+  @override
+  String get unknownCustomerLabel => 'Unknown customer';
+
+  @override
+  String get savedCustomerLabel => 'Saved customer';
+
+  @override
+  String get reminderDateLabel => 'Next reminder date (optional)';
+
+  @override
+  String get reminderNoteLabel => 'Reminder note (optional)';
+
+  @override
+  String get pickDateButton => 'Pick date';
+
+  @override
+  String get clearDateButton => 'Clear date';
+
+  @override
+  String get downPaymentLabel => 'Down payment';
+
+  @override
+  String get downPaymentMethodLabel => 'Down payment method';
+
+  @override
+  String get downPaymentAtSale => 'Down payment paid at sale';
+
+  @override
+  String get udhaarFilterAll => 'All';
+
+  @override
+  String get udhaarFilterOverdue => 'Overdue';
+
+  @override
+  String get udhaarFilterDueToday => 'Due today';
+
+  @override
+  String get udhaarFilterUpcoming => 'Due soon';
+
+  @override
+  String get udhaarFilterNoDate => 'No date';
+
+  @override
+  String get udhaarNoFilterMatches => 'No customers in this list.';
+
+  @override
+  String get udhaarDueOverdue => 'Overdue';
+
+  @override
+  String get udhaarDueToday => 'Due today';
+
+  @override
+  String udhaarDueInDays(int days) {
+    return 'Due in $days days';
+  }
+
+  @override
+  String get udhaarDueTomorrow => 'Due tomorrow';
+
+  @override
+  String get udhaarNextDue => 'Next due';
+
+  @override
+  String get udhaarExtendDate => 'Extend date';
+
+  @override
+  String get udhaarExtendTitle => 'Change next reminder date';
+
+  @override
+  String get udhaarExtendNewDateLabel => 'New date';
+
+  @override
+  String get udhaarExtendNoteLabel => 'Note (optional)';
+
+  @override
+  String get udhaarExtendSave => 'Save reminder';
+
+  @override
+  String get udhaarReminderSaved => 'Reminder date saved.';
+
+  @override
+  String get udhaarReminderDateMissing => 'Please choose a date.';
+
+  @override
+  String get udhaarReminderHistoryTitle => 'Reminder changes';
+
+  @override
+  String get udhaarReminderOldDate => 'Old date';
+
+  @override
+  String get udhaarReminderNewDate => 'New date';
+
+  @override
+  String get udhaarWhatsAppButton => 'WhatsApp';
+
+  @override
+  String udhaarWhatsAppMessage(String name, String amount) {
+    return 'Hello $name, this is a friendly reminder about the $amount you owe. Please pay when you can. Thank you.';
+  }
+
+  @override
+  String get udhaarWhatsAppFailed => 'Could not open WhatsApp.';
+
+  @override
+  String get udhaarPaymentDateLabel => 'Payment date';
+
+  @override
+  String get notifUdhaarDueTitle => 'Payment reminder';
+
+  @override
+  String notifUdhaarDueBody(String name, String amount) {
+    return '$name · $amount due';
+  }
+
+  @override
+  String get emiPlanTitle => 'Payment plan';
+
+  @override
+  String get emiPlansTitle => 'Payment plans';
+
+  @override
+  String get emiSetupToggle => 'Set up monthly payments';
+
+  @override
+  String get emiSetupHelp =>
+      'Split the rest into monthly payments. Down payment is optional.';
+
+  @override
+  String get emiMonthsLabel => 'How many monthly payments?';
+
+  @override
+  String get emiFirstDueLabel => 'First payment date';
+
+  @override
+  String get emiSchedulePreviewTitle => 'Payment schedule';
+
+  @override
+  String get emiFinancedLabel => 'To pay in monthly payments';
+
+  @override
+  String get emiMonthlyLabel => 'Each month (about)';
+
+  @override
+  String get emiLastPaymentLabel => 'Last payment';
+
+  @override
+  String get emiTotalPriceLabel => 'Total price';
+
+  @override
+  String get emiDownPaymentMethodRequired =>
+      'Please choose how the down payment was paid.';
+
+  @override
+  String get emiMonthsRequired =>
+      'Please enter how many monthly payments as a whole number.';
+
+  @override
+  String get emiFirstDueRequired => 'Please choose the first payment date.';
+
+  @override
+  String get emiDownPaymentTooBig =>
+      'Down payment must be less than the total.';
+
+  @override
+  String get emiDownPaymentInvalid =>
+      'Please enter the down payment as a number.';
+
+  @override
+  String get emiPaid => 'Paid';
+
+  @override
+  String get emiPartlyPaid => 'Partly paid';
+
+  @override
+  String get emiUnpaid => 'Unpaid';
+
+  @override
+  String get emiOverdue => 'Overdue';
+
+  @override
+  String get emiDueToday => 'Due today';
+
+  @override
+  String get emiUpcoming => 'Upcoming';
+
+  @override
+  String get emiPaidEarly => 'Paid early';
+
+  @override
+  String get emiPaidOnTime => 'On time';
+
+  @override
+  String get emiPaidLate => 'Paid late';
+
+  @override
+  String emiPaidLateDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Paid late by $_temp0';
+  }
+
+  @override
+  String emiPaidEarlyDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Paid early by $_temp0';
+  }
+
+  @override
+  String get emiCancelledPlan => 'Cancelled';
+
+  @override
+  String get emiPlanPaidOff => 'Paid off';
+
+  @override
+  String get emiActivePlan => 'Active';
+
+  @override
+  String get emiPaidLabel => 'Paid';
+
+  @override
+  String get emiRemainingLabel => 'Remaining';
+
+  @override
+  String get emiDownPaymentLine => 'Down payment';
+
+  @override
+  String emiInstallmentNumber(int number) {
+    return 'Payment $number';
+  }
+
+  @override
+  String get emiEditTitle => 'Edit payment';
+
+  @override
+  String get emiEditDueDateLabel => 'Due date';
+
+  @override
+  String get emiEditAmountLabel => 'Amount';
+
+  @override
+  String get emiEditAmountHelp =>
+      'The last unpaid payment adjusts automatically.';
+
+  @override
+  String get emiEditSave => 'Save payment';
+
+  @override
+  String get emiEditSaved => 'Payment updated.';
+
+  @override
+  String get emiEditLastHint =>
+      'This is the last unpaid payment. Its amount adjusts automatically.';
+
+  @override
+  String get emiEditAmountInvalid => 'Please enter the amount as a number.';
+
+  @override
+  String get emiEditAmountTooSmall =>
+      'The amount must be more than what is already paid.';
+
+  @override
+  String get emiEditDateRequired => 'Please choose a due date.';
+
+  @override
+  String get emiPushDatesButton => 'Move all unpaid dates';
+
+  @override
+  String get emiPushDatesTitle => 'Move all unpaid dates';
+
+  @override
+  String get emiPushDatesDaysLabel =>
+      'Move by how many days? (use minus to move earlier)';
+
+  @override
+  String get emiPushDatesSave => 'Move dates';
+
+  @override
+  String get emiPushDatesSaved => 'Payment dates moved.';
+
+  @override
+  String get emiPushDaysRequired => 'Please enter how many days.';
+
+  @override
+  String get emiPushDaysZero => 'Please enter a number that is not zero.';
+
+  @override
+  String get emiEmptySchedule => 'No payments yet.';
+
+  @override
+  String get emiPaymentAllocHint =>
+      'Payments go to the oldest unpaid payment first.';
+
+  @override
+  String get emiCancelledHelp =>
+      'This payment plan was cancelled when the sale was cancelled.';
+
+  @override
+  String get emiVoidBlocked =>
+      'This sale has EMI payments. Handle the refund before cancelling.';
+
+  @override
+  String get emiPaidDateLabel => 'Paid on';
+
+  @override
+  String get emiEditGood => 'Payment updated.';
+
+  @override
+  String get phoneIdLabel => 'IMEI / phone ID';
+
+  @override
+  String get phoneIdRequired => 'Please enter the IMEI or phone ID.';
+
+  @override
+  String get phoneIdInStock => 'This IMEI is already in stock.';
+
+  @override
+  String get phoneIdDuplicate =>
+      'That IMEI number is already used by another phone.';
+
+  @override
+  String get buybackTitle => 'Buy this phone back';
+
+  @override
+  String get buybackHelp =>
+      'This phone was in stock before. Buying it back will add it to stock again and keep its full history.';
+
+  @override
+  String get buybackButton => 'Save buy-back';
+
+  @override
+  String get buybackSellerLabel => 'Who brought this phone back?';
+
+  @override
+  String get buybackLookupError =>
+      'Could not check that IMEI. Please try again.';
+
+  @override
+  String get sellerLabel => 'Bought from customer';
+
+  @override
+  String get sellerOldStock => 'Old stock / seller not recorded';
+
+  @override
+  String get sellerNotRecorded => 'Seller not recorded';
+
+  @override
+  String get phoneHistoryTitle => 'Phone history';
+
+  @override
+  String get phoneHistorySearchHint => 'Search phone by IMEI, model or brand';
+
+  @override
+  String get phoneHistoryEmpty => 'No phones match your search.';
+
+  @override
+  String get phoneHistoryNoEvents => 'No history for this phone yet.';
+
+  @override
+  String phoneHistoryBought(String seller) {
+    return 'Bought from $seller';
+  }
+
+  @override
+  String phoneHistoryBoughtBack(String seller) {
+    return 'Bought back from $seller';
+  }
+
+  @override
+  String get phoneHistoryOldStock => 'Added as old stock';
+
+  @override
+  String phoneHistorySold(String buyer) {
+    return 'Sold to $buyer';
+  }
+
+  @override
+  String get phoneHistoryUnknownBuyer => 'Unknown customer';
+
+  @override
+  String phoneHistoryProfit(String amount) {
+    return 'Profit $amount';
+  }
+
+  @override
+  String get phoneHistoryInStock => 'In stock';
+
+  @override
+  String get phoneHistorySoldOut => 'Not in stock';
+
+  @override
+  String get phoneHistoryCancelledSale => 'Cancelled sale';
+
+  @override
+  String get phoneHistoryOpenSale => 'Open sale';
+
+  @override
+  String get phoneHistoryView => 'View phone history';
+
+  @override
+  String get phoneHistoryProductLink => 'Phone history';
+
+  @override
+  String get phoneHistoryBuybackNote => 'Bought back';
+
+  @override
+  String get moreCustomersHelp => 'Customer details, balances and history.';
+
+  @override
+  String get morePhonesHelp =>
+      'Search phones by IMEI and see their full history.';
+
+  @override
+  String get buybackPlusNote =>
+      'Buying price was updated when this phone came back.';
+
+  @override
+  String get phoneHistoryPurchase => 'Bought';
+
+  @override
+  String get phoneHistorySale => 'Sold';
+
+  @override
+  String get buybackLookupNotPhone =>
+      'This IMEI belongs to a different product, not a single phone.';
+
+  @override
+  String get saleCustomerLabel => 'Customer';
+
+  @override
+  String get phoneHistoryTitleShort => 'Phone history';
+
+  @override
+  String get customerUdhaarLink => 'Open udhaar';
+
+  @override
+  String get customerProfileEditTitle => 'Edit customer';
+
+  @override
+  String get searchLabel => 'Search';
+
+  @override
+  String get deleteButtonKeep => 'Keep';
+
+  @override
+  String get dateTodayButton => 'Today';
+
+  @override
+  String get phoneHistoryDateLabel => 'Date';
+
+  @override
+  String get emiPlanCancelledNote => 'Cancelled plan';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get udhaarPaymentMethodLabel => 'Payment method';
+
+  @override
+  String get phoneHistoryBrandLabel => 'Brand';
+
+  @override
+  String get phoneHistoryNoPhone => 'Phone not found.';
+
+  @override
+  String get updateSaleButton => 'Update sale';
+
+  @override
+  String get clearCustomerButton => 'Clear customer';
+
+  @override
+  String get customerPickButton => 'Choose customer';
+
+  @override
+  String emiPaymentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerProfilePhoneMissing => 'No phone number saved.';
+
+  @override
+  String emiPaidOnLabel(String date) {
+    return 'Paid on $date';
+  }
+
+  @override
+  String get phoneHistoryViewSale => 'View sale';
+
+  @override
+  String get saleCustomerPickerChange => 'Change customer';
+
+  @override
+  String get customerFormHelp =>
+      'Fill in what you know. Only the name is required.';
+
+  @override
+  String customerListBalanceOwes(String amount) {
+    return 'Owes $amount';
+  }
+
+  @override
+  String customerListBalanceAdvance(String amount) {
+    return 'Advance $amount';
+  }
+
+  @override
+  String get emiStartDateHint =>
+      'The first payment date is when the first monthly payment is due.';
+
+  @override
+  String get emiMonthsMax => 'Please enter 120 monthly payments or fewer.';
 }

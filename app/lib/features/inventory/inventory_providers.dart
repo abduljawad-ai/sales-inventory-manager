@@ -153,6 +153,7 @@ class StockRepository {
     required Map<String, dynamic> fields,
     double? cost,
     int? initialQty,
+    String? sellerCustomerId,
   }) async {
     final res = await _client.rpc(
       'save_product',
@@ -161,6 +162,35 @@ class StockRepository {
         'p_fields': fields,
         'p_cost': cost,
         'p_initial_qty': initialQty,
+        'p_seller_customer_id': sellerCustomerId,
+      },
+    );
+    return res as String;
+  }
+
+  Future<Map<String, dynamic>?> lookupPhoneByImei(String imei) async {
+    final res = await _client.rpc(
+      'lookup_phone_by_imei',
+      params: {'p_imei': imei},
+    );
+    if (res == null) return null;
+    if (res is Map) return Map<String, dynamic>.from(res);
+    return null;
+  }
+
+  Future<String> buybackPhone({
+    required String productId,
+    String? sellerCustomerId,
+    required double cost,
+    required Map<String, dynamic> fields,
+  }) async {
+    final res = await _client.rpc(
+      'buyback_phone',
+      params: {
+        'p_product_id': productId,
+        'p_seller_customer_id': sellerCustomerId,
+        'p_cost': cost,
+        'p_fields': fields,
       },
     );
     return res as String;

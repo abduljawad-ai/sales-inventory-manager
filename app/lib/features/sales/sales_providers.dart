@@ -166,9 +166,16 @@ class SalesRepository {
     required String clientRef,
     required String paymentMethodId,
     required List<Map<String, dynamic>> items,
+    String? customerId,
     String? customerName,
     String? customerPhone,
     String? note,
+    String? nextReminderDate,
+    String? reminderNote,
+    double downPayment = 0,
+    String? downPaymentMethodId,
+    int? emiMonths,
+    String? emiFirstDue,
   }) async {
     final res = await _client.rpc(
       'record_sale',
@@ -179,9 +186,31 @@ class SalesRepository {
         'p_payment_method_id': paymentMethodId,
         'p_note': note,
         'p_items': items,
+        'p_customer_id': customerId,
+        'p_next_reminder_date': nextReminderDate,
+        'p_reminder_note': reminderNote,
+        'p_down_payment': downPayment,
+        'p_down_payment_method_id': downPaymentMethodId,
+        'p_emi_months': emiMonths,
+        'p_emi_first_due': emiFirstDue,
       },
     );
     return res as String;
+  }
+
+  Future<void> updateSaleCustomer({
+    required String saleId,
+    String? customerId,
+    String? customerName,
+  }) async {
+    await _client.rpc(
+      'update_sale_customer',
+      params: {
+        'p_sale_id': saleId,
+        'p_customer_id': customerId,
+        'p_customer_name': customerName,
+      },
+    );
   }
 
   Future<void> voidSale(String saleId, String reason) async {
@@ -268,8 +297,10 @@ class MySalesController extends AsyncNotifier<List<SaleSummary>> {
     final rows = await client
         .from('sales')
         .select(
-          'id, created_at, total, voided, payment_methods(name), '
-          'sale_items(product_name, qty, unit_price, products(thumb_path))',
+          'id, created_at, total, voided, customer_name, customer_id, '
+          'on_credit, payment_methods(name), '
+          'sale_items(product_name, qty, unit_price, list_price, '
+          'products(id, thumb_path, track_mode, imei))',
         )
         .eq('sold_by', userId)
         .gte('created_at', range.from.toIso8601String())
@@ -303,6 +334,34 @@ class MySalesController extends AsyncNotifier<List<SaleSummary>> {
   }
 }
 
+/// Whether cancelling this sale is blocked because its active EMI plan has
+/// taken a down payment or at least one installment payment. Admin only.
+final saleVoidBlockedProvider = FutureProvider.autoDispose
+    .family<bool, String>((ref, saleId) async {
+      final client = ref.watch(supabaseProvider);
+      final plan = await client
+          .from('installment_plans')
+          .select('status, down_payment, installments(paid_amount)')
+          .eq('sale_id', saleId)
+          .maybeSingle();
+      if (plan == null) return false;
+      final map = Map<String, dynamic>.from(plan);
+      if (map['status'] != 'active') return false;
+      if (((map['down_payment'] as num?)?.toDouble() ?? 0) > 0.005) {
+        return true;
+      }
+      final insts = map['installments'];
+      if (insts is List) {
+        for (final item in insts) {
+          if (item is Map &&
+              ((item['paid_amount'] as num?)?.toDouble() ?? 0) > 0.005) {
+            return true;
+          }
+        }
+      }
+      return false;
+    });
+
 /// Read-only detail for one sale (employee's own sale, enforced by RLS).
 final saleDetailProvider = FutureProvider.autoDispose.family<SaleDetail, String>((
   ref,
@@ -313,11 +372,13 @@ final saleDetailProvider = FutureProvider.autoDispose.family<SaleDetail, String>
       .from('sales')
       .select(
         'id, created_at, total, voided, customer_name, customer_phone, '
-        'customer_id, on_credit, note, void_reason, voided_at, '
+        'customer_id, on_credit, note, void_reason, voided_at, sold_by, '
+        'next_reminder_date, reminder_note, down_payment, '
         'payment_methods(name), '
         'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
         'sale_items(product_name, qty, unit_price, list_price, '
-        'sale_item_costs(unit_cost), products(thumb_path))',
+        'sale_item_costs(unit_cost), '
+        'products(id, thumb_path, track_mode, imei))',
       )
       .eq('id', id)
       .maybeSingle();

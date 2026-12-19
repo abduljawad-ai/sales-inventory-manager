@@ -12,6 +12,8 @@ import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/product_image.dart';
 import '../../shared/widgets/theme_toggle_button.dart';
+import '../customers/customer_picker_dialog.dart';
+import 'buyback_dialog.dart';
 import 'image_uploader.dart';
 import '../settings/settings_providers.dart';
 import 'inventory_providers.dart';
@@ -43,6 +45,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   String? _categoryId;
   String? _categoryError;
+  String? _sellerCustomerId;
+  String? _sellerName;
   String _condition = 'new';
   bool _onePhone = false;
   Uint8List? _pickedBytes;
@@ -186,6 +190,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _shelf.text = (f['shelf_location'] as String?) ?? '';
       _notes.text = (f['notes'] as String?) ?? '';
       _imei.text = '';
+      _sellerCustomerId = null;
+      _sellerName = null;
       _categoryId = f['category_id'] as String?;
       _condition = (f['condition'] as String?) ?? 'new';
       _onePhone = f['track_mode'] == 'unit';
@@ -209,6 +215,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _shelf.clear();
       _notes.clear();
       _imei.clear();
+      _sellerCustomerId = null;
+      _sellerName = null;
       _categoryId = null;
       _condition = 'new';
       _onePhone = false;
@@ -219,22 +227,145 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     });
   }
 
+  Future<void> _pickSeller() async {
+    if (_saving) return;
+    final l10n = AppLocalizations.of(context);
+    final choice = await showCustomerPickerDialog(
+      context,
+      title: l10n.sellerLabel,
+      searchHint: l10n.customerPickerSearchHint,
+      unknownLabel: l10n.customerPickerOldStock,
+      unknownHelp: l10n.sellerNotRecorded,
+      allowFreeText: false,
+      allowUnknown: true,
+      allowAdd: true,
+      requireSaved: false,
+    );
+    if (choice == null || !mounted) return;
+    setState(() {
+      _sellerCustomerId = choice.isSaved ? choice.customerId : null;
+      _sellerName = choice.isSaved ? choice.customerName : null;
+    });
+  }
+
   Future<void> _save({required bool addAnother}) async {
     if (_saving) return;
     final l10n = AppLocalizations.of(context);
+    final repo = ref.read(stockRepositoryProvider);
+    final images = ref.read(productImageStorageProvider);
+    final isCreate = widget.productId == null;
+    final trimmedImei = _imei.text.trim();
+
+    // Adding a used phone with an IMEI that already exists: block when in
+    // stock, otherwise open buy-back mode for the sold phone record.
+    if (isCreate && _onePhone && trimmedImei.isNotEmpty) {
+      setState(() => _saving = true);
+      Map<String, dynamic>? existing;
+      try {
+        existing = await repo.lookupPhoneByImei(trimmedImei);
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyError(e, l10n))));
+        return;
+      }
+      if (!mounted) return;
+      if (existing != null) {
+        final qty = (existing['qty'] as num?)?.toInt() ?? 0;
+        if (qty > 0) {
+          setState(() => _saving = false);
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.phoneIdInStock)));
+          return;
+        }
+        final result = await showBuybackDialog(
+          context,
+          existing: existing,
+          initialCost: _parseNumber(_cost.text),
+          initialCondition: _condition,
+          initialNotes: _notes.text.trim(),
+        );
+        if (!mounted) return;
+        if (result == null) {
+          setState(() => _saving = false);
+          return;
+        }
+        try {
+          final productId = existing['id'] as String;
+          await repo.buybackPhone(
+            productId: productId,
+            sellerCustomerId: result.sellerCustomerId,
+            cost: result.cost,
+            fields: {
+              'condition': result.condition,
+              'notes': result.notes ?? '',
+            },
+          );
+          var photoFailed = false;
+          final bytes = _pickedBytes;
+          if (bytes != null) {
+            try {
+              final uploaded = await images.upload(productId, bytes);
+              await repo.saveProduct(
+                id: productId,
+                fields: {
+                  'image_path': uploaded.imagePath,
+                  'thumb_path': uploaded.thumbPath,
+                },
+              );
+              final oldImage = existing['image_path'] as String?;
+              final oldThumb = existing['thumb_path'] as String?;
+              await images.delete([
+                if (oldImage?.isNotEmpty == true) oldImage!,
+                if (oldThumb?.isNotEmpty == true) oldThumb!,
+              ]);
+            } catch (_) {
+              photoFailed = true;
+            }
+          }
+          await ref.read(stockControllerProvider.notifier).refresh();
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                photoFailed
+                    ? l10n.productSavedPhotoFailed
+                    : l10n.productSaved,
+              ),
+            ),
+          );
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/stock/product/$productId');
+          }
+        } catch (e) {
+          if (!mounted) return;
+          setState(() => _saving = false);
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(friendlyError(e, l10n))));
+        }
+        return;
+      }
+      if (!mounted) return;
+    }
 
     final formOk = _formKey.currentState?.validate() ?? false;
     final categoryOk = _categoryId != null;
-    setState(
-      () => _categoryError = categoryOk ? null : l10n.errCategoryRequired,
-    );
+    setState(() {
+      _categoryError = categoryOk ? null : l10n.errCategoryRequired;
+      if (!formOk || !categoryOk) _saving = false;
+    });
     if (!formOk || !categoryOk) return;
 
     final price = _parseNumber(_price.text) ?? 0;
     final cost = _parseNumber(_cost.text);
     final threshold = int.parse(_threshold.text.trim());
     final qty = _onePhone ? null : int.tryParse(_qty.text.trim());
-    final trimmedImei = _imei.text.trim();
 
     final fields = <String, dynamic>{
       'name': _name.text.trim(),
@@ -252,16 +383,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     setState(() => _saving = true);
 
-    final repo = ref.read(stockRepositoryProvider);
-    final images = ref.read(productImageStorageProvider);
-    final isCreate = widget.productId == null;
-
     try {
       final newId = await repo.saveProduct(
         id: widget.productId,
         fields: fields,
         cost: isCreate ? (cost ?? 0) : cost,
         initialQty: isCreate && !_onePhone ? (qty ?? 0) : null,
+        sellerCustomerId: isCreate && _onePhone ? _sellerCustomerId : null,
       );
 
       var photoFailed = false;
@@ -627,12 +755,57 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     const Divider(height: 1),
                     Padding(
                       padding: const EdgeInsets.all(ShopTokens.md),
-                      child: TextFormField(
-                        controller: _imei,
-                        enabled: !_saving,
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(labelText: l10n.imeiLabel),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            controller: _imei,
+                            enabled: !_saving,
+                            textCapitalization:
+                                TextCapitalization.characters,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: '${l10n.imeiLabel} *',
+                            ),
+                            validator: (v) {
+                              if (!_onePhone) return null;
+                              if (v == null || v.trim().isEmpty) {
+                                return l10n.phoneIdRequired;
+                              }
+                              return null;
+                            },
+                          ),
+                          if (!widget.isEdit) ...[
+                            const SizedBox(height: ShopTokens.md),
+                            Text(
+                              l10n.sellerLabel,
+                              style: context.texts.labelMedium?.copyWith(
+                                color: context.colors.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: ShopTokens.xs),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _sellerName ?? l10n.customerPickerOldStock,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.texts.bodyMedium,
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: _saving ? null : _pickSeller,
+                                  child: Text(
+                                    _sellerCustomerId == null
+                                        ? l10n.customerPickButton
+                                        : l10n.saleCustomerPickerChange,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],

@@ -12,6 +12,8 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/product_image.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../inventory/inventory_providers.dart';
+import '../sales/checkout_sheet.dart';
+import '../sales/sale_rules.dart';
 import '../udhaar/udhaar_providers.dart';
 import 'dashboard_providers.dart';
 
@@ -127,6 +129,7 @@ class DashboardScreen extends ConsumerWidget {
               _Header(
                 compact: compact,
                 wide: wideWorkspace,
+                onNewSale: () => showNewSaleDialog(context),
                 onAddProduct: () => context.push('/stock/new'),
               ),
               SizedBox(height: compact ? 12 : ShopTokens.lg),
@@ -168,11 +171,13 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.compact,
     required this.wide,
+    required this.onNewSale,
     required this.onAddProduct,
   });
 
   final bool compact;
   final bool wide;
+  final VoidCallback onNewSale;
   final VoidCallback onAddProduct;
 
   @override
@@ -206,15 +211,26 @@ class _Header extends StatelessWidget {
       ],
     );
 
-    final addButton = FilledButton.icon(
-      onPressed: onAddProduct,
-      icon: const Icon(Icons.add, size: 18),
-      label: Text(l10n.addProduct),
+    final newSaleButton = FilledButton.icon(
+      onPressed: onNewSale,
+      icon: const Icon(Icons.point_of_sale, size: 18),
+      label: Text(l10n.newSaleTitle),
       style: compact
           ? FilledButton.styleFrom(
               minimumSize: const Size(0, 44),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               textStyle: context.texts.labelMedium,
+            )
+          : null,
+    );
+    final addButton = OutlinedButton.icon(
+      onPressed: onAddProduct,
+      icon: const Icon(Icons.add, size: 18),
+      label: Text(l10n.addProduct),
+      style: compact
+          ? OutlinedButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              padding: EdgeInsets.zero,
             )
           : null,
     );
@@ -224,7 +240,13 @@ class _Header extends StatelessWidget {
         children: [
           Expanded(child: titleBlock),
           const SizedBox(width: 8),
-          addButton,
+          newSaleButton,
+          const SizedBox(width: 4),
+          IconButton.outlined(
+            tooltip: l10n.addProduct,
+            onPressed: onAddProduct,
+            icon: const Icon(Icons.add, size: 20),
+          ),
         ],
       );
     }
@@ -234,6 +256,8 @@ class _Header extends StatelessWidget {
         Expanded(child: titleBlock),
         const SizedBox(width: ShopTokens.md),
         addButton,
+        const SizedBox(width: ShopTokens.sm),
+        newSaleButton,
       ],
     );
   }
@@ -711,14 +735,20 @@ class _FeedRow extends StatelessWidget {
         : names.take(2).join(' + ') +
               (names.length > 2 ? ' +${names.length - 2}' : '');
 
+    final customer = saleCustomerName(
+      customerName: entry.customerName,
+      unknownLabel: l10n.unknownCustomerLabel,
+    );
     final meta = compact
         ? [
             if (entry.paymentMethodName.isNotEmpty) entry.paymentMethodName,
+            customer,
             if (entry.employeeName.isNotEmpty) entry.employeeName,
             formatShopTime(entry.createdAt),
           ].join(' · ')
         : [
             if (entry.paymentMethodName.isNotEmpty) entry.paymentMethodName,
+            customer,
             l10n.itemsCount(entry.itemCount),
             if (entry.employeeName.isNotEmpty) entry.employeeName,
             formatShopTime(entry.createdAt),

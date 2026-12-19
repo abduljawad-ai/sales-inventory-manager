@@ -73,7 +73,7 @@
   "notesLabel": "Notes",
   "oneUsedPhone": "This is one used phone",
   "oneUsedPhoneHelp": "Use this for one phone. Stock is fixed at 1 and you can add its IMEI.",
-  "imeiLabel": "IMEI number (optional)",
+  "imeiLabel": "IMEI / phone ID",
   "saveButton": "Save",
   "saving": "Saving…",
   "saveAndAddAnother": "Save & add another",
@@ -449,7 +449,7 @@
   "udhaarCreditSaleLabel": "Udhaar sale",
   "udhaarNoHistory": "No udhaar history yet.",
   "udhaarCallFailed": "Could not open the phone app.",
-  "udhaarNeedsCustomer": "Name and phone are needed for udhaar.",
+  "udhaarNeedsCustomer": "Please choose a saved customer for udhaar.",
   "customerNameRequiredLabel": "Customer name",
   "customerPhoneRequiredLabel": "Customer phone",
   "udhaarPhoneLabel": "Phone",
@@ -682,5 +682,330 @@
   "startWithWindows": "Start with Windows",
   "startWithWindowsHelp": "Open ShopStock when this PC turns on.",
   "startWithWindowsFailed": "Could not change the start-up setting.",
-  "startWithWindowsSaved": "Start-up setting saved."
+  "startWithWindowsSaved": "Start-up setting saved.",
+  "navCustomers": "Customers",
+  "customersTitle": "Customers",
+  "customersSubtitle": "Saved customer records, balances and history",
+  "customersSearchHint": "Search name, phone, CNIC, address or email",
+  "customersEmpty": "No customers yet. Add one to keep their history.",
+  "customersNoMatches": "No customers match your search.",
+  "addCustomer": "Add customer",
+  "newCustomerTitle": "New customer",
+  "editCustomerTitle": "Edit customer",
+  "customerNameRequiredMessage": "Please enter the customer's name.",
+  "customerCnicLabel": "CNIC (optional)",
+  "customerMobileLabel": "Mobile number (optional)",
+  "customerAddressLabel": "Address (optional)",
+  "customerEmailLabel": "Email (optional)",
+  "customerNotesLabel": "Notes (optional)",
+  "customerOpeningBalanceLabel": "Opening balance (optional)",
+  "customerSaved": "Customer saved.",
+  "customerDeleted": "Customer deleted.",
+  "customerDeleteTitle": "Delete this customer?",
+  "customerDeleteBody": "Only customers with no sales, payments or phones can be deleted.",
+  "customerHasHistory": "This customer has history and cannot be deleted.",
+  "customerNotFound": "Customer not found.",
+  "customerUnknown": "Unknown customer",
+  "customerFreeText": "Typed name",
+  "customerSavedBadge": "Saved customer",
+  "viewCustomerProfile": "Customer profile",
+  "customerProfileTitle": "Customer profile",
+  "customerBalanceOwes": "Owes",
+  "customerBalanceAdvance": "Advance",
+  "customerPaidUp": "All paid up",
+  "customerTotalBusiness": "Total business",
+  "customerOpeningBalance": "Opening balance",
+  "customerContactTitle": "Contact details",
+  "customerSalesTitle": "Sales",
+  "customerPaymentsTitle": "Payments",
+  "customerPhonesTitle": "Phones",
+  "customerPhonesBoughtTitle": "Phones bought from this customer",
+  "customerPhonesSoldTitle": "Phones sold to this customer",
+  "customerNoSales": "No sales linked yet.",
+  "customerNoPayments": "No payments yet.",
+  "customerNoPhones": "No phones bought or sold yet.",
+  "customerPlansTitle": "Payment plans and reminders",
+  "customerNoPlans": "No payment plans or reminder dates yet.",
+  "saleEditCustomerButton": "Edit customer",
+  "customerSearchOrTypeHint": "Search saved customers or type a name",
+  "customerUseTypedName": "Use this name without saving",
+  "customerTypedNameHelp": "This sale will show the typed name only. It is not linked to a saved customer.",
+  "customerPickSaved": "Choose saved customer",
+  "customerUnknownHelp": "Leave empty to save as Unknown customer.",
+  "customerInlineAdd": "Add new customer",
+  "customerPickerTitle": "Choose a customer",
+  "customerPickerSearchHint": "Search by name or phone",
+  "customerPickerOldStock": "Old stock / seller not recorded",
+  "customerPickerNoMatches": "No saved customers match.",
+  "customerPickerNoCustomers": "No saved customers yet.",
+  "customerUpdateSaved": "Sale updated.",
+  "customerUpdateTitle": "Update sale customer",
+  "customerUpdateNameLabel": "Customer name",
+  "customerUpdateNoSaved": "No saved customer (typed name or Unknown)",
+  "customerNameOptionalHint": "Type a name, press Enter to use it",
+  "newSaleButton": "New sale",
+  "newSaleTitle": "New sale",
+  "newSaleSearchHint": "Search product by name, model or IMEI",
+  "newSaleNoMatches": "No products match your search.",
+  "newSaleAddProduct": "Add",
+  "saleRefLabel": "Sale reference",
+  "okButton": "OK",
+  "unknownCustomerLabel": "Unknown customer",
+  "savedCustomerLabel": "Saved customer",
+  "reminderDateLabel": "Next reminder date (optional)",
+  "reminderNoteLabel": "Reminder note (optional)",
+  "pickDateButton": "Pick date",
+  "clearDateButton": "Clear date",
+  "downPaymentLabel": "Down payment",
+  "downPaymentMethodLabel": "Down payment method",
+  "downPaymentAtSale": "Down payment paid at sale",
+  "udhaarFilterAll": "All",
+  "udhaarFilterOverdue": "Overdue",
+  "udhaarFilterDueToday": "Due today",
+  "udhaarFilterUpcoming": "Due soon",
+  "udhaarFilterNoDate": "No date",
+  "udhaarNoFilterMatches": "No customers in this list.",
+  "udhaarDueOverdue": "Overdue",
+  "udhaarDueToday": "Due today",
+  "udhaarDueInDays": "Due in {days} days",
+  "@udhaarDueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "udhaarDueTomorrow": "Due tomorrow",
+  "udhaarNextDue": "Next due",
+  "udhaarExtendDate": "Extend date",
+  "udhaarExtendTitle": "Change next reminder date",
+  "udhaarExtendNewDateLabel": "New date",
+  "udhaarExtendNoteLabel": "Note (optional)",
+  "udhaarExtendSave": "Save reminder",
+  "udhaarReminderSaved": "Reminder date saved.",
+  "udhaarReminderDateMissing": "Please choose a date.",
+  "udhaarReminderHistoryTitle": "Reminder changes",
+  "udhaarReminderOldDate": "Old date",
+  "udhaarReminderNewDate": "New date",
+  "udhaarWhatsAppButton": "WhatsApp",
+  "udhaarWhatsAppMessage": "Hello {name}, this is a friendly reminder about the {amount} you owe. Please pay when you can. Thank you.",
+  "@udhaarWhatsAppMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "udhaarWhatsAppFailed": "Could not open WhatsApp.",
+  "udhaarPaymentDateLabel": "Payment date",
+  "notifUdhaarDueTitle": "Payment reminder",
+  "notifUdhaarDueBody": "{name} · {amount} due",
+  "@notifUdhaarDueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "emiPlanTitle": "Payment plan",
+  "emiPlansTitle": "Payment plans",
+  "emiSetupToggle": "Set up monthly payments",
+  "emiSetupHelp": "Split the rest into monthly payments. Down payment is optional.",
+  "emiMonthsLabel": "How many monthly payments?",
+  "emiFirstDueLabel": "First payment date",
+  "emiSchedulePreviewTitle": "Payment schedule",
+  "emiFinancedLabel": "To pay in monthly payments",
+  "emiMonthlyLabel": "Each month (about)",
+  "emiLastPaymentLabel": "Last payment",
+  "emiTotalPriceLabel": "Total price",
+  "emiDownPaymentMethodRequired": "Please choose how the down payment was paid.",
+  "emiMonthsRequired": "Please enter how many monthly payments as a whole number.",
+  "emiFirstDueRequired": "Please choose the first payment date.",
+  "emiDownPaymentTooBig": "Down payment must be less than the total.",
+  "emiDownPaymentInvalid": "Please enter the down payment as a number.",
+  "emiPaid": "Paid",
+  "emiPartlyPaid": "Partly paid",
+  "emiUnpaid": "Unpaid",
+  "emiOverdue": "Overdue",
+  "emiDueToday": "Due today",
+  "emiUpcoming": "Upcoming",
+  "emiPaidEarly": "Paid early",
+  "emiPaidOnTime": "On time",
+  "emiPaidLate": "Paid late",
+  "emiPaidLateDays": "Paid late by {days, plural, =1{1 day} other{{days} days}}",
+  "@emiPaidLateDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "emiPaidEarlyDays": "Paid early by {days, plural, =1{1 day} other{{days} days}}",
+  "@emiPaidEarlyDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "emiCancelledPlan": "Cancelled",
+  "emiPlanPaidOff": "Paid off",
+  "emiActivePlan": "Active",
+  "emiPaidLabel": "Paid",
+  "emiRemainingLabel": "Remaining",
+  "emiDownPaymentLine": "Down payment",
+  "emiInstallmentNumber": "Payment {number}",
+  "@emiInstallmentNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "emiEditTitle": "Edit payment",
+  "emiEditDueDateLabel": "Due date",
+  "emiEditAmountLabel": "Amount",
+  "emiEditAmountHelp": "The last unpaid payment adjusts automatically.",
+  "emiEditSave": "Save payment",
+  "emiEditSaved": "Payment updated.",
+  "emiEditLastHint": "This is the last unpaid payment. Its amount adjusts automatically.",
+  "emiEditAmountInvalid": "Please enter the amount as a number.",
+  "emiEditAmountTooSmall": "The amount must be more than what is already paid.",
+  "emiEditDateRequired": "Please choose a due date.",
+  "emiPushDatesButton": "Move all unpaid dates",
+  "emiPushDatesTitle": "Move all unpaid dates",
+  "emiPushDatesDaysLabel": "Move by how many days? (use minus to move earlier)",
+  "emiPushDatesSave": "Move dates",
+  "emiPushDatesSaved": "Payment dates moved.",
+  "emiPushDaysRequired": "Please enter how many days.",
+  "emiPushDaysZero": "Please enter a number that is not zero.",
+  "emiEmptySchedule": "No payments yet.",
+  "emiPaymentAllocHint": "Payments go to the oldest unpaid payment first.",
+  "emiCancelledHelp": "This payment plan was cancelled when the sale was cancelled.",
+  "emiVoidBlocked": "This sale has EMI payments. Handle the refund before cancelling.",
+  "emiPaidDateLabel": "Paid on",
+  "emiEditGood": "Payment updated.",
+  "phoneIdLabel": "IMEI / phone ID",
+  "phoneIdRequired": "Please enter the IMEI or phone ID.",
+  "phoneIdInStock": "This IMEI is already in stock.",
+  "phoneIdDuplicate": "That IMEI number is already used by another phone.",
+  "buybackTitle": "Buy this phone back",
+  "buybackHelp": "This phone was in stock before. Buying it back will add it to stock again and keep its full history.",
+  "buybackButton": "Save buy-back",
+  "buybackSellerLabel": "Who brought this phone back?",
+  "buybackLookupError": "Could not check that IMEI. Please try again.",
+  "sellerLabel": "Bought from customer",
+  "sellerOldStock": "Old stock / seller not recorded",
+  "sellerNotRecorded": "Seller not recorded",
+  "phoneHistoryTitle": "Phone history",
+  "phoneHistorySearchHint": "Search phone by IMEI, model or brand",
+  "phoneHistoryEmpty": "No phones match your search.",
+  "phoneHistoryNoEvents": "No history for this phone yet.",
+  "phoneHistoryBought": "Bought from {seller}",
+  "@phoneHistoryBought": {
+    "placeholders": {
+      "seller": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneHistoryBoughtBack": "Bought back from {seller}",
+  "@phoneHistoryBoughtBack": {
+    "placeholders": {
+      "seller": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneHistoryOldStock": "Added as old stock",
+  "phoneHistorySold": "Sold to {buyer}",
+  "@phoneHistorySold": {
+    "placeholders": {
+      "buyer": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneHistoryUnknownBuyer": "Unknown customer",
+  "phoneHistoryProfit": "Profit {amount}",
+  "@phoneHistoryProfit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneHistoryInStock": "In stock",
+  "phoneHistorySoldOut": "Not in stock",
+  "phoneHistoryCancelledSale": "Cancelled sale",
+  "phoneHistoryOpenSale": "Open sale",
+  "phoneHistoryView": "View phone history",
+  "phoneHistoryProductLink": "Phone history",
+  "phoneHistoryBuybackNote": "Bought back",
+  "moreCustomersHelp": "Customer details, balances and history.",
+  "morePhonesHelp": "Search phones by IMEI and see their full history.",
+  "buybackPlusNote": "Buying price was updated when this phone came back.",
+  "phoneHistoryPurchase": "Bought",
+  "phoneHistorySale": "Sold",
+  "buybackLookupNotPhone": "This IMEI belongs to a different product, not a single phone.",
+  "saleCustomerLabel": "Customer",
+  "phoneHistoryTitleShort": "Phone history",
+  "customerUdhaarLink": "Open udhaar",
+  "customerProfileEditTitle": "Edit customer",
+  "searchLabel": "Search",
+  "deleteButtonKeep": "Keep",
+  "dateTodayButton": "Today",
+  "phoneHistoryDateLabel": "Date",
+  "emiPlanCancelledNote": "Cancelled plan",
+  "edit": "Edit",
+  "udhaarPaymentMethodLabel": "Payment method",
+  "phoneHistoryBrandLabel": "Brand",
+  "phoneHistoryNoPhone": "Phone not found.",
+  "updateSaleButton": "Update sale",
+  "clearCustomerButton": "Clear customer",
+  "customerPickButton": "Choose customer",
+  "emiPaymentCount": "{count, plural, =1{1 payment} other{{count} payments}}",
+  "@emiPaymentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customerProfilePhoneMissing": "No phone number saved.",
+  "emiPaidOnLabel": "Paid on {date}",
+  "@emiPaidOnLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneHistoryViewSale": "View sale",
+  "saleCustomerPickerChange": "Change customer",
+  "customerFormHelp": "Fill in what you know. Only the name is required.",
+  "customerListBalanceOwes": "Owes {amount}",
+  "@customerListBalanceOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "customerListBalanceAdvance": "Advance {amount}",
+  "@customerListBalanceAdvance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "emiStartDateHint": "The first payment date is when the first monthly payment is due.",
+  "emiMonthsMax": "Please enter 120 monthly payments or fewer."
 }

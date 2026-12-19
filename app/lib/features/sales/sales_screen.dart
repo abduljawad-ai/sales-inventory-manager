@@ -14,6 +14,7 @@ import '../../shared/widgets/product_image.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../inventory/inventory_providers.dart';
 import 'admin_sales_providers.dart';
+import 'sale_rules.dart';
 
 /// Admin Sales tab: reverse-chronological list with date, staff and payment
 /// filters; tap a sale to see prices, buying cost and profit or cancel it.
@@ -366,17 +367,18 @@ class _AdminSaleRow extends StatelessWidget {
                         color: colors.onSurfaceVariant,
                       ),
                     ),
-                    if ((sale.customerName ?? '').trim().isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        sale.customerName!.trim(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.texts.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    const SizedBox(height: 2),
+                    Text(
+                      saleCustomerName(
+                        customerName: sale.customerName,
+                        unknownLabel: l10n.unknownCustomerLabel,
                       ),
-                    ],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),

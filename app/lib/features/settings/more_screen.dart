@@ -217,6 +217,20 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                         child: Column(
                           children: [
                             toolTile(
+                              icon: Icons.people_outline,
+                              title: l10n.customersTitle,
+                              subtitle: l10n.moreCustomersHelp,
+                              route: '/more/customers',
+                            ),
+                            const Divider(height: 1),
+                            toolTile(
+                              icon: Icons.phone_android_outlined,
+                              title: l10n.phoneHistoryTitle,
+                              subtitle: l10n.morePhonesHelp,
+                              route: '/more/phones',
+                            ),
+                            const Divider(height: 1),
+                            toolTile(
                               icon: Icons.group_outlined,
                               title: l10n.teamTitle,
                               subtitle: l10n.moreTeamHelp,

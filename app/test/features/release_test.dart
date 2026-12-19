@@ -118,8 +118,12 @@ void main() {
         'Please add something to the cart first.',
       );
       expect(
-        queuedSaleErrorText('name and phone are needed for udhaar', l10n),
-        'Name and phone are needed for udhaar.',
+        queuedSaleErrorText('Please choose a saved customer for udhaar.', l10n),
+        'Please choose a saved customer for udhaar.',
+      );
+      expect(
+        queuedSaleErrorText('This sale has EMI payments. Handle the refund before cancelling.', l10n),
+        'This sale has EMI payments. Handle the refund before cancelling.',
       );
       expect(
         queuedSaleErrorText('PostgrestException: something odd', l10n),

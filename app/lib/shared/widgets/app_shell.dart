@@ -13,8 +13,12 @@ import '../../features/dashboard/dashboard_providers.dart';
 import '../../features/inventory/inventory_providers.dart';
 import '../../features/notifications/app_notifications.dart';
 import '../../features/settings/update_check.dart';
+import '../../features/udhaar/udhaar_providers.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'connection_status_indicator.dart';
+
+/// In-memory guard so each due customer only fires one local alert per run.
+final Set<String> _dueAlertKeys = <String>{};
 
 class AppDestination {
   const AppDestination({
@@ -113,6 +117,33 @@ class AppShell extends ConsumerWidget {
                 entry.paymentMethodName,
               ),
               route: '/sales/${entry.id}',
+            ),
+          );
+        }
+      });
+      ref.listen<AsyncValue<List<UdhaarCustomer>>>(udhaarCustomersProvider, (
+        previous,
+        next,
+      ) {
+        final customers = next.value;
+        if (customers == null) return;
+        final today = shopToday();
+        for (final customer in customers) {
+          final due = customer.effectiveDueDate;
+          if (due == null) continue;
+          if (daysBetweenDateOnly(due, today) > 0) continue;
+          final key = '${customer.id}|${isoDateOnly(due)}';
+          if (!_dueAlertKeys.add(key)) continue;
+          unawaited(
+            AppNotifications.showLocal(
+              title: l10n.notifUdhaarDueTitle,
+              body: l10n.notifUdhaarDueBody(
+                customer.name.trim().isEmpty
+                    ? l10n.customerLabel
+                    : customer.name.trim(),
+                formatMoney(customer.balance),
+              ),
+              route: '/udhaar/${customer.id}',
             ),
           );
         }

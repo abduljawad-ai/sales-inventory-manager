@@ -225,6 +225,13 @@ class ProductDetailScreen extends ConsumerWidget {
                             spacing: ShopTokens.md,
                             runSpacing: ShopTokens.sm,
                             children: [
+                              if (p.isUnit)
+                                FilledButton.icon(
+                                  onPressed: () =>
+                                      context.push('/more/phones/${p.id}'),
+                                  icon: const Icon(Icons.history),
+                                  label: Text(l10n.phoneHistoryView),
+                                ),
                               if (!p.isUnit)
                                 FilledButton.icon(
                                   onPressed: () => _openStockDialog(

@@ -6,6 +6,9 @@ import '../features/auth/auth_controller.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/turned_off_screen.dart';
+import '../features/customers/customer_profile_screen.dart';
+import '../features/customers/customers_screen.dart';
+import '../features/phones/phone_history_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/inventory/product_detail_screen.dart';
 import '../features/inventory/product_form_screen.dart';
@@ -160,8 +163,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) =>
-                        SaleDetailScreen(saleId: state.pathParameters['id']!),
+                    builder: (context, state) => SaleDetailScreen(
+                      saleId: state.pathParameters['id']!,
+                      admin: true,
+                    ),
                   ),
                 ],
               ),
@@ -189,6 +194,30 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/more',
                 builder: (context, state) => const MoreScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'customers',
+                    builder: (context, state) => const CustomersScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => CustomerProfileScreen(
+                          customerId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'phones',
+                    builder: (context, state) => const PhoneHistoryScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':productId',
+                        builder: (context, state) => PhoneHistoryScreen(
+                          productId: state.pathParameters['productId'],
+                        ),
+                      ),
+                    ],
+                  ),
                   GoRoute(
                     path: 'team',
                     builder: (context, state) => const TeamScreen(),
