@@ -9,13 +9,18 @@ import '../../core/ids.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/price_text.dart';
+import '../../shared/widgets/product_card.dart';
+import '../../shared/widgets/product_image.dart';
+import '../../shared/widgets/view_toggle.dart';
 import '../auth/auth_providers.dart';
 import '../customers/customer_picker_dialog.dart';
 import '../customers/customer_providers.dart';
 import '../dashboard/dashboard_providers.dart';
 import '../inventory/inventory_providers.dart';
+import '../inventory/product_filters.dart';
 import '../udhaar/udhaar_providers.dart';
 import 'admin_sales_providers.dart';
 import 'offline_sale_queue.dart';
@@ -44,7 +49,8 @@ Future<void> showCheckoutSheet(BuildContext context) {
   );
 }
 
-/// Shared New Sale popup: product search + cart + customer + payment/EMI.
+/// Shared New Sale wizard: step 1 adds items (search + category pills +
+/// tap-to-add grid), step 2 reviews the cart, customer, payment and EMI.
 Future<void> showNewSaleDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
@@ -54,10 +60,10 @@ Future<void> showNewSaleDialog(BuildContext context) {
         insetPadding: const EdgeInsets.all(12),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720, maxHeight: 860),
+          constraints: const BoxConstraints(maxWidth: 860, maxHeight: 900),
           child: SizedBox(
-            height: MediaQuery.sizeOf(dialogContext).height * 0.9,
-            child: const CheckoutSheet(showProductSearch: true),
+            height: MediaQuery.sizeOf(dialogContext).height * 0.92,
+            child: const NewSaleWizard(),
           ),
         ),
       );
@@ -65,18 +71,543 @@ Future<void> showNewSaleDialog(BuildContext context) {
   );
 }
 
+/// Two-step New Sale wizard. Step 1 is a fast product picker for shops with
+/// many parts: big search, category pills and a tap-to-add grid/list. Step 2
+/// reuses the existing [CheckoutSheet] review UI (customer, payment, EMI).
+class NewSaleWizard extends ConsumerStatefulWidget {
+  const NewSaleWizard({super.key});
+
+  @override
+  ConsumerState<NewSaleWizard> createState() => _NewSaleWizardState();
+}
+
+class _NewSaleWizardState extends ConsumerState<NewSaleWizard> {
+  final _search = TextEditingController();
+  String _query = '';
+  String? _categoryId;
+  bool _grid = true;
+  bool _review = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _addProduct(Product product) {
+    final l10n = AppLocalizations.of(context);
+    if (product.isOutOfStock) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.outOfStock)));
+      return;
+    }
+    final cart = ref.read(cartProvider.notifier);
+    final inCart = cart.qtyInCart(product.id);
+    if (inCart + 1 > product.qty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.notEnoughStock(product.name, product.qty))),
+      );
+      return;
+    }
+    cart.add(product);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cart = ref.watch(cartProvider);
+    final products = ref.watch(stockControllerProvider);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 12, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.newSaleTitle,
+                  style: context.texts.titleLarge,
+                ),
+              ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(
+                  context,
+                ).closeButtonTooltip,
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+          child: Row(
+            children: [
+              _StepDot(
+                label: l10n.newSaleStepItems,
+                active: !_review,
+                done: _review && !cart.isEmpty,
+              ),
+              const SizedBox(width: 8),
+              _StepDot(
+                label: l10n.newSaleStepReview,
+                active: _review,
+                done: false,
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          // IndexedStack keeps both steps alive so the review step keeps the
+          // customer, payment and price edits when the user goes back.
+          child: IndexedStack(
+            index: _review ? 1 : 0,
+            children: [
+              _buildAddItems(l10n, cart, products),
+              CheckoutSheet(
+                key: const ValueKey('review-step'),
+                onBack: () => setState(() => _review = false),
+              ),
+            ],
+          ),
+        ),
+        if (!_review)
+          _WizardCartBar(
+            cart: cart,
+            reviewLabel: l10n.newSaleReviewButton(cart.itemCount),
+            onReview: cart.isEmpty
+                ? null
+                : () => setState(() => _review = true),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAddItems(
+    AppLocalizations l10n,
+    CartState cart,
+    AsyncValue<List<Product>> productsAsync,
+  ) {
+    final categories = ref.watch(categoriesProvider).value ?? const <Category>[];
+    final colors = context.colors;
+
+    final searchField = TextField(
+      controller: _search,
+      autofocus: true,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: l10n.newSaleSearchHint,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                tooltip: MaterialLocalizations.of(
+                  context,
+                ).deleteButtonTooltip,
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  _search.clear();
+                  setState(() => _query = '');
+                },
+              ),
+      ),
+      onChanged: (v) => setState(() => _query = v),
+    );
+
+    final pills = <Widget>[
+      FilterPill(
+        label: l10n.filterAll,
+        selected: _categoryId == null,
+        onTap: () => setState(() => _categoryId = null),
+      ),
+      for (final c in categories)
+        FilterPill(
+          label: c.name,
+          selected: _categoryId == c.id,
+          onTap: () => setState(
+            () => _categoryId = _categoryId == c.id ? null : c.id,
+          ),
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+          child: Row(
+            children: [
+              Expanded(child: searchField),
+              const SizedBox(width: 8),
+              ViewToggle(
+                grid: _grid,
+                compact: true,
+                onChanged: (g) => setState(() => _grid = g),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 42,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            children: [
+              for (var i = 0; i < pills.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                pills[i],
+              ],
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
+          child: Text(
+            l10n.newSaleItemsHelp,
+            style: context.texts.labelMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Expanded(child: _buildProductArea(l10n, productsAsync, cart)),
+      ],
+    );
+  }
+
+  Widget _buildProductArea(
+    AppLocalizations l10n,
+    AsyncValue<List<Product>> productsAsync,
+    CartState cart,
+  ) {
+    if (!productsAsync.hasValue) {
+      if (productsAsync.hasError) {
+        return ErrorState(
+          title: l10n.somethingWentWrong,
+          message: friendlyError(productsAsync.error!, l10n),
+          onRetry: () => ref.read(stockControllerProvider.notifier).refresh(),
+          retryLabel: l10n.tryAgain,
+        );
+      }
+      return Center(
+        child: Semantics(
+          label: l10n.loading,
+          child: const CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    final all = productsAsync.requireValue;
+    final visible = filterProducts(
+      all,
+      query: _query,
+      categoryId: _categoryId,
+    ).where((p) => p.qty > 0).toList();
+
+    if (all.isEmpty) {
+      return EmptyState(
+        title: l10n.stockEmpty,
+        icon: Icons.inventory_2_outlined,
+      );
+    }
+    if (visible.isEmpty) {
+      return EmptyState(title: l10n.newSaleNoMatches, icon: Icons.search_off);
+    }
+
+    final storage = ref.read(productImageStorageProvider);
+    final categoryNames = {
+      for (final c in ref.watch(categoriesProvider).value ?? const <Category>[])
+        c.id: c.name,
+    };
+    final cartQty = {for (final l in cart.lines) l.product.id: l.qty};
+
+    if (!_grid) {
+      return ListView.builder(
+        padding: const EdgeInsets.only(bottom: 96),
+        itemCount: visible.length,
+        itemBuilder: (context, i) {
+          final p = visible[i];
+          return _WizardListRow(
+            product: p,
+            thumbUrl: storage.publicUrl(p.thumbPath),
+            categoryName: categoryNames[p.categoryId],
+            cartQty: cartQty[p.id] ?? 0,
+            outOfStockLabel: l10n.outOfStock,
+            lowStockLabel: l10n.lowStock,
+            stockText: p.isUnit
+                ? l10n.singleUnit
+                : l10n.leftCount(p.qty),
+            onTap: () => _addProduct(p),
+          );
+        },
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width >= 700
+            ? 4
+            : width >= 480
+            ? 3
+            : 2;
+        final tileWidth = (width - 40 - 10 * (columns - 1)) / columns;
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            mainAxisExtent: productGridExtent(context, tileWidth),
+          ),
+          itemCount: visible.length,
+          itemBuilder: (context, i) {
+            final p = visible[i];
+            return ProductCard(
+              product: p,
+              thumbUrl: storage.publicUrl(p.thumbPath),
+              outOfStockLabel: l10n.outOfStock,
+              lowStockLabel: l10n.lowStock,
+              stockLabel: p.isUnit ? l10n.singleUnit : l10n.leftCount(p.qty),
+              cartQty: cartQty[p.id] ?? 0,
+              onTap: () => _addProduct(p),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _StepDot extends StatelessWidget {
+  const _StepDot({required this.label, required this.active, required this.done});
+
+  final String label;
+  final bool active;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final Color fg;
+    final IconData icon;
+    if (done) {
+      fg = colors.primary;
+      icon = Icons.check_circle;
+    } else if (active) {
+      fg = colors.primary;
+      icon = Icons.radio_button_checked;
+    } else {
+      fg = colors.onSurfaceVariant;
+      icon = Icons.radio_button_unchecked;
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: fg),
+        const SizedBox(width: 4),
+        Text(label, style: context.texts.labelMedium?.copyWith(color: fg)),
+      ],
+    );
+  }
+}
+
+class _WizardCartBar extends StatelessWidget {
+  const _WizardCartBar({
+    required this.cart,
+    required this.reviewLabel,
+    required this.onReview,
+  });
+
+  final CartState cart;
+  final String reviewLabel;
+  final VoidCallback? onReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Material(
+      color: colors.surfaceContainerLowest,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: cart.isEmpty
+                    ? Text(
+                        '0',
+                        style: ShopTheme.mono(
+                          context,
+                          size: 18,
+                          weight: FontWeight.w700,
+                          color: colors.primary,
+                        ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${cart.itemCount}',
+                            style: ShopTheme.mono(
+                              context,
+                              size: 18,
+                              weight: FontWeight.w700,
+                              color: colors.primary,
+                            ),
+                          ),
+                          Text(
+                            formatMoney(cart.total),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.texts.labelMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              FilledButton.icon(
+                onPressed: onReview,
+                icon: const Icon(Icons.arrow_forward, size: 18),
+                label: Text(reviewLabel),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WizardListRow extends StatelessWidget {
+  const _WizardListRow({
+    required this.product,
+    required this.thumbUrl,
+    required this.categoryName,
+    required this.cartQty,
+    required this.outOfStockLabel,
+    required this.lowStockLabel,
+    required this.stockText,
+    required this.onTap,
+  });
+
+  final Product product;
+  final String? thumbUrl;
+  final String? categoryName;
+  final int cartQty;
+  final String outOfStockLabel;
+  final String lowStockLabel;
+  final String stockText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final selected = cartQty > 0;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.outlineVariant),
+                  borderRadius: BorderRadius.circular(
+                    ShopTokens.radiusControl,
+                  ),
+                ),
+                child: ProductImage(url: thumbUrl, iconSize: 20),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.texts.titleMedium,
+                  ),
+                  if (categoryName != null && categoryName!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      categoryName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              formatMoney(product.salePrice),
+              style: ShopTheme.mono(
+                context,
+                size: 13,
+                weight: FontWeight.w600,
+                color: colors.primary,
+              ),
+            ),
+            const SizedBox(width: 10),
+            if (selected)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  '×$cartQty',
+                  style: context.texts.labelSmall?.copyWith(
+                    color: colors.onPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              )
+            else
+              Icon(
+                Icons.add_circle_outline,
+                size: 22,
+                color: context.shopColors.success,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class CheckoutSheet extends ConsumerStatefulWidget {
   const CheckoutSheet({
     super.key,
     this.embedded = false,
-    this.showProductSearch = false,
+    this.onBack,
   });
 
   /// True when shown as the persistent cart side panel on wide screens.
   final bool embedded;
 
-  /// True inside the shared New Sale popup (admin Home / employee).
-  final bool showProductSearch;
+  /// When provided (wizard review step), the header shows a back button that
+  /// calls this instead of a close button.
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<CheckoutSheet> createState() => _CheckoutSheetState();
@@ -103,7 +634,6 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
   final _reminderNote = TextEditingController();
   final _downPayment = TextEditingController();
   final _emiMonths = TextEditingController();
-  final _productSearch = TextEditingController();
   final Map<String, TextEditingController> _priceControllers = {};
 
   CustomerChoice? _customer;
@@ -112,8 +642,6 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
   DateTime? _reminderDate;
   DateTime? _emiFirstDue;
   bool _emiEnabled = false;
-  String _productQuery = '';
-  String? _productError;
   String? _error;
   bool _busy = false;
   _SavedSaleInfo? _saved;
@@ -124,7 +652,6 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
     _reminderNote.dispose();
     _downPayment.dispose();
     _emiMonths.dispose();
-    _productSearch.dispose();
     for (final c in _priceControllers.values) {
       c.dispose();
     }
@@ -206,34 +733,8 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
     _emiFirstDue = null;
     _emiEnabled = false;
     _downPaymentMethodId = null;
-    _productSearch.clear();
-    _productQuery = '';
-    _productError = null;
     _error = null;
     _disposePriceControllers();
-  }
-
-  void _addProduct(Product product) {
-    final l10n = AppLocalizations.of(context);
-    if (product.isOutOfStock) {
-      setState(() => _productError = l10n.outOfStock);
-      return;
-    }
-    final inCart = ref.read(cartProvider.notifier).qtyInCart(product.id);
-    if (inCart + 1 > product.qty) {
-      setState(
-        () => _productError = l10n.notEnoughStock(product.name, product.qty),
-      );
-      return;
-    }
-    if (inCart == 0) {
-      _priceControllers.remove(product.id)?.dispose();
-    }
-    ref.read(cartProvider.notifier).add(product);
-    setState(() {
-      _productError = null;
-      _error = null;
-    });
   }
 
   Future<void> _pickCustomer({required bool isAdmin}) async {
@@ -566,11 +1067,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
-            widget.embedded
-                ? ShopTokens.md
-                : widget.showProductSearch
-                ? ShopTokens.lg
-                : ShopTokens.page,
+            widget.embedded ? ShopTokens.md : ShopTokens.page,
             0,
             widget.embedded ? ShopTokens.sm : ShopTokens.md,
             ShopTokens.sm,
@@ -579,14 +1076,11 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
             children: [
               Expanded(
                 child: Text(
-                  widget.showProductSearch ? l10n.newSaleTitle : cartTitle,
+                  cartTitle,
                   style: context.texts.titleLarge,
                 ),
               ),
-              if (!widget.showProductSearch)
-                PriceText(cart.total, size: 17, weight: FontWeight.w700),
-              if (widget.showProductSearch)
-                PriceText(cart.total, size: 17, weight: FontWeight.w700),
+              PriceText(cart.total, size: 17, weight: FontWeight.w700),
               if (widget.embedded && !cart.isEmpty)
                 TextButton(
                   onPressed: _busy
@@ -595,10 +1089,15 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                           _clearCart();
                           setState(() {
                             _error = null;
-                            _productError = null;
                           });
                         },
                   child: Text(l10n.clearCart),
+                )
+              else if (widget.onBack != null)
+                IconButton(
+                  tooltip: l10n.newSaleBackToItems,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _busy ? null : widget.onBack,
                 )
               else if (!widget.embedded)
                 IconButton(
@@ -623,20 +1122,6 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (widget.showProductSearch) ...[
-                  _ProductSearchSection(
-                    controller: _productSearch,
-                    query: _productQuery,
-                    errorText: _productError,
-                    onQueryChanged: (v) => setState(() {
-                      _productQuery = v;
-                      _productError = null;
-                    }),
-                    onAdd: _addProduct,
-                    enabled: !_busy,
-                  ),
-                  const Divider(height: ShopTokens.section),
-                ],
                 if (cart.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -1033,122 +1518,6 @@ class _SummaryRow extends StatelessWidget {
                 : context.texts.bodyMedium,
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _ProductSearchSection extends ConsumerWidget {
-  const _ProductSearchSection({
-    required this.controller,
-    required this.query,
-    required this.errorText,
-    required this.onQueryChanged,
-    required this.onAdd,
-    required this.enabled,
-  });
-
-  final TextEditingController controller;
-  final String query;
-  final String? errorText;
-  final ValueChanged<String> onQueryChanged;
-  final ValueChanged<Product> onAdd;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final products = ref.watch(stockControllerProvider).value ?? const <Product>[];
-    final q = query.trim().toLowerCase();
-    final matches = products
-        .where((p) => p.active)
-        .where((p) {
-          if (q.isEmpty) return true;
-          return p.name.toLowerCase().contains(q) ||
-              (p.brand ?? '').toLowerCase().contains(q) ||
-              (p.compatibleModels ?? '').toLowerCase().contains(q) ||
-              (p.imei ?? '').toLowerCase().contains(q);
-        })
-        .toList();
-    final shown = matches.take(8).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          controller: controller,
-          enabled: enabled,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            hintText: l10n.newSaleSearchHint,
-            prefixIcon: const Icon(Icons.search),
-            errorText: errorText,
-            errorMaxLines: 2,
-          ),
-          onChanged: onQueryChanged,
-        ),
-        if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: ShopTokens.md),
-            child: Text(
-              q.isEmpty ? l10n.stockEmpty : l10n.newSaleNoMatches,
-              style: context.texts.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          )
-        else
-          for (final p in shown)
-            Padding(
-              padding: const EdgeInsets.only(top: ShopTokens.sm),
-              child: Material(
-                color: colors.surfaceContainerLowest,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
-                  side: BorderSide(color: colors.outlineVariant),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ShopTokens.md,
-                    vertical: ShopTokens.sm,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(p.name, style: context.texts.titleSmall),
-                            const SizedBox(height: 2),
-                            Text(
-                              [
-                                if (p.isUnit && (p.imei ?? '').isNotEmpty)
-                                  'IMEI ${p.imei}',
-                                if ((p.brand ?? '').isNotEmpty) p.brand!,
-                                formatMoney(p.salePrice),
-                                p.isOutOfStock ? l10n.outOfStock : l10n.leftCount(p.qty),
-                              ].join(' · '),
-                              style: context.texts.labelSmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: enabled && !p.isOutOfStock
-                            ? () => onAdd(p)
-                            : null,
-                        icon: const Icon(Icons.add, size: 18),
-                        label: Text(l10n.newSaleAddProduct),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
       ],
     );
   }

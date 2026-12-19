@@ -1602,6 +1602,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newSaleAddProduct => 'Add';
 
   @override
+  String get newSaleStepItems => 'Add items';
+
+  @override
+  String get newSaleStepReview => 'Review sale';
+
+  @override
+  String get newSaleItemsHelp => 'Tap a product to add it to this sale';
+
+  @override
+  String get newSaleReviewHelp => 'Check the items and finish the sale';
+
+  @override
+  String newSaleReviewButton(int count) {
+    return 'Review sale ($count)';
+  }
+
+  @override
+  String get newSaleBackToItems => 'Back to items';
+
+  @override
   String get saleRefLabel => 'Sale reference';
 
   @override

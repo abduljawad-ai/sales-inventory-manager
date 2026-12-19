@@ -748,6 +748,20 @@
   "newSaleSearchHint": "Search product by name, model or IMEI",
   "newSaleNoMatches": "No products match your search.",
   "newSaleAddProduct": "Add",
+  "newSaleStepItems": "Add items",
+  "newSaleStepReview": "Review sale",
+  "newSaleItemsHelp": "Tap a product to add it to this sale",
+  "newSaleReviewHelp": "Check the items and finish the sale",
+  "newSaleReviewButton": "Review sale ({count})",
+  "@newSaleReviewButton": {
+    "description": "Button to move from adding items to reviewing the sale. {count} is the number of items in the cart.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newSaleBackToItems": "Back to items",
   "saleRefLabel": "Sale reference",
   "okButton": "OK",
   "unknownCustomerLabel": "Unknown customer",

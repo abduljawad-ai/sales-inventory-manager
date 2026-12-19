@@ -24,10 +24,11 @@ will see on screen.
 
 1. On the employee app you start on **Sell** (the other tabs are **My sales**
    and **Account**). Tap **New sale** (or pick products first). On the owner
-   app, tap **New sale** on **Home**.
+   app, tap **New sale** on **Home**. A two-step window opens: **Add items**,
+   then **Review sale**.
 2. Tap the products the customer is buying. Use the search bar or category
-   chips to find them. Tap the cart button at the bottom (**Cart (2) · Rs
-   4,500**).
+   chips to find them. Tap a product once to add it — the cart at the bottom
+   counts each item and the total. Tap **Review sale (n)** when done.
 3. Check numbers and prices. Choose the payment method (**Cash**, **JazzCash**,
    **Easypaisa**, **Bank Transfer**, or **Udhaar (pay later)**).
 4. Choose the customer: pick a **saved customer**, type a name, or leave it as

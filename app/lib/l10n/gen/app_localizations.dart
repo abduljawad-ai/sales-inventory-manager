@@ -2932,6 +2932,42 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get newSaleAddProduct;
 
+  /// No description provided for @newSaleStepItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add items'**
+  String get newSaleStepItems;
+
+  /// No description provided for @newSaleStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review sale'**
+  String get newSaleStepReview;
+
+  /// No description provided for @newSaleItemsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a product to add it to this sale'**
+  String get newSaleItemsHelp;
+
+  /// No description provided for @newSaleReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the items and finish the sale'**
+  String get newSaleReviewHelp;
+
+  /// Button to move from adding items to reviewing the sale. {count} is the number of items in the cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Review sale ({count})'**
+  String newSaleReviewButton(int count);
+
+  /// No description provided for @newSaleBackToItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to items'**
+  String get newSaleBackToItems;
+
   /// No description provided for @saleRefLabel.
   ///
   /// In en, this message translates to:
