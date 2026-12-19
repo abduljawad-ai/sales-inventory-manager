@@ -283,7 +283,7 @@ final customerProfileProvider = FutureProvider.autoDispose
             .select(
               'id, created_at, total, voided, on_credit, note, '
               'next_reminder_date, reminder_note, down_payment, '
-              'payment_methods(name), '
+              'payment_methods!sales_payment_method_id_fkey(name), '
               'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
               'sale_reminder_logs(*), '
               'sale_items(product_name, qty, unit_price, list_price, '

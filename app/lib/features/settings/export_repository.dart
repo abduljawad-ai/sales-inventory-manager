@@ -110,7 +110,7 @@ class ExportRepository {
         .from('sales')
         .select(
           'id, created_at, total, voided, customer_name, customer_phone, '
-          'payment_methods(name), '
+          'payment_methods!sales_payment_method_id_fkey(name), '
           'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
           'sale_items(product_name, qty, unit_price)',
         )

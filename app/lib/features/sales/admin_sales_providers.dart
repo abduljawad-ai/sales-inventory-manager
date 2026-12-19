@@ -153,7 +153,7 @@ class AdminSalesController extends AsyncNotifier<List<SaleSummary>> {
         .from('sales')
         .select(
           'id, created_at, total, voided, customer_name, customer_phone, '
-          'customer_id, on_credit, payment_methods(name), '
+          'customer_id, on_credit, payment_methods!sales_payment_method_id_fkey(name), '
           'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
           'sale_items(product_name, qty, unit_price, list_price, '
           'products(id, thumb_path, track_mode, imei))',

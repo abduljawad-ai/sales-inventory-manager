@@ -26,7 +26,7 @@ final phoneHistoryProvider = FutureProvider.autoDispose
             .select(
               'id, sale_id, qty, unit_price, sale_item_costs(unit_cost), '
               'sales!inner(id, created_at, voided, customer_id, customer_name, '
-              'payment_methods(name), '
+              'payment_methods!sales_payment_method_id_fkey(name), '
               'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
               'customers(id, name))',
             )

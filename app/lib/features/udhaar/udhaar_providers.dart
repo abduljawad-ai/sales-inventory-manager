@@ -202,7 +202,7 @@ final customerLedgerProvider = FutureProvider.autoDispose
             .from('sales')
             .select(
               'id, created_at, total, voided, note, next_reminder_date, '
-              'reminder_note, down_payment, payment_methods(name), '
+              'reminder_note, down_payment, payment_methods!sales_payment_method_id_fkey(name), '
               'sale_reminder_logs(*), '
               'sale_items(product_name, qty, unit_price, list_price)',
             )
