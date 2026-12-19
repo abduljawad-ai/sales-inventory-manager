@@ -456,6 +456,10 @@ class _QueuedSaleRow extends StatelessWidget {
     final title = sale.title.isEmpty ? l10n.saleLabel : sale.title;
     final meta = [
       if (sale.paymentMethodName.isNotEmpty) sale.paymentMethodName,
+      saleCustomerName(
+        customerName: sale.customerName,
+        unknownLabel: l10n.unknownCustomerLabel,
+      ),
       formatShopTime(sale.createdAt),
     ].join(' · ');
 

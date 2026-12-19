@@ -58,6 +58,87 @@ class ProductCard extends StatelessWidget {
       badgeFg = colors.onSurfaceVariant;
     }
 
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: colors.surfaceContainer,
+              borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+            child: ProductImage(url: thumbUrl, iconSize: 32),
+          ),
+          if (badgeLabel != null)
+            Positioned(
+              top: 6,
+              right: 6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(ShopTokens.radiusPill),
+                ),
+                child: Text(
+                  badgeLabel,
+                  style: context.texts.labelSmall?.copyWith(
+                    color: badgeFg,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    final textBlock = [
+      Text(
+        product.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: context.texts.titleMedium?.copyWith(height: 1.25),
+      ),
+      const SizedBox(height: 4),
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              formatMoney(product.salePrice),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ShopTheme.mono(
+                context,
+                size: 14,
+                weight: FontWeight.w600,
+                color: colors.primary,
+              ),
+            ),
+          ),
+          if (selected)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                '×$cartQty',
+                style: context.texts.labelSmall?.copyWith(
+                  color: colors.onPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
+
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -72,101 +153,37 @@ class ProductCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 4 / 3,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainer,
-                          borderRadius: BorderRadius.circular(
-                            ShopTokens.radiusControl,
-                          ),
-                          border: Border.all(color: colors.outlineVariant),
-                        ),
-                        child: ProductImage(url: thumbUrl, iconSize: 32),
-                      ),
-                      if (badgeLabel != null)
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: badgeBg,
-                              borderRadius: BorderRadius.circular(
-                                ShopTokens.radiusPill,
-                              ),
-                            ),
-                            child: Text(
-                              badgeLabel,
-                              style: context.texts.labelSmall?.copyWith(
-                                color: badgeFg,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                product.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: context.texts.titleMedium?.copyWith(height: 1.25),
-              ),
-              const SizedBox(height: 4),
-              Row(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.hasBoundedHeight) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: image),
+                    const SizedBox(height: 8),
+                    ...textBlock,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      formatMoney(product.salePrice),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ShopTheme.mono(
-                        context,
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                  if (selected)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        '×$cartQty',
-                        style: context.texts.labelSmall?.copyWith(
-                          color: colors.onPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                  AspectRatio(aspectRatio: 4 / 3, child: image),
+                  const SizedBox(height: 8),
+                  ...textBlock,
                 ],
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+}
+
+/// Grid tile height that keeps a [ProductCard] free of overflow at any text
+/// scale. Use with [SliverGridDelegateWithFixedCrossAxisCount.mainAxisExtent].
+double productGridExtent(BuildContext context, double tileWidth) {
+  final scale = MediaQuery.textScalerOf(context).scale(1.0);
+  return tileWidth * 0.75 + 64 * scale + 38;
 }

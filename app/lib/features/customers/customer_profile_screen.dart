@@ -8,11 +8,13 @@ import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/detail_row.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/price_text.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/theme_toggle_button.dart';
+import '../udhaar/udhaar_providers.dart';
 import 'customer_form_dialog.dart';
 import 'customer_providers.dart';
 
@@ -39,6 +41,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
     ref.invalidate(adminCustomersProvider);
     ref.invalidate(customerPickerProvider);
     ref.invalidate(customerProfileProvider(widget.customerId));
+    ref.invalidate(udhaarCustomersProvider);
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.customerSaved)));
@@ -74,6 +77,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
           .adminDeleteCustomer(customer.id);
       ref.invalidate(adminCustomersProvider);
       ref.invalidate(customerPickerProvider);
+      ref.invalidate(udhaarCustomersProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -93,11 +97,14 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
 
   Future<void> _call(String phone) async {
     final l10n = AppLocalizations.of(context);
+    final cleaned = phone.replaceAll(RegExp(r'[^0-9+]'), '');
     var ok = false;
-    try {
-      ok = await launchUrl(Uri(scheme: 'tel', path: phone));
-    } catch (_) {
-      ok = false;
+    if (cleaned.isNotEmpty) {
+      try {
+        ok = await launchUrl(Uri(scheme: 'tel', path: cleaned));
+      } catch (_) {
+        ok = false;
+      }
     }
     if (!ok && mounted) {
       ScaffoldMessenger.of(
@@ -388,21 +395,33 @@ class _ProfileBody extends ConsumerWidget {
                           style: context.texts.titleMedium,
                         ),
                         const SizedBox(height: ShopTokens.sm),
-                        _InfoRow(
+                        DetailRow(
                           label: l10n.customerTotalBusiness,
-                          value: formatMoney(data.totalBusiness),
+                          child: Text(
+                            formatMoney(data.totalBusiness),
+                            style: context.texts.bodyMedium,
+                          ),
                         ),
-                        _InfoRow(
+                        DetailRow(
                           label: l10n.customerOpeningBalance,
-                          value: formatMoney(c.openingBalance),
+                          child: Text(
+                            formatMoney(c.openingBalance),
+                            style: context.texts.bodyMedium,
+                          ),
                         ),
                         for (final row in contactRows)
-                          _InfoRow(label: row.$1, value: row.$2),
+                          DetailRow(
+                            label: row.$1,
+                            child: Text(
+                              row.$2,
+                              style: context.texts.bodyMedium,
+                            ),
+                          ),
                         if (contactRows.isEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: ShopTokens.xs),
                             child: Text(
-                              l10n.customerProfilePhoneMissing,
+                              l10n.customerContactEmpty,
                               style: context.texts.labelSmall?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
@@ -460,7 +479,7 @@ class _ProfileBody extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${l10n.customerSalesTitle}: ${plan.installments.where((i) => i.isPaid).length}/${plan.installments.length}',
+                              '${l10n.emiPaidLabel}: ${plan.installments.where((i) => i.isPaid).length}/${plan.installments.length}',
                               style: context.texts.labelSmall,
                             ),
                           ],
@@ -598,35 +617,6 @@ class _EmptyCard extends StatelessWidget {
             color: context.colors.onSurfaceVariant,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 150,
-            child: Text(
-              label,
-              style: context.texts.labelMedium?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(child: Text(value, style: context.texts.bodyMedium)),
-        ],
       ),
     );
   }

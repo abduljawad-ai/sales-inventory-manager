@@ -20,6 +20,8 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
   RealtimeChannel? _customersChannel;
   RealtimeChannel? _paymentsChannel;
   RealtimeChannel? _salesChannel;
+  RealtimeChannel? _plansChannel;
+  RealtimeChannel? _installmentsChannel;
   AppLifecycleListener? _lifecycle;
   bool _refreshing = false;
   bool _pending = false;
@@ -66,15 +68,43 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
         )
         .subscribe();
 
+    _plansChannel = client
+        .channel('udhaar-plans-${identityHashCode(this)}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'installment_plans',
+          callback: (_) => onChange(),
+        )
+        .subscribe();
+
+    _installmentsChannel = client
+        .channel('udhaar-installments-${identityHashCode(this)}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'installments',
+          callback: (_) => onChange(),
+        )
+        .subscribe();
+
     _lifecycle = AppLifecycleListener(onResume: onChange);
     ref.onDispose(() {
       _disposed = true;
       _lifecycle?.dispose();
       _lifecycle = null;
-      final channels = [_customersChannel, _paymentsChannel, _salesChannel];
+      final channels = [
+        _customersChannel,
+        _paymentsChannel,
+        _salesChannel,
+        _plansChannel,
+        _installmentsChannel,
+      ];
       _customersChannel = null;
       _paymentsChannel = null;
       _salesChannel = null;
+      _plansChannel = null;
+      _installmentsChannel = null;
       for (final ch in channels) {
         if (ch != null) unawaited(client.removeChannel(ch));
       }

@@ -1,6 +1,6 @@
 # ShopStock — V2 feature plan (Customers, IMEI phone history, Udhaar reminders, EMI)
 
-**Status:** All V2 phases built and verified (V2-0 to V2-5). Migrations `0008`–`0011` applied to cloud; app version `0.2.0+2`; Flutter analyze/tests and SQL tests pass. Real-device checks and owner handover remain.
+**Status:** All V2 phases built and verified (V2-0 to V2-5), plus a full debug audit pass. Migrations `0008`–`0012` applied to cloud; app version `0.2.0+2`; Flutter analyze/tests and SQL tests pass. Real-device checks and owner handover remain.
 **Last updated:** 2026-12-19
 **Baseline:** main at `a3b9b58` (v1 release, `0.1.0+1`, Supabase-only backend, Firebase removed).
 
@@ -436,6 +436,9 @@ or an EMI plan.
      on-time, edit unpaid dates/amounts with last-adjust, remaining balance sync.
 5. **Phase V2-5 — Verification & release (done: analyze/tests/SQL/cloud migrations/build 0.2.0+2; manual device checks remain)**
    - ARB/wording, tests, cloud migration, rebuild APK/Windows, docs, device checks.
+   - Final debug audit: employee Sell screen got the same grid/list toggle as admin
+     Stock; responsive detail rows; live EMI Realtime updates (migration 0012);
+     platform-specific update links; offline/validation/empty-state fixes.
 
 ---
 

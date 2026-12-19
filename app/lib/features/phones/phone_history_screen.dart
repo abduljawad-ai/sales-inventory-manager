@@ -7,6 +7,7 @@ import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/detail_row.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -109,7 +110,9 @@ class _PhoneSearchScreenState extends ConsumerState<_PhoneSearchScreen> {
                 } else if (phones.isEmpty) {
                   content = EmptyState(
                     title: l10n.phoneHistoryTitle,
-                    message: l10n.phoneHistoryEmpty,
+                    message: q.isEmpty
+                        ? l10n.phoneHistoryNoPhonesYet
+                        : l10n.phoneHistoryEmpty,
                     icon: Icons.phone_android,
                   );
                 } else {
@@ -414,21 +417,32 @@ class _TimelineBody extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: ShopTokens.sm),
-                        _DetailLine(
+                        DetailRow(
                           label: l10n.phoneIdLabel,
-                          value: (p.imei ?? '').trim().isEmpty
-                              ? '—'
-                              : p.imei!.trim(),
-                          mono: true,
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            (p.imei ?? '').trim().isEmpty
+                                ? '—'
+                                : p.imei!.trim(),
+                            style: ShopTheme.mono(context, size: 13),
+                          ),
                         ),
                         if ((p.brand ?? '').trim().isNotEmpty)
-                          _DetailLine(
+                          DetailRow(
                             label: l10n.phoneHistoryBrandLabel,
-                            value: p.brand!.trim(),
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Text(
+                              p.brand!.trim(),
+                              style: context.texts.bodyMedium,
+                            ),
                           ),
-                        _DetailLine(
+                        DetailRow(
                           label: l10n.sellingPriceLabel,
-                          value: formatMoney(p.salePrice),
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            formatMoney(p.salePrice),
+                            style: context.texts.bodyMedium,
+                          ),
                         ),
                       ],
                     ),
@@ -471,47 +485,6 @@ class _TimelineBody extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DetailLine extends StatelessWidget {
-  const _DetailLine({
-    required this.label,
-    required this.value,
-    this.mono = false,
-  });
-
-  final String label;
-  final String value;
-  final bool mono;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 150,
-            child: Text(
-              label,
-              style: context.texts.labelMedium?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: mono
-                  ? ShopTheme.mono(context, size: 13)
-                  : context.texts.bodyMedium,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -631,18 +604,21 @@ class _EventRow extends StatelessWidget {
             IconButton(
               tooltip: l10n.customerProfileTitle,
               visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
               icon: const Icon(Icons.person_outline, size: 18),
               onPressed: () =>
                   context.push('/more/customers/${event.customerId}'),
             ),
-          if (isSale && event.saleId != null) ...[
-            const SizedBox(width: 4),
+          if (isSale && event.saleId != null)
             IconButton(
               tooltip: l10n.phoneHistoryViewSale,
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
               icon: const Icon(Icons.open_in_new, size: 18),
               onPressed: () => context.push('/sales/${event.saleId}'),
             ),
-          ],
         ],
       ),
     );

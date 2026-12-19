@@ -24,6 +24,25 @@ void main() {
     });
   });
 
+  group('number input', () {
+    test('parses plain and comma-grouped numbers', () {
+      expect(parseNumberInput('4500'), 4500);
+      expect(parseNumberInput(' 4,500.50 '), 4500.5);
+      expect(parseNumberInput('0.25'), 0.25);
+      expect(parseNumberInput('-12'), -12);
+    });
+
+    test('rejects empty, invalid and non-finite values', () {
+      expect(parseNumberInput(''), isNull);
+      expect(parseNumberInput('   '), isNull);
+      expect(parseNumberInput('abc'), isNull);
+      expect(parseNumberInput('Infinity'), isNull);
+      expect(parseNumberInput('-Infinity'), isNull);
+      expect(parseNumberInput('NaN'), isNull);
+      expect(parseNumberInput('1e999'), isNull);
+    });
+  });
+
   group('shop time', () {
     test('toShopTime applies Asia/Karachi offset (UTC+5)', () {
       final utc = DateTime.utc(2026, 12, 18, 10, 30);

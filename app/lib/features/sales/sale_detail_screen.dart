@@ -666,6 +666,7 @@ class _CancelSaleDialogState extends ConsumerState<_CancelSaleDialog> {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final blockedAsync = ref.watch(saleVoidBlockedProvider(widget.sale.id));
+    final checking = blockedAsync.isLoading;
     final blocked = blockedAsync.value ?? false;
     return AlertDialog(
       title: Text(l10n.cancelSaleTitle),
@@ -706,8 +707,8 @@ class _CancelSaleDialogState extends ConsumerState<_CancelSaleDialog> {
           const SizedBox(height: ShopTokens.md),
           TextField(
             controller: _reason,
-            enabled: !_busy && !blocked,
-            autofocus: !blocked,
+            enabled: !_busy && !blocked && !checking,
+            autofocus: !blocked && !checking,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.cancelSaleReasonLabel,
@@ -726,7 +727,7 @@ class _CancelSaleDialogState extends ConsumerState<_CancelSaleDialog> {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
           ),
-          onPressed: _busy || blocked ? null : _confirm,
+          onPressed: _busy || blocked || checking ? null : _confirm,
           child: Text(
             _busy ? l10n.savingLabel : l10n.cancelSaleButton,
           ),

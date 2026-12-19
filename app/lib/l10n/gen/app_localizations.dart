@@ -3867,6 +3867,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter 120 monthly payments or fewer.'**
   String get emiMonthsMax;
+
+  /// No description provided for @emiPushDaysRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter between -3650 and 3650 days.'**
+  String get emiPushDaysRange;
+
+  /// No description provided for @emiPushDaysHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a minus number to move dates earlier (for example -7).'**
+  String get emiPushDaysHelp;
+
+  /// No description provided for @customerContactEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact details saved.'**
+  String get customerContactEmpty;
+
+  /// No description provided for @phoneHistoryNoPhonesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No used phones yet.'**
+  String get phoneHistoryNoPhonesYet;
 }
 
 class _AppLocalizationsDelegate

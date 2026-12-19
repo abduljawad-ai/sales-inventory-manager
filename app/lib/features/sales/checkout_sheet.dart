@@ -113,6 +113,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
   DateTime? _emiFirstDue;
   bool _emiEnabled = false;
   String _productQuery = '';
+  String? _productError;
   String? _error;
   bool _busy = false;
   _SavedSaleInfo? _saved;
@@ -183,6 +184,18 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
     }
   }
 
+  void _disposePriceControllers() {
+    for (final c in _priceControllers.values) {
+      c.dispose();
+    }
+    _priceControllers.clear();
+  }
+
+  void _clearCart() {
+    ref.read(cartProvider.notifier).clear();
+    _disposePriceControllers();
+  }
+
   void _resetInputs() {
     _customer = null;
     _note.clear();
@@ -195,22 +208,32 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
     _downPaymentMethodId = null;
     _productSearch.clear();
     _productQuery = '';
+    _productError = null;
     _error = null;
+    _disposePriceControllers();
   }
 
   void _addProduct(Product product) {
     final l10n = AppLocalizations.of(context);
     if (product.isOutOfStock) {
-      setState(() => _error = l10n.outOfStock);
+      setState(() => _productError = l10n.outOfStock);
       return;
     }
     final inCart = ref.read(cartProvider.notifier).qtyInCart(product.id);
     if (inCart + 1 > product.qty) {
-      setState(() => _error = l10n.notEnoughStock(product.name, product.qty));
+      setState(
+        () => _productError = l10n.notEnoughStock(product.name, product.qty),
+      );
       return;
     }
+    if (inCart == 0) {
+      _priceControllers.remove(product.id)?.dispose();
+    }
     ref.read(cartProvider.notifier).add(product);
-    setState(() => _error = null);
+    setState(() {
+      _productError = null;
+      _error = null;
+    });
   }
 
   Future<void> _pickCustomer({required bool isAdmin}) async {
@@ -284,9 +307,10 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
 
     final isCredit = payment.isCredit;
     final savedCustomer = _customer?.isSaved == true ? _customer : null;
-    final customerName = !isCredit && _customer != null && !_customer!.isSaved
-        ? (_customer!.isUnknown ? null : _customer!.customerName)
-        : null;
+    final customerName = savedCustomer?.customerName ??
+        (!isCredit && _customer != null && !_customer!.isUnknown
+            ? _customer!.customerName
+            : null);
     if (isCredit && savedCustomer == null) {
       setState(() => _error = l10n.udhaarNeedsCustomer);
       return;
@@ -301,7 +325,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
       final downRaw = _downPayment.text.trim().replaceAll(',', '');
       if (downRaw.isNotEmpty) {
         final parsed = double.tryParse(downRaw);
-        if (parsed == null || parsed < 0) {
+        if (parsed == null || !parsed.isFinite || parsed < 0) {
           setState(() => _error = l10n.emiDownPaymentInvalid);
           return;
         }
@@ -346,7 +370,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
         return;
       }
       final price = double.tryParse(raw);
-      if (price == null) {
+      if (price == null || !price.isFinite) {
         setState(() => _error = l10n.errPriceInvalid);
         return;
       }
@@ -377,7 +401,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
         ? _reminderNote.text.trim()
         : null;
     final customerId = savedCustomer?.customerId;
-    final customerPhone = null;
+    final customerPhone = savedCustomer?.customerPhone;
 
     final clientRef = generateClientRef();
     setState(() {
@@ -412,7 +436,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
             emiFirstDue: emiFirstDue,
           );
 
-      ref.read(cartProvider.notifier).clear();
+      _clearCart();
       await Future.wait([
         _safeRefresh(
           () => ref.read(stockControllerProvider.notifier).refresh(),
@@ -482,7 +506,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
           });
           return;
         }
-        ref.read(cartProvider.notifier).clear();
+        _clearCart();
         await _safeRefresh(
           () => ref.read(mySalesControllerProvider.notifier).refresh(),
         );
@@ -568,8 +592,11 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                   onPressed: _busy
                       ? null
                       : () {
-                          ref.read(cartProvider.notifier).clear();
-                          setState(() => _error = null);
+                          _clearCart();
+                          setState(() {
+                            _error = null;
+                            _productError = null;
+                          });
                         },
                   child: Text(l10n.clearCart),
                 )
@@ -598,9 +625,13 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
               children: [
                 if (widget.showProductSearch) ...[
                   _ProductSearchSection(
+                    controller: _productSearch,
                     query: _productQuery,
-                    onQueryChanged: (v) =>
-                        setState(() => _productQuery = v),
+                    errorText: _productError,
+                    onQueryChanged: (v) => setState(() {
+                      _productQuery = v;
+                      _productError = null;
+                    }),
                     onAdd: _addProduct,
                     enabled: !_busy,
                   ),
@@ -633,6 +664,9 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                           ref
                               .read(cartProvider.notifier)
                               .remove(line.product.id);
+                          _priceControllers
+                              .remove(line.product.id)
+                              ?.dispose();
                         } else {
                           ref
                               .read(cartProvider.notifier)
@@ -660,7 +694,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                       onPriceChanged: (raw) {
                         final cleaned = raw.trim().replaceAll(',', '');
                         final n = double.tryParse(cleaned);
-                        if (n != null && n >= 0) {
+                        if (n != null && n.isFinite && n >= 0) {
                           ref
                               .read(cartProvider.notifier)
                               .setUnitPrice(line.product.id, n);
@@ -816,6 +850,8 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                               onDownChanged: (_) => setState(() {}),
                               onMonthsChanged: (_) => setState(() {}),
                               onPickFirstDue: _pickEmiFirstDue,
+                              onClearFirstDue: () =>
+                                  setState(() => _emiFirstDue = null),
                               onSelectDownMethod: (id) =>
                                   setState(() => _downPaymentMethodId = id),
                             ),
@@ -1004,13 +1040,17 @@ class _SummaryRow extends StatelessWidget {
 
 class _ProductSearchSection extends ConsumerWidget {
   const _ProductSearchSection({
+    required this.controller,
     required this.query,
+    required this.errorText,
     required this.onQueryChanged,
     required this.onAdd,
     required this.enabled,
   });
 
+  final TextEditingController controller;
   final String query;
+  final String? errorText;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<Product> onAdd;
   final bool enabled;
@@ -1037,17 +1077,14 @@ class _ProductSearchSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
-          controller: TextEditingController.fromValue(
-            TextEditingValue(
-              text: query,
-              selection: TextSelection.collapsed(offset: query.length),
-            ),
-          ),
+          controller: controller,
           enabled: enabled,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: l10n.newSaleSearchHint,
             prefixIcon: const Icon(Icons.search),
+            errorText: errorText,
+            errorMaxLines: 2,
           ),
           onChanged: onQueryChanged,
         ),
@@ -1162,6 +1199,7 @@ class _CustomerSection extends StatelessWidget {
             Text(l10n.saleCustomerLabel, style: context.texts.labelLarge),
             const SizedBox(height: ShopTokens.sm),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   c?.isSaved == true
@@ -1178,6 +1216,7 @@ class _CustomerSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: context.texts.titleSmall),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle,
                         style: context.texts.labelSmall?.copyWith(
@@ -1187,21 +1226,30 @@ class _CustomerSection extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (c != null && !c.isUnknown)
-                  IconButton(
-                    tooltip: l10n.clearCustomerButton,
-                    onPressed: enabled ? onClear : null,
-                    icon: const Icon(Icons.close, size: 18),
-                  ),
-                TextButton(
-                  onPressed: enabled ? onPick : null,
-                  child: Text(
-                    c == null || c.isUnknown
-                        ? l10n.customerPickButton
-                        : l10n.saleCustomerPickerChange,
-                  ),
-                ),
               ],
+            ),
+            const SizedBox(height: ShopTokens.xs),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                spacing: ShopTokens.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (c != null && !c.isUnknown)
+                    TextButton(
+                      onPressed: enabled ? onClear : null,
+                      child: Text(l10n.clearCustomerButton),
+                    ),
+                  TextButton(
+                    onPressed: enabled ? onPick : null,
+                    child: Text(
+                      c == null || c.isUnknown
+                          ? l10n.customerPickButton
+                          : l10n.saleCustomerPickerChange,
+                    ),
+                  ),
+                ],
+              ),
             ),
             if (isCredit && (c == null || !c.isSaved))
               Padding(
@@ -1233,6 +1281,7 @@ class _EmiSetupFields extends StatelessWidget {
     required this.onDownChanged,
     required this.onMonthsChanged,
     required this.onPickFirstDue,
+    required this.onClearFirstDue,
     required this.onSelectDownMethod,
   });
 
@@ -1247,16 +1296,19 @@ class _EmiSetupFields extends StatelessWidget {
   final ValueChanged<String> onDownChanged;
   final ValueChanged<String> onMonthsChanged;
   final VoidCallback onPickFirstDue;
+  final VoidCallback onClearFirstDue;
   final ValueChanged<String> onSelectDownMethod;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final down = double.tryParse(
-          downPayment.text.trim().replaceAll(',', ''),
-        ) ??
-        0;
+    final parsedDown = double.tryParse(
+      downPayment.text.trim().replaceAll(',', ''),
+    );
+    final down = parsedDown != null && parsedDown.isFinite && parsedDown >= 0
+        ? parsedDown
+        : 0.0;
     final monthCount = int.tryParse(months.text.trim()) ?? 0;
     final EmiPreview? preview = monthCount > 0 && monthCount <= 120 &&
             firstDue != null &&
@@ -1352,8 +1404,8 @@ class _EmiSetupFields extends StatelessWidget {
             ),
             if (firstDue != null)
               TextButton(
-                onPressed: enabled ? null : null,
-                child: const SizedBox.shrink(),
+                onPressed: enabled ? onClearFirstDue : null,
+                child: Text(l10n.clearDateButton),
               ),
           ],
         ),

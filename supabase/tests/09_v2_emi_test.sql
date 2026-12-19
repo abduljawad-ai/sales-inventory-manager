@@ -421,6 +421,16 @@ select tests.expect_error(
   'This payment plan is cancelled');
 
 -- ============================================================================
+-- Realtime publication
+-- ============================================================================
+select tests.assert(
+  (select count(*) from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename in ('installment_plans', 'installments')) = 2,
+  'EMI plan and installment tables are published for Realtime');
+
+-- ============================================================================
 -- Permissions
 -- ============================================================================
 reset role;

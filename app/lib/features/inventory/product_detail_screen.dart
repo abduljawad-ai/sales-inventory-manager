@@ -8,6 +8,7 @@ import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/detail_row.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/price_text.dart';
@@ -448,23 +449,11 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return DetailRow(
+      label: label,
+      labelWidth: 170,
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 170,
-            child: Text(
-              label,
-              style: context.texts.labelMedium?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(child: child),
-        ],
-      ),
+      child: child,
     );
   }
 }

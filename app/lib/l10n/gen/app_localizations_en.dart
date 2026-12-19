@@ -2134,4 +2134,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emiMonthsMax => 'Please enter 120 monthly payments or fewer.';
+
+  @override
+  String get emiPushDaysRange => 'Please enter between -3650 and 3650 days.';
+
+  @override
+  String get emiPushDaysHelp =>
+      'Use a minus number to move dates earlier (for example -7).';
+
+  @override
+  String get customerContactEmpty => 'No contact details saved.';
+
+  @override
+  String get phoneHistoryNoPhonesYet => 'No used phones yet.';
 }

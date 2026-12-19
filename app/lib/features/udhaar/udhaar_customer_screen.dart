@@ -69,7 +69,7 @@ class UdhaarCustomerBody extends ConsumerWidget {
     AppLocalizations l10n,
     String? phone,
   ) async {
-    final cleaned = (phone ?? '').trim();
+    final cleaned = (phone ?? '').replaceAll(RegExp(r'[^0-9+]'), '');
     if (cleaned.isEmpty) return;
     var ok = false;
     try {
@@ -93,7 +93,11 @@ class UdhaarCustomerBody extends ConsumerWidget {
     if (phone.isEmpty) return;
     var digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.isEmpty) return;
-    if (digits.startsWith('0')) digits = '92${digits.substring(1)}';
+    if (digits.startsWith('0092')) {
+      digits = digits.substring(2);
+    } else if (digits.startsWith('0')) {
+      digits = '92${digits.substring(1)}';
+    }
     final name = customer.name.trim().isEmpty
         ? l10n.customerLabel
         : customer.name.trim();
@@ -141,6 +145,7 @@ class UdhaarCustomerBody extends ConsumerWidget {
       },
     );
     if (saved != true || !context.mounted) return;
+    ref.invalidate(customerLedgerProvider(customerId));
     try {
       await ref.read(udhaarCustomersProvider.notifier).refresh();
       await ref.read(dashboardControllerProvider.notifier).refresh();
@@ -773,6 +778,7 @@ class _EmiPlanCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final active = plan.isActive;
+    final hasUnpaid = plan.installments.any((i) => !i.isPaid);
 
     final summary = [
       '${l10n.emiRemainingLabel}: ${formatMoney(plan.remainingBalance)}',
@@ -838,7 +844,7 @@ class _EmiPlanCard extends ConsumerWidget {
                 ),
               ),
             ],
-            if (active && plan.installments.isNotEmpty) ...[
+            if (active && hasUnpaid) ...[
               const SizedBox(height: ShopTokens.xs),
               Text(
                 l10n.emiPaymentAllocHint,
@@ -870,14 +876,12 @@ class _EmiPlanCard extends ConsumerWidget {
                       ? () => _editInstallment(context, ref, l10n, inst)
                       : null,
                 ),
-            if (active) ...[
+            if (active && hasUnpaid) ...[
               const SizedBox(height: ShopTokens.sm),
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
-                  onPressed: plan.installments.isEmpty
-                      ? null
-                      : () => _shiftDates(context, ref, l10n),
+                  onPressed: () => _shiftDates(context, ref, l10n),
                   icon: const Icon(Icons.date_range_outlined, size: 18),
                   label: Text(l10n.emiPushDatesButton),
                   style: OutlinedButton.styleFrom(
@@ -931,25 +935,23 @@ class _InstallmentRow extends StatelessWidget {
       );
       final timing = inst.paidTiming;
       final diff = inst.paidDayDifference;
-      if (timing == InstallmentPaidTiming.early) {
-        badges.add(
-          StatusBadge(label: l10n.emiPaidEarly, tone: StatusTone.primary),
-        );
-      } else if (timing == InstallmentPaidTiming.late) {
-        badges.add(
-          StatusBadge(label: l10n.emiPaidLate, tone: StatusTone.danger),
-        );
-      } else if (timing == InstallmentPaidTiming.onTime) {
-        badges.add(StatusBadge(label: l10n.emiPaidOnTime, tone: StatusTone.success));
-      }
-      if (diff != null && diff != 0) {
+      if (timing == InstallmentPaidTiming.early && diff != null) {
         badges.add(
           StatusBadge(
-            label: diff > 0
-                ? l10n.emiPaidLateDays(diff)
-                : l10n.emiPaidEarlyDays(-diff),
-            tone: diff > 0 ? StatusTone.danger : StatusTone.primary,
+            label: l10n.emiPaidEarlyDays(-diff),
+            tone: StatusTone.primary,
           ),
+        );
+      } else if (timing == InstallmentPaidTiming.late && diff != null) {
+        badges.add(
+          StatusBadge(
+            label: l10n.emiPaidLateDays(diff),
+            tone: StatusTone.danger,
+          ),
+        );
+      } else if (timing == InstallmentPaidTiming.onTime) {
+        badges.add(
+          StatusBadge(label: l10n.emiPaidOnTime, tone: StatusTone.success),
         );
       }
     } else {
@@ -1041,7 +1043,8 @@ class _InstallmentRow extends StatelessWidget {
 extension on Installment {
   String partlyDetailLabel(AppLocalizations l10n) {
     if (!isPartlyPaid) return '';
-    return '${l10n.emiPaidLabel}: ${formatMoney(paidAmount)}';
+    return '${l10n.emiPaidLabel}: '
+        '${formatMoney(paidAmount)} / ${formatMoney(amount)}';
   }
 }
 
@@ -1078,7 +1081,6 @@ class _ExtendReminderSheetState extends ConsumerState<_ExtendReminderSheet> {
   }
 
   Future<void> _pickDate() async {
-    final l10n = AppLocalizations.of(context);
     final today = shopToday();
     final initial = _newDate ?? today;
     final picked = await showDatePicker(
@@ -1092,7 +1094,6 @@ class _ExtendReminderSheetState extends ConsumerState<_ExtendReminderSheet> {
       _newDate = DateTime.utc(picked.year, picked.month, picked.day);
       _error = null;
     });
-    if (l10n.localeName.isEmpty) return;
   }
 
   Future<void> _submit() async {
@@ -1299,7 +1300,7 @@ class _EditInstallmentDialogState
         return;
       }
       final parsed = double.tryParse(raw);
-      if (parsed == null) {
+      if (parsed == null || !parsed.isFinite) {
         setState(() => _error = l10n.emiEditAmountInvalid);
         return;
       }
@@ -1450,6 +1451,10 @@ class _ShiftDatesDialogState extends ConsumerState<_ShiftDatesDialog> {
       setState(() => _error = l10n.emiPushDaysZero);
       return;
     }
+    if (days < -3650 || days > 3650) {
+      setState(() => _error = l10n.emiPushDaysRange);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -1489,7 +1494,7 @@ class _ShiftDatesDialogState extends ConsumerState<_ShiftDatesDialog> {
               ),
               decoration: InputDecoration(
                 labelText: l10n.emiPushDatesDaysLabel,
-                helperText: l10n.emiPushDatesDaysLabel,
+                helperText: l10n.emiPushDaysHelp,
                 helperMaxLines: 2,
               ),
             ),
@@ -1599,9 +1604,9 @@ class _CustomerPaidSheetState extends ConsumerState<CustomerPaidSheet> {
     final today = shopToday();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _paidDate,
+      initialDate: _paidDate.isAfter(today) ? today : _paidDate,
       firstDate: DateTime.utc(today.year - 2, 1, 1),
-      lastDate: DateTime.utc(today.year + 1, 12, 31),
+      lastDate: DateTime(today.year, today.month, today.day),
     );
     if (picked == null || !mounted) return;
     setState(() {

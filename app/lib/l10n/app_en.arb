@@ -1007,5 +1007,9 @@
     }
   },
   "emiStartDateHint": "The first payment date is when the first monthly payment is due.",
-  "emiMonthsMax": "Please enter 120 monthly payments or fewer."
+  "emiMonthsMax": "Please enter 120 monthly payments or fewer.",
+  "emiPushDaysRange": "Please enter between -3650 and 3650 days.",
+  "emiPushDaysHelp": "Use a minus number to move dates earlier (for example -7).",
+  "customerContactEmpty": "No contact details saved.",
+  "phoneHistoryNoPhonesYet": "No used phones yet."
 }

@@ -87,3 +87,13 @@ DateTime addMonthsClamped(DateTime date, int months) {
   final day = date.day > lastDay ? lastDay : date.day;
   return DateTime.utc(year, month, day);
 }
+
+/// Parses a number typed into a form, accepting thousands commas and rejecting
+/// empty or non-finite values like Infinity/NaN.
+double? parseNumberInput(String raw) {
+  final cleaned = raw.trim().replaceAll(',', '');
+  if (cleaned.isEmpty) return null;
+  final value = double.tryParse(cleaned);
+  if (value == null || !value.isFinite) return null;
+  return value;
+}

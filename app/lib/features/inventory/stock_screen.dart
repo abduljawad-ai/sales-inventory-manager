@@ -13,6 +13,7 @@ import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/product_card.dart';
 import '../../shared/widgets/product_image.dart';
 import '../../shared/widgets/status_badge.dart';
+import '../../shared/widgets/view_toggle.dart';
 import 'inventory_providers.dart';
 import 'product_filters.dart';
 
@@ -154,7 +155,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                       ),
                     ),
                     const SizedBox(width: ShopTokens.sm),
-                    _ViewToggle(
+                    ViewToggle(
                       grid: _grid,
                       compact: compact,
                       onChanged: (g) => setState(() => _grid = g),
@@ -329,32 +330,38 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     final categoryNames = {for (final c in categories) c.id: c.name};
 
     if (_grid) {
-      final columns = compact
-          ? 2
-          : (MediaQuery.sizeOf(context).width >= 1280
-                ? 5
-                : MediaQuery.sizeOf(context).width >= 1000
-                ? 4
-                : MediaQuery.sizeOf(context).width >= 760
-                ? 3
-                : 2);
-      return GridView.builder(
-        padding: EdgeInsets.fromLTRB(pad, 0, pad, 96),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          mainAxisSpacing: ShopTokens.md,
-          crossAxisSpacing: ShopTokens.md,
-          childAspectRatio: 0.8,
-        ),
-        itemCount: visible.length,
-        itemBuilder: (context, i) {
-          final p = visible[i];
-          return ProductCard(
-            product: p,
-            thumbUrl: storage.publicUrl(p.thumbPath),
-            outOfStockLabel: l10n.outOfStock,
-            lowStockLabel: l10n.lowStock,
-            onTap: () => context.push('/stock/product/${p.id}'),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final columns = width >= 1280
+              ? 5
+              : width >= 1000
+              ? 4
+              : width >= 760
+              ? 3
+              : 2;
+          final spacing = compact ? 8.0 : ShopTokens.md;
+          final tileWidth =
+              (width - pad * 2 - spacing * (columns - 1)) / columns;
+          return GridView.builder(
+            padding: EdgeInsets.fromLTRB(pad, 0, pad, 96),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisSpacing: spacing,
+              crossAxisSpacing: spacing,
+              mainAxisExtent: productGridExtent(context, tileWidth),
+            ),
+            itemCount: visible.length,
+            itemBuilder: (context, i) {
+              final p = visible[i];
+              return ProductCard(
+                product: p,
+                thumbUrl: storage.publicUrl(p.thumbPath),
+                outOfStockLabel: l10n.outOfStock,
+                lowStockLabel: l10n.lowStock,
+                onTap: () => context.push('/stock/product/${p.id}'),
+              );
+            },
           );
         },
       );
@@ -400,97 +407,6 @@ class _StockScreenState extends ConsumerState<StockScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.stockUpdated)));
     }
-  }
-}
-
-class _ViewToggle extends StatelessWidget {
-  const _ViewToggle({
-    required this.grid,
-    required this.compact,
-    required this.onChanged,
-  });
-
-  final bool grid;
-  final bool compact;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-
-    Widget button({
-      required bool selected,
-      required IconData icon,
-      required String label,
-      required VoidCallback onTap,
-    }) {
-      return Material(
-        color: selected ? colors.surfaceContainerHighest : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(6),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: 40,
-              minHeight: 40,
-              maxHeight: 40,
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: selected ? colors.primary : colors.onSurfaceVariant,
-                  ),
-                  if (!compact) ...[
-                    const SizedBox(width: 4),
-                    Text(
-                      label,
-                      style: context.texts.labelMedium?.copyWith(
-                        color: selected
-                            ? colors.primary
-                            : colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          button(
-            selected: !grid,
-            icon: Icons.view_list_outlined,
-            label: l10n.viewList,
-            onTap: () => onChanged(false),
-          ),
-          button(
-            selected: grid,
-            icon: Icons.grid_view_outlined,
-            label: l10n.viewGrid,
-            onTap: () => onChanged(true),
-          ),
-        ],
-      ),
-    );
   }
 }
 

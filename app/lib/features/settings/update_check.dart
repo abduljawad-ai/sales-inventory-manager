@@ -33,15 +33,21 @@ int compareVersions(String a, String b) {
   return 0;
 }
 
-String? _downloadUrl(ShopSettings settings) {
-  final url = switch (defaultTargetPlatform) {
-    TargetPlatform.android => settings.androidUrl ?? settings.windowsUrl,
-    TargetPlatform.windows => settings.windowsUrl ?? settings.androidUrl,
-    _ => settings.androidUrl ?? settings.windowsUrl,
+/// Picks the download link for the current platform. Never falls back to the
+/// other platform's installer (an Android APK must not open on Windows).
+@visibleForTesting
+String? downloadUrlForPlatform(ShopSettings settings, TargetPlatform platform) {
+  final url = switch (platform) {
+    TargetPlatform.android => settings.androidUrl,
+    TargetPlatform.windows => settings.windowsUrl,
+    _ => null,
   };
   if (url == null || url.isEmpty) return null;
   return url;
 }
+
+String? _downloadUrl(ShopSettings settings) =>
+    downloadUrlForPlatform(settings, defaultTargetPlatform);
 
 /// Checks `shop_settings` for a newer app version and shows the update dialog.
 /// `onLaunch` (silent) only speaks up when an update is available.
@@ -76,14 +82,20 @@ Future<void> checkForUpdates(
       return;
     }
     final minVersion = settings.minVersion;
-    final force = minVersion != null && compareVersions(current, minVersion) < 0;
+    final url = _downloadUrl(settings);
+    // Only force an update when this platform actually has a download link,
+    // otherwise the user would be stuck on a dialog they cannot complete.
+    final force =
+        url != null &&
+        minVersion != null &&
+        compareVersions(current, minVersion) < 0;
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
       barrierDismissible: !force,
       builder: (_) => _UpdateDialog(
         version: latest,
-        url: _downloadUrl(settings),
+        url: url,
         force: force,
       ),
     );
@@ -141,26 +153,29 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.updateAvailableTitle),
-      content: Text(
-        widget.force
-            ? l10n.updateForceBody
-            : l10n.updateAvailableBody(widget.version),
-      ),
-      actions: [
-        if (!widget.force)
-          TextButton(
-            onPressed: _busy ? null : () => Navigator.of(context).pop(),
-            child: Text(l10n.updateLater),
-          ),
-        FilledButton(
-          onPressed: _busy ? null : _download,
-          child: Text(
-            _busy ? l10n.loading : l10n.updateDownloadButton,
-          ),
+    return PopScope(
+      canPop: !widget.force,
+      child: AlertDialog(
+        title: Text(l10n.updateAvailableTitle),
+        content: Text(
+          widget.force
+              ? l10n.updateForceBody
+              : l10n.updateAvailableBody(widget.version),
         ),
-      ],
+        actions: [
+          if (!widget.force)
+            TextButton(
+              onPressed: _busy ? null : () => Navigator.of(context).pop(),
+              child: Text(l10n.updateLater),
+            ),
+          FilledButton(
+            onPressed: _busy ? null : _download,
+            child: Text(
+              _busy ? l10n.loading : l10n.updateDownloadButton,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

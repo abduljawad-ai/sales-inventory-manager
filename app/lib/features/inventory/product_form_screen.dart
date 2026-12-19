@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors.dart';
+import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -115,11 +116,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     return d.toString();
   }
 
-  double? _parseNumber(String raw) {
-    final cleaned = raw.trim().replaceAll(',', '');
-    if (cleaned.isEmpty) return null;
-    return double.tryParse(cleaned);
-  }
+  double? _parseNumber(String raw) => parseNumberInput(raw);
 
   Future<void> _pickPhoto() async {
     if (_saving) return;

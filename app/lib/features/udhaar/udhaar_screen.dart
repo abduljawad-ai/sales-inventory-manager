@@ -171,11 +171,11 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
             ),
           );
 
-          final searchField = Padding(
+          Widget buildSearchField({required bool embedded}) => Padding(
             padding: EdgeInsets.fromLTRB(
-              pad,
-              ShopTokens.md,
-              pad,
+              embedded ? 0 : pad,
+              embedded ? 0 : ShopTokens.md,
+              embedded ? 0 : pad,
               ShopTokens.sm,
             ),
             child: TextField(
@@ -201,11 +201,11 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
             ),
           );
 
-          final filterRow = SizedBox(
+          Widget buildFilterRow({required bool embedded}) => SizedBox(
             height: 44,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: pad),
+              padding: EdgeInsets.symmetric(horizontal: embedded ? 0 : pad),
               child: Row(
                 children: [
                   for (final (value, label) in [
@@ -258,7 +258,9 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
                 ? Padding(
                     padding: const EdgeInsets.all(ShopTokens.xl),
                     child: Text(
-                      l10n.udhaarNoMatches,
+                      _query.trim().isEmpty
+                          ? l10n.udhaarNoFilterMatches
+                          : l10n.udhaarNoMatches,
                       textAlign: TextAlign.center,
                       style: context.texts.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
@@ -284,23 +286,8 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
                   ),
           );
 
-          final list = RefreshIndicator(
-            onRefresh: () =>
-                ref.read(udhaarCustomersProvider.notifier).refresh(),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.only(bottom: ShopTokens.section),
-              children: [
-                searchField,
-                filterRow,
-                const SizedBox(height: ShopTokens.sm),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: pad),
-                  child: listCard,
-                ),
-              ],
-            ),
-          );
+          Future<void> refreshUdhaar() =>
+              ref.read(udhaarCustomersProvider.notifier).refresh();
 
           if (split) {
             return Column(
@@ -325,10 +312,22 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              searchField,
-                              filterRow,
+                              buildSearchField(embedded: true),
+                              buildFilterRow(embedded: true),
                               const SizedBox(height: ShopTokens.sm),
-                              Expanded(child: list),
+                              Expanded(
+                                child: RefreshIndicator(
+                                  onRefresh: refreshUdhaar,
+                                  child: ListView(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    padding: const EdgeInsets.only(
+                                      bottom: ShopTokens.section,
+                                    ),
+                                    children: [listCard],
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -338,10 +337,15 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
                           child: Card(
                             margin: EdgeInsets.zero,
                             clipBehavior: Clip.antiAlias,
-                            child: UdhaarCustomerBody(
-                              customerId: selectedId,
-                              embedded: true,
-                            ),
+                            child: visible.isEmpty
+                                ? EmptyState(
+                                    title: l10n.udhaarNoFilterMatches,
+                                    icon: Icons.filter_alt_off_outlined,
+                                  )
+                                : UdhaarCustomerBody(
+                                    customerId: selectedId,
+                                    embedded: true,
+                                  ),
                           ),
                         ),
                       ],
@@ -359,14 +363,13 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen> {
               totalCard,
               Expanded(
                 child: RefreshIndicator(
-                  onRefresh: () =>
-                      ref.read(udhaarCustomersProvider.notifier).refresh(),
+                  onRefresh: refreshUdhaar,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.only(bottom: ShopTokens.section),
+                    padding: const EdgeInsets.only(bottom: ShopTokens.section),
                     children: [
-                      searchField,
-                      filterRow,
+                      buildSearchField(embedded: false),
+                      buildFilterRow(embedded: false),
                       const SizedBox(height: ShopTokens.sm),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: pad),

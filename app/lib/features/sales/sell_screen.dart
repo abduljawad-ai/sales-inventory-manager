@@ -9,6 +9,9 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/product_card.dart';
+import '../../shared/widgets/product_image.dart';
+import '../../shared/widgets/status_badge.dart';
+import '../../shared/widgets/view_toggle.dart';
 import '../inventory/inventory_providers.dart';
 import '../inventory/product_filters.dart';
 import 'checkout_sheet.dart';
@@ -26,6 +29,7 @@ class SellScreen extends ConsumerStatefulWidget {
 class _SellScreenState extends ConsumerState<SellScreen> {
   final _searchController = TextEditingController();
   bool _inStockOnly = true;
+  bool _grid = true;
   String? _categoryId;
   String _query = '';
 
@@ -152,7 +156,17 @@ class _SellScreenState extends ConsumerState<SellScreen> {
                     const SizedBox(height: ShopTokens.sm),
                     Padding(
                       padding: EdgeInsets.fromLTRB(pad, 0, pad, 0),
-                      child: searchField,
+                      child: Row(
+                        children: [
+                          Expanded(child: searchField),
+                          const SizedBox(width: ShopTokens.sm),
+                          ViewToggle(
+                            grid: _grid,
+                            compact: true,
+                            onChanged: (g) => setState(() => _grid = g),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
@@ -225,6 +239,12 @@ class _SellScreenState extends ConsumerState<SellScreen> {
                           ),
                           const SizedBox(width: ShopTokens.sm),
                           Expanded(child: searchField),
+                          const SizedBox(width: ShopTokens.sm),
+                          ViewToggle(
+                            grid: _grid,
+                            compact: false,
+                            onChanged: (g) => setState(() => _grid = g),
+                          ),
                         ],
                       ),
                     ),
@@ -249,6 +269,7 @@ class _SellScreenState extends ConsumerState<SellScreen> {
             l10n,
             productsAsync,
             cartQty,
+            categories: categories,
             compact: compact,
             pad: pad,
           );
@@ -301,6 +322,7 @@ class _SellScreenState extends ConsumerState<SellScreen> {
     AppLocalizations l10n,
     AsyncValue<List<Product>> productsAsync,
     Map<String, int> cartQty, {
+    required List<Category> categories,
     required bool compact,
     required double pad,
   }) {
@@ -340,23 +362,57 @@ class _SellScreenState extends ConsumerState<SellScreen> {
     }
 
     final storage = ref.read(productImageStorageProvider);
+    final categoryNames = {for (final c in categories) c.id: c.name};
+
+    if (!_grid) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(pad, 0, pad, 96),
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < visible.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                _SellListRow(
+                  product: visible[i],
+                  thumbUrl: storage.publicUrl(visible[i].thumbPath),
+                  categoryName: categoryNames[visible[i].categoryId],
+                  compact: compact,
+                  outOfStockLabel: l10n.outOfStock,
+                  lowStockLabel: l10n.lowStock,
+                  stockText: visible[i].isUnit
+                      ? l10n.singleUnit
+                      : l10n.leftCount(visible[i].qty),
+                  cartQty: cartQty[visible[i].id] ?? 0,
+                  onTap: () => _addToCart(context, visible[i]),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final columns = width >= 1000
+        final columns = width >= 1080
             ? 4
-            : width >= 740
+            : width >= 760
             ? 3
-            : width >= 480
+            : width >= 500
             ? 3
             : 2;
+        final spacing = compact ? 8.0 : ShopTokens.md;
+        final tileWidth = (width - pad * 2 - spacing * (columns - 1)) / columns;
         return GridView.builder(
-          padding: EdgeInsets.fromLTRB(pad, 0, compact ? pad : pad, 24),
+          padding: EdgeInsets.fromLTRB(pad, 0, pad, 24),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: compact ? 2 : columns,
-            mainAxisSpacing: compact ? 8 : ShopTokens.md,
-            crossAxisSpacing: compact ? 8 : ShopTokens.md,
-            childAspectRatio: 0.8,
+            crossAxisCount: columns,
+            mainAxisSpacing: spacing,
+            crossAxisSpacing: spacing,
+            mainAxisExtent: productGridExtent(context, tileWidth),
           ),
           itemCount: visible.length,
           itemBuilder: (context, i) {
@@ -373,6 +429,156 @@ class _SellScreenState extends ConsumerState<SellScreen> {
           },
         );
       },
+    );
+  }
+}
+
+class _SellListRow extends StatelessWidget {
+  const _SellListRow({
+    required this.product,
+    required this.thumbUrl,
+    required this.categoryName,
+    required this.compact,
+    required this.outOfStockLabel,
+    required this.lowStockLabel,
+    required this.stockText,
+    required this.cartQty,
+    required this.onTap,
+  });
+
+  final Product product;
+  final String? thumbUrl;
+  final String? categoryName;
+  final bool compact;
+  final String outOfStockLabel;
+  final String lowStockLabel;
+  final String stockText;
+  final int cartQty;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final shop = context.shopColors;
+    final selected = cartQty > 0;
+    final thumbSize = compact ? 48.0 : 60.0;
+
+    final badge = product.isOutOfStock
+        ? (outOfStockLabel, StatusTone.danger)
+        : product.isLowStock
+        ? (lowStockLabel, StatusTone.warning)
+        : null;
+
+    final meta = [
+      if (categoryName != null && categoryName!.isNotEmpty) categoryName!,
+      if (product.compatibleModels?.isNotEmpty == true)
+        product.compatibleModels!,
+      stockText,
+    ].join(' · ');
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? ShopTokens.md : 20,
+          vertical: compact ? 10 : ShopTokens.md,
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+              child: Container(
+                width: thumbSize,
+                height: thumbSize,
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.outlineVariant),
+                  borderRadius: BorderRadius.circular(
+                    ShopTokens.radiusControl,
+                  ),
+                ),
+                child: ProductImage(url: thumbUrl, iconSize: compact ? 20 : 24),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        product.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.titleMedium,
+                      ),
+                      if (badge != null)
+                        StatusBadge(label: badge.$1, tone: badge.$2),
+                    ],
+                  ),
+                  if (meta.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      meta,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: ShopTokens.sm),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  formatMoney(product.salePrice),
+                  style: ShopTheme.mono(
+                    context,
+                    size: 14,
+                    weight: FontWeight.w600,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (selected)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      '×$cartQty',
+                      style: context.texts.labelSmall?.copyWith(
+                        color: colors.onPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.add_circle_outline,
+                    size: 22,
+                    color: product.isOutOfStock
+                        ? colors.onSurfaceVariant
+                        : shop.success,
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -169,9 +169,7 @@ class AdminSalesController extends AsyncNotifier<List<SaleSummary>> {
         SalesDateRange.all => 0,
       };
       final from = today.from.subtract(Duration(days: days - 1));
-      final to = filter.dateRange == SalesDateRange.today
-          ? today.to
-          : today.to.add(Duration(days: 1));
+      final to = today.to;
       query = query
           .gte('created_at', from.toIso8601String())
           .lt('created_at', to.toIso8601String());

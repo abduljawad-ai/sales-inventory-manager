@@ -27,6 +27,65 @@ void main() {
       expect(compareVersions('2.0.0+5', '2.0.0'), 0);
       expect(compareVersions('2.0.1-beta', '2.0.0'), 1);
     });
+
+    test('download link only uses the current platform URL', () {
+      const both = ShopSettings(
+        shopName: 'Shop',
+        defaultLowStock: 2,
+        androidUrl: 'https://example.com/app.apk',
+        windowsUrl: 'https://example.com/app.zip',
+      );
+      expect(
+        downloadUrlForPlatform(both, TargetPlatform.android),
+        'https://example.com/app.apk',
+      );
+      expect(
+        downloadUrlForPlatform(both, TargetPlatform.windows),
+        'https://example.com/app.zip',
+      );
+      expect(downloadUrlForPlatform(both, TargetPlatform.iOS), isNull);
+      expect(downloadUrlForPlatform(both, TargetPlatform.linux), isNull);
+      expect(downloadUrlForPlatform(both, TargetPlatform.macOS), isNull);
+    });
+
+    test('never falls back to the other platform installer', () {
+      const androidOnly = ShopSettings(
+        shopName: 'Shop',
+        defaultLowStock: 2,
+        androidUrl: 'https://example.com/app.apk',
+      );
+      expect(
+        downloadUrlForPlatform(androidOnly, TargetPlatform.android),
+        'https://example.com/app.apk',
+      );
+      expect(downloadUrlForPlatform(androidOnly, TargetPlatform.windows), isNull);
+
+      const windowsOnly = ShopSettings(
+        shopName: 'Shop',
+        defaultLowStock: 2,
+        windowsUrl: 'https://example.com/app.zip',
+      );
+      expect(
+        downloadUrlForPlatform(windowsOnly, TargetPlatform.windows),
+        'https://example.com/app.zip',
+      );
+      expect(downloadUrlForPlatform(windowsOnly, TargetPlatform.android), isNull);
+    });
+
+    test('missing or empty URLs return null', () {
+      const none = ShopSettings(shopName: 'Shop', defaultLowStock: 2);
+      expect(downloadUrlForPlatform(none, TargetPlatform.android), isNull);
+      expect(downloadUrlForPlatform(none, TargetPlatform.windows), isNull);
+
+      const empty = ShopSettings(
+        shopName: 'Shop',
+        defaultLowStock: 2,
+        androidUrl: '',
+        windowsUrl: '',
+      );
+      expect(downloadUrlForPlatform(empty, TargetPlatform.android), isNull);
+      expect(downloadUrlForPlatform(empty, TargetPlatform.windows), isNull);
+    });
   });
 
   group('queued sale', () {
