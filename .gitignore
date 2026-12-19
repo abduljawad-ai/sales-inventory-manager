@@ -16,6 +16,8 @@ app/android/local.properties
 app/android/app/debug/
 app/android/app/profile/
 app/android/app/release/
+# Downloaded by the Windows CI build for the installer artifact
+app/vc_redist.x64.exe
 app/android/key.properties
 *.iml
 .idea/

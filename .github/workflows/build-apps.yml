@@ -131,6 +131,21 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 
+      - name: Remove compiler leftovers from bundle
+        shell: pwsh
+        run: |
+          $release = "build\windows\x64\runner\Release"
+          Remove-Item "$release\*.lib", "$release\*.exp" -ErrorAction SilentlyContinue
+          Get-ChildItem $release | Select-Object Name, Length
+
+      - name: Download Visual C++ runtime installer (fallback)
+        shell: pwsh
+        run: |
+          curl.exe -fsSL -o vc_redist.x64.exe https://aka.ms/vs/17/release/vc_redist.x64.exe
+          if (!(Test-Path vc_redist.x64.exe) -or (Get-Item vc_redist.x64.exe).Length -lt 1000000) {
+            throw "Visual C++ runtime installer download failed"
+          }
+
       - name: Zip Windows folder
         shell: pwsh
         run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath ShopStock-Windows.zip
@@ -161,5 +176,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ShopStock-windows-installer
-          path: app/build/installer/ShopStock-Setup.exe
+          path: |
+            app/build/installer/ShopStock-Setup.exe
+            app/vc_redist.x64.exe
           if-no-files-found: error

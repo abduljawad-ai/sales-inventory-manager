@@ -24,11 +24,14 @@
 
 import { readFileSync } from "node:fs";
 
-const [modeArg, fileArg] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const dryRun = args.includes("--dry-run");
+const positional = args.filter((a) => a !== "--dry-run");
+const [modeArg, fileArg] = positional;
 const mode = (modeArg ?? "").toLowerCase();
 if (!["products", "udhaar"].includes(mode) || !fileArg) {
   console.error(
-    "Usage: node scripts/import_stock.mjs <products|udhaar> <file.csv>",
+    "Usage: node scripts/import_stock.mjs <products|udhaar> <file.csv> [--dry-run]",
   );
   process.exit(1);
 }
@@ -37,7 +40,10 @@ const SUPABASE_URL = (process.env.SUPABASE_URL ?? "").replace(/\/$/, "");
 const ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
 const OWNER_USER = process.env.OWNER_USER ?? "";
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD ?? "";
-if (!SUPABASE_URL || !ANON_KEY || !OWNER_USER || !OWNER_PASSWORD) {
+if (
+  !dryRun &&
+  (!SUPABASE_URL || !ANON_KEY || !OWNER_USER || !OWNER_PASSWORD)
+) {
   console.error(
     "Set SUPABASE_URL, SUPABASE_ANON_KEY, OWNER_USER and OWNER_PASSWORD first.",
   );
@@ -300,12 +306,46 @@ async function importUdhaar(api, rows) {
   return { ok, failures };
 }
 
+function validateRows(mode, rows) {
+  const errors = [];
+  for (const row of rows) {
+    try {
+      if (mode === "products") {
+        parseNumber(row.price, "price");
+        if (row.cost !== "") parseNumber(row.cost, "cost");
+        parseNumber(row.qty, "qty", { integer: true });
+        if (row.lowStock !== "") {
+          parseNumber(row.lowStock, "low_stock", { integer: true });
+        }
+      } else if (row.amount !== "") {
+        parseNumber(row.amount, "amount");
+      }
+    } catch (e) {
+      errors.push(`Line ${row.line} (${row.name}): ${e.message}`);
+    }
+  }
+  return errors;
+}
+
 async function main() {
   const rows =
     mode === "products"
       ? readRows(fileArg, ["name", "price", "qty"])
       : readRows(fileArg, ["name", "phone"]);
   console.log(`Importing ${rows.length} ${mode} row(s) from ${fileArg} ...`);
+  if (dryRun) {
+    const errors = validateRows(mode, rows);
+    if (errors.length) {
+      for (const f of errors) console.error(`  - ${f}`);
+      console.error(
+        `Dry run found ${errors.length} problem(s) in ${fileArg}. Nothing was written.`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    console.log("Dry run OK: rows look valid. Nothing was written.");
+    return;
+  }
   const token = await signIn();
   const api = makeApi(token);
   const result =

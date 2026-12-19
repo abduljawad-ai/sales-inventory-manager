@@ -7,6 +7,7 @@ spare-parts shop. **Total running cost: $0** (free tiers only, no payment card).
 - **Operations (developer + owner):** [`docs/ops.md`](docs/ops.md) — accounts,
   secrets, releases, backups/restore, FCM setup, CSV import, load test.
 - **One-page user guide:** [`docs/cheat-sheet.md`](docs/cheat-sheet.md).
+- **Windows install-day runbook:** [`docs/windows-day.md`](docs/windows-day.md).
 - **Design system:** `ui design/shopstockv1/shopstock_design_system.md`
   ("Shopify Polaris Ledger").
 
@@ -34,7 +35,7 @@ scripts/
   import_stock.mjs       CSV import for stock + opening udhaar (owner login + RPCs)
   load_test.sql          2,000 products + 3 months of test sales (throwaway project only)
   setup_webhooks.sql     template for the database webhooks (notify-admin)
-docs/                    ops.md, cheat-sheet.md
+docs/                    ops.md, cheat-sheet.md, windows-day.md
 .github/workflows/       flutter.yml, sql-tests.yml, build-apps.yml, keepalive.yml, backup.yml
 plan/                    The plan
 ui design/               Design system + reference screens
@@ -74,8 +75,10 @@ Actions → **Build ShopStock apps (APK + Windows installer)** → Run workflow.
 Artifacts:
 
 - `ShopStock-android-apk` — signed release APK (signing key from repo secrets)
-- `ShopStock-windows-installer` — `ShopStock-Setup.exe` (Inno Setup, unsigned,
-  SmartScreen: More info → Run anyway)
+- `ShopStock-windows-installer` → `ShopStock-Setup.exe` + `vc_redist.x64.exe`
+  (Inno Setup, unsigned, SmartScreen: More info → Run anyway; the VC++ runtime
+  installer is only needed if Windows reports a missing VCRUNTIME140/MSVCP140
+  DLL when opening the app)
 - `ShopStock-windows-zip` — quick unzip-and-run folder
 
 The workflow uses repository variables `SUPABASE_URL`, `SUPABASE_ANON_KEY` and

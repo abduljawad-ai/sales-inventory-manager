@@ -196,9 +196,11 @@ the app is fully quit, no alert is shown.
    **Run workflow** on `main`.
 4. Download the artifacts from the run:
    - `ShopStock-android-apk` → `app-release.apk`
-   - `ShopStock-windows-installer` → `ShopStock-Setup.exe`
+   - `ShopStock-windows-installer` → `ShopStock-Setup.exe` and
+     `vc_redist.x64.exe` (runtime fallback; ship both together)
    - `ShopStock-windows-zip` → `ShopStock-Windows.zip` (quick unzip-and-run
      copy, same as the demo)
+   On-site checklist: `docs/windows-day.md`.
 5. Upload the APK and installer somewhere the shop can download them (WhatsApp,
    Drive, etc.).
 6. Update the in-app update check fields in `shop_settings` using SQL:
@@ -216,11 +218,23 @@ the app is fully quit, no alert is shown.
    download link if newer; if below `min_version` the dialog cannot be closed.
 7. Follow `docs/cheat-sheet.md` when installing on the shop's devices.
 
+> **First signed release:** earlier demo APKs were signed with the temporary
+> debug key, so a phone that has the demo app must uninstall the old ShopStock
+> once before installing this release-signed APK (Android refuses to replace
+> an app with a different signing key). After that, every future update signed
+> with the same keystore installs straight over the old version. Before
+> uninstalling, open **My sales** and make sure there are no **Waiting for
+> internet** sales on that phone.
+
 **Windows installer** is unsigned (code signing costs money), so Windows
 SmartScreen shows “Windows protected your PC” once → **More info → Run
 anyway**. The Windows installer creates Start-menu/desktop shortcuts and works
 per-user (no admin password needed). The app’s **More → Start with Windows**
 toggle sets the current user's startup entry; the installer does not force it.
+Windows 11 normally already has the Microsoft Visual C++ runtime; if the app
+does not open and the error names `VCRUNTIME140.dll` or `MSVCP140.dll`, run the
+bundled `vc_redist.x64.exe` once (needs an administrator password) and try
+again.
 
 ---
 
@@ -317,6 +331,8 @@ export OWNER_USER="owner"
 export OWNER_PASSWORD="<owner password>"
 node scripts/import_stock.mjs products stock.csv
 node scripts/import_stock.mjs udhaar udhaar.csv
+# Check the CSV files first without writing anything:
+node scripts/import_stock.mjs products stock.csv --dry-run
 ```
 
 The script signs in as the owner and calls the same RPCs as the app

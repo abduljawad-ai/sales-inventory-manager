@@ -8,10 +8,15 @@ will see on screen.
 - **Windows PC:** open `ShopStock-Setup.exe`. If Windows says *“Windows
   protected your PC”*, click **More info**, then **Run anyway**. That happens
   once because the app is not signed. Follow the installer, then open
-  **ShopStock** from the desktop or Start menu.
+  **ShopStock** from the desktop or Start menu. If ShopStock does not start
+  and says a Microsoft Visual C++ file is missing, run `vc_redist.x64.exe` from
+  the same setup files once, then open ShopStock again.
 - **Android phone:** open the APK file sent by the owner. If Android asks,
   allow **Install unknown apps** for the app you opened it from (Files /
-  WhatsApp / Chrome), then tap **Install**.
+  WhatsApp / Chrome), then tap **Install**. If it says **App not installed**
+  because an older demo copy of ShopStock is on the phone, first check **My
+  sales** for any **Waiting for internet** sales, then uninstall the old copy
+  and install this APK again.
 - Open the app, enter your **username** and **password**, tap **Log in**.
   Leave **Remember me** on for your own phone/PC.
 
@@ -81,7 +86,8 @@ left side on Windows).
   low stock while ShopStock is open. Closing the window hides the app to the
   system tray (bottom-right of the taskbar) so it can still show alerts —
   **click the tray icon** to bring it back, or **right-click → Quit** to close
-  it fully.
+  it fully. If no toast appears, check Windows Settings → System →
+  Notifications is on for ShopStock and Focus assist is off.
 
 ## Good habits
 
