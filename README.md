@@ -16,7 +16,6 @@ Add your products with photos, record sales in seconds, and see your stock live 
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Android-12303b?style=flat-square)
 ![Built with Flutter](https://img.shields.io/badge/built%20with-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![Powered by Supabase](https://img.shields.io/badge/powered%20by-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
-![Stars](https://img.shields.io/github/stars/abduljawad-ai/sales-inventory-manager?style=flat-square&color=f0a500)
 ![Last release](https://img.shields.io/github/v/release/abduljawad-ai/sales-inventory-manager?style=flat-square)
 
 </div>
