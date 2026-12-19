@@ -12,6 +12,7 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/product_image.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../inventory/inventory_providers.dart';
+import '../udhaar/udhaar_providers.dart';
 import 'dashboard_providers.dart';
 
 /// Admin Home: today's numbers, live activity and small splits.
@@ -56,6 +57,7 @@ class DashboardScreen extends ConsumerWidget {
 
     final data = dataAsync.requireValue;
     final storage = ref.read(productImageStorageProvider);
+    final udhaarCount = ref.watch(udhaarCustomersProvider).value?.length ?? 0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -129,9 +131,13 @@ class DashboardScreen extends ConsumerWidget {
               ),
               SizedBox(height: compact ? 12 : ShopTokens.lg),
               if (compact)
-                _MobileStats(data: data)
+                _MobileStats(data: data, udhaarCount: udhaarCount)
               else
-                _WideStats(data: data, columns: width >= 820 ? 4 : 2),
+                _WideStats(
+                  data: data,
+                  columns: width >= 820 ? 4 : 2,
+                  udhaarCount: udhaarCount,
+                ),
               SizedBox(height: compact ? 12 : ShopTokens.xl),
               if (sideBySide)
                 Row(
@@ -239,9 +245,10 @@ class _Header extends StatelessWidget {
 }
 
 class _MobileStats extends StatelessWidget {
-  const _MobileStats({required this.data});
+  const _MobileStats({required this.data, required this.udhaarCount});
 
   final DashboardData data;
+  final int udhaarCount;
 
   @override
   Widget build(BuildContext context) {
@@ -326,16 +333,55 @@ class _MobileStats extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: ShopTokens.sm),
+        _CardBox(
+          padding: const EdgeInsets.all(10),
+          onTap: () => context.go('/udhaar'),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.udhaarOwed, style: context.texts.labelSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      formatMoney(s.udhaarOwed),
+                      style: context.texts.titleLarge,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.udhaarOwedSubtitle(udhaarCount),
+                      style: context.texts.labelSmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.account_balance_wallet_outlined,
+                size: 20,
+                color: shop.warning,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
 class _WideStats extends StatelessWidget {
-  const _WideStats({required this.data, required this.columns});
+  const _WideStats({
+    required this.data,
+    required this.columns,
+    required this.udhaarCount,
+  });
 
   final DashboardData data;
   final int columns;
+  final int udhaarCount;
 
   @override
   Widget build(BuildContext context) {
@@ -379,6 +425,14 @@ class _WideStats extends StatelessWidget {
         highlight: s.lowStockCount > 0,
         onTap: () => context.go('/stock?lowStock=1'),
       ),
+      _StatCard(
+        label: l10n.udhaarOwed,
+        value: formatMoney(s.udhaarOwed),
+        subtitle: l10n.udhaarOwedSubtitle(udhaarCount),
+        icon: Icons.account_balance_wallet_outlined,
+        valueColor: s.udhaarOwed > 0 ? shop.warning : null,
+        onTap: () => context.go('/udhaar'),
+      ),
     ];
 
     if (columns == 4) {
@@ -407,6 +461,14 @@ class _WideStats extends StatelessWidget {
             Expanded(child: cards[2]),
             const SizedBox(width: ShopTokens.md),
             Expanded(child: cards[3]),
+          ],
+        ),
+        const SizedBox(height: ShopTokens.md),
+        Row(
+          children: [
+            Expanded(child: cards[4]),
+            const SizedBox(width: ShopTokens.md),
+            const Expanded(child: SizedBox.shrink()),
           ],
         ),
       ],

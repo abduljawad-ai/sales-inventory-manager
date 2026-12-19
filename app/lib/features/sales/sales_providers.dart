@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors.dart';
@@ -11,17 +13,58 @@ import '../../core/supabase_provider.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/auth_providers.dart';
 
-/// Active payment methods shown as chips at checkout.
+const _paymentMethodsCacheKey = 'payment_methods_cache_v1';
+
+/// Active payment methods shown as chips at checkout. Cached on the device so
+/// a sale can still be queued while the internet is down.
 final paymentMethodsProvider = FutureProvider<List<PaymentMethod>>((ref) async {
   final client = ref.watch(supabaseProvider);
-  final rows = await client
-      .from('payment_methods')
-      .select('id, name, sort_order')
-      .eq('active', true)
-      .order('sort_order');
-  return (rows as List)
-      .map((r) => PaymentMethod.fromMap(Map<String, dynamic>.from(r as Map)))
-      .toList();
+  try {
+    final rows = await client
+        .from('payment_methods')
+        .select('id, name, sort_order, is_credit')
+        .eq('active', true)
+        .order('sort_order');
+    final list = (rows as List)
+        .map((r) => PaymentMethod.fromMap(Map<String, dynamic>.from(r as Map)))
+        .toList();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _paymentMethodsCacheKey,
+        jsonEncode([
+          for (final m in list)
+            {
+              'id': m.id,
+              'name': m.name,
+              'sort_order': m.sortOrder,
+              'active': m.active,
+              'is_credit': m.isCredit,
+            },
+        ]),
+      );
+    } catch (_) {
+      // Cache is only a convenience for offline checkout.
+    }
+    return list;
+  } catch (e) {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_paymentMethodsCacheKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List && decoded.isNotEmpty) {
+          return decoded
+              .whereType<Map>()
+              .map(
+                (m) => PaymentMethod.fromMap(Map<String, dynamic>.from(m)),
+              )
+              .toList();
+        }
+      }
+    } catch (_) {}
+    rethrow;
+  }
 });
 
 class CartLine {
@@ -139,6 +182,13 @@ class SalesRepository {
       },
     );
     return res as String;
+  }
+
+  Future<void> voidSale(String saleId, String reason) async {
+    await _client.rpc(
+      'void_sale',
+      params: {'p_sale_id': saleId, 'p_reason': reason},
+    );
   }
 }
 
@@ -262,9 +312,12 @@ final saleDetailProvider = FutureProvider.autoDispose.family<SaleDetail, String>
   final row = await client
       .from('sales')
       .select(
-        'id, created_at, total, voided, customer_name, customer_phone, note, '
+        'id, created_at, total, voided, customer_name, customer_phone, '
+        'customer_id, on_credit, note, void_reason, voided_at, '
         'payment_methods(name), '
-        'sale_items(product_name, qty, unit_price, list_price, products(thumb_path))',
+        'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
+        'sale_items(product_name, qty, unit_price, list_price, '
+        'sale_item_costs(unit_cost), products(thumb_path))',
       )
       .eq('id', id)
       .maybeSingle();

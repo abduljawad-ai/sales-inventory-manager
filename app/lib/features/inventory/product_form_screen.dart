@@ -13,6 +13,7 @@ import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/product_image.dart';
 import '../../shared/widgets/theme_toggle_button.dart';
 import 'image_uploader.dart';
+import '../settings/settings_providers.dart';
 import 'inventory_providers.dart';
 
 /// Add / Edit product — one scrolling screen (no wizard), plan section 13.
@@ -49,6 +50,24 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   String? _existingThumbPath;
   bool _loaded = false;
   bool _saving = false;
+  int _defaultThreshold = 2;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isEdit) {
+      Future<void>(() async {
+        try {
+          final settings = await ref.read(shopSettingsProvider.future);
+          if (!mounted || _loaded) return;
+          _defaultThreshold = settings.defaultLowStock;
+          if (_threshold.text == '2') {
+            _threshold.text = '${settings.defaultLowStock}';
+          }
+        } catch (_) {}
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -160,7 +179,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _price.text = _numText((f['sale_price'] as num?) ?? 0);
       _cost.text = draft.cost == null ? '' : _numText(draft.cost!);
       _qty.text = draft.initialQty == null ? '' : '${draft.initialQty}';
-      _threshold.text = '${(f['low_stock_threshold'] as num?)?.toInt() ?? 2}';
+      _threshold.text =
+          '${(f['low_stock_threshold'] as num?)?.toInt() ?? _defaultThreshold}';
       _brand.text = (f['brand'] as String?) ?? '';
       _models.text = (f['compatible_models'] as String?) ?? '';
       _shelf.text = (f['shelf_location'] as String?) ?? '';
@@ -183,7 +203,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _price.clear();
       _cost.clear();
       _qty.clear();
-      _threshold.text = '2';
+      _threshold.text = '$_defaultThreshold';
       _brand.clear();
       _models.clear();
       _shelf.clear();

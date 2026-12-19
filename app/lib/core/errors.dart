@@ -29,5 +29,26 @@ String friendlyError(Object error, AppLocalizations l10n) {
     }
     return l10n.somethingWentWrong;
   }
+  if (error is FunctionException) {
+    final details = error.details;
+    String? msg;
+    if (details is Map && details['error'] is String) {
+      msg = (details['error'] as String).trim();
+    } else if (details is String) {
+      msg = details.trim();
+    }
+    if (msg != null && msg.isNotEmpty) {
+      final lower = msg.toLowerCase();
+      if (lower.contains('already used')) return l10n.nameAlreadyUsed;
+      if (!lower.contains('not allowed') &&
+          !lower.contains('function') &&
+          !lower.contains('stack') &&
+          !lower.contains('exception') &&
+          msg.length <= 160) {
+        return msg;
+      }
+    }
+    return l10n.somethingWentWrong;
+  }
   return l10n.somethingWentWrong;
 }

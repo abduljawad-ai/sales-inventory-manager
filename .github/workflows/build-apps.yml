@@ -1,4 +1,4 @@
-name: Build Demo 1 apps
+name: Build ShopStock apps (APK + Windows installer)
 
 on:
   workflow_dispatch:
@@ -9,6 +9,22 @@ on:
         type: string
       supabase_anon_key:
         description: Supabase anon key (empty uses repository variable SUPABASE_ANON_KEY)
+        required: false
+        type: string
+      firebase_api_key:
+        description: Firebase Web API key for Android push (empty uses repository variable)
+        required: false
+        type: string
+      firebase_app_id:
+        description: Firebase Android App ID (empty uses repository variable)
+        required: false
+        type: string
+      firebase_sender_id:
+        description: Firebase sender ID (empty uses repository variable)
+        required: false
+        type: string
+      firebase_project_id:
+        description: Firebase project ID (empty uses repository variable)
         required: false
         type: string
 
@@ -38,18 +54,42 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Decode release keystore (optional)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/shopstock-release.jks"
+
       - name: Build release APK
         env:
           SUPABASE_URL: ${{ inputs.supabase_url || vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ inputs.supabase_anon_key || vars.SUPABASE_ANON_KEY }}
+          FIREBASE_API_KEY: ${{ inputs.firebase_api_key || vars.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ inputs.firebase_app_id || vars.FIREBASE_APP_ID }}
+          FIREBASE_SENDER_ID: ${{ inputs.firebase_sender_id || vars.FIREBASE_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ inputs.firebase_project_id || vars.FIREBASE_PROJECT_ID }}
+          ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/shopstock-release.jks', runner.temp) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "SUPABASE_URL and SUPABASE_ANON_KEY are required (inputs or repository variables)." >&2
             exit 1
           fi
-          flutter build apk --release \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+          args=(
+            --dart-define=SUPABASE_URL="$SUPABASE_URL"
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          )
+          for key in FIREBASE_API_KEY FIREBASE_APP_ID FIREBASE_SENDER_ID FIREBASE_PROJECT_ID; do
+            val="${!key:-}"
+            if [ -n "$val" ]; then
+              args+=("--dart-define=$key=$val")
+            fi
+          done
+          flutter build apk --release "${args[@]}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -81,6 +121,7 @@ jobs:
           SUPABASE_URL: ${{ inputs.supabase_url || vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ inputs.supabase_anon_key || vars.SUPABASE_ANON_KEY }}
         run: |
+          set -euo pipefail
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "SUPABASE_URL and SUPABASE_ANON_KEY are required (inputs or repository variables)." >&2
             exit 1
@@ -93,9 +134,31 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath ShopStock-Windows.zip
 
+      - name: Build Windows installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found at $iscc" }
+          $line = Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1
+          $version = $line.Matches[0].Groups[1].Value
+          Write-Host "Building installer for version $version"
+          & $iscc "/DMyAppVersion=$version" "windows\installer\shopstock.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Upload Windows zip
         uses: actions/upload-artifact@v4
         with:
           name: ShopStock-windows-zip
           path: app/ShopStock-Windows.zip
+          if-no-files-found: error
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShopStock-windows-installer
+          path: app/build/installer/ShopStock-Setup.exe
           if-no-files-found: error

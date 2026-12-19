@@ -9,12 +9,14 @@ class AppProfile {
     required this.fullName,
     required this.role,
     required this.active,
+    this.username,
   });
 
   final String id;
   final String fullName;
   final UserRole role;
   final bool active;
+  final String? username;
 
   bool get isAdmin => role == UserRole.admin;
 
@@ -26,23 +28,31 @@ class AppProfile {
           ? UserRole.admin
           : UserRole.employee,
       active: (map['active'] as bool?) ?? false,
+      username: map['username'] as String?,
     );
   }
 }
 
 /// A row of `categories`.
 class Category {
-  const Category({required this.id, required this.name, this.sortOrder = 0});
+  const Category({
+    required this.id,
+    required this.name,
+    this.sortOrder = 0,
+    this.active = true,
+  });
 
   final String id;
   final String name;
   final int sortOrder;
+  final bool active;
 
   factory Category.fromMap(Map<String, dynamic> map) {
     return Category(
       id: map['id'] as String,
       name: map['name'] as String,
       sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
+      active: (map['active'] as bool?) ?? true,
     );
   }
 }
@@ -98,17 +108,58 @@ class PaymentMethod {
     required this.id,
     required this.name,
     this.sortOrder = 0,
+    this.active = true,
+    this.isCredit = false,
   });
 
   final String id;
   final String name;
   final int sortOrder;
+  final bool active;
+  final bool isCredit;
 
   factory PaymentMethod.fromMap(Map<String, dynamic> map) {
     return PaymentMethod(
       id: map['id'] as String,
       name: map['name'] as String,
       sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
+      active: (map['active'] as bool?) ?? true,
+      isCredit: (map['is_credit'] as bool?) ?? false,
+    );
+  }
+}
+
+/// Single row of `shop_settings`.
+class ShopSettings {
+  const ShopSettings({
+    required this.shopName,
+    required this.defaultLowStock,
+    this.latestVersion,
+    this.minVersion,
+    this.androidUrl,
+    this.windowsUrl,
+  });
+
+  final String shopName;
+  final int defaultLowStock;
+  final String? latestVersion;
+  final String? minVersion;
+  final String? androidUrl;
+  final String? windowsUrl;
+
+  factory ShopSettings.fromMap(Map<String, dynamic> map) {
+    String? text(String key) {
+      final v = (map[key] as String?)?.trim();
+      return (v == null || v.isEmpty) ? null : v;
+    }
+
+    return ShopSettings(
+      shopName: ((map['shop_name'] as String?) ?? '').trim(),
+      defaultLowStock: (map['default_low_stock'] as num?)?.toInt() ?? 2,
+      latestVersion: text('latest_version'),
+      minVersion: text('min_version'),
+      androidUrl: text('android_url'),
+      windowsUrl: text('windows_url'),
     );
   }
 }
@@ -121,6 +172,7 @@ class SaleLine {
     required this.unitPrice,
     this.listPrice,
     this.thumbPath,
+    this.unitCost,
   });
 
   final String productName;
@@ -131,6 +183,12 @@ class SaleLine {
   /// Thumbnail path embedded from `products(thumb_path)` (optional).
   final String? thumbPath;
 
+  /// Buying price (admin only; RLS omits `sale_item_costs` for employees).
+  final double? unitCost;
+
+  double? get profit =>
+      unitCost == null ? null : (unitPrice - unitCost!) * qty;
+
   factory SaleLine.fromMap(Map<String, dynamic> map) {
     return SaleLine(
       productName: (map['product_name'] as String?) ?? '',
@@ -138,8 +196,22 @@ class SaleLine {
       unitPrice: (map['unit_price'] as num?)?.toDouble() ?? 0,
       listPrice: (map['list_price'] as num?)?.toDouble(),
       thumbPath: _thumbFrom(map['products']),
+      unitCost: _unitCostFrom(map['sale_item_costs']),
     );
   }
+}
+
+double? _unitCostFrom(Object? embedded) {
+  if (embedded is Map && embedded['unit_cost'] != null) {
+    return (embedded['unit_cost'] as num).toDouble();
+  }
+  if (embedded is List && embedded.isNotEmpty) {
+    final first = embedded.first;
+    if (first is Map && first['unit_cost'] != null) {
+      return (first['unit_cost'] as num).toDouble();
+    }
+  }
+  return null;
 }
 
 String? _thumbFrom(Object? embedded) {
@@ -160,6 +232,9 @@ class SaleSummary {
     required this.voided,
     required this.paymentMethodName,
     required this.lines,
+    this.soldByName = '',
+    this.customerName,
+    this.onCredit = false,
   });
 
   final String id;
@@ -168,6 +243,9 @@ class SaleSummary {
   final bool voided;
   final String paymentMethodName;
   final List<SaleLine> lines;
+  final String soldByName;
+  final String? customerName;
+  final bool onCredit;
 
   int get itemCount => lines.fold(0, (sum, l) => sum + l.qty);
 
@@ -179,11 +257,25 @@ class SaleSummary {
       voided: (map['voided'] as bool?) ?? false,
       paymentMethodName: _embeddedName(map['payment_methods']),
       lines: _linesFrom(map['sale_items']),
+      soldByName: _embeddedFullName(
+        map['sold_by_profile'] ?? map['profiles'],
+      ),
+      customerName: map['customer_name'] as String?,
+      onCredit: (map['on_credit'] as bool?) ?? false,
     );
   }
 }
 
-/// Read-only sale detail (employee view).
+String _embeddedFullName(Object? embedded) {
+  if (embedded is Map) return (embedded['full_name'] as String?) ?? '';
+  if (embedded is List && embedded.isNotEmpty) {
+    final first = embedded.first;
+    if (first is Map) return (first['full_name'] as String?) ?? '';
+  }
+  return '';
+}
+
+/// Read-only sale detail (employee view; admins also see costs + profit).
 class SaleDetail {
   const SaleDetail({
     required this.id,
@@ -195,6 +287,11 @@ class SaleDetail {
     this.customerName,
     this.customerPhone,
     this.note,
+    this.customerId,
+    this.onCredit = false,
+    this.soldByName = '',
+    this.voidReason,
+    this.voidedAt,
   });
 
   final String id;
@@ -206,6 +303,15 @@ class SaleDetail {
   final String? customerName;
   final String? customerPhone;
   final String? note;
+  final String? customerId;
+  final bool onCredit;
+  final String soldByName;
+  final String? voidReason;
+  final DateTime? voidedAt;
+
+  double get totalProfit =>
+      lines.fold<double>(0, (sum, l) => sum + (l.profit ?? 0));
+  bool get hasCosts => lines.any((l) => l.unitCost != null);
 
   factory SaleDetail.fromMap(Map<String, dynamic> map) {
     return SaleDetail(
@@ -218,8 +324,73 @@ class SaleDetail {
       customerName: map['customer_name'] as String?,
       customerPhone: map['customer_phone'] as String?,
       note: map['note'] as String?,
+      customerId: map['customer_id'] as String?,
+      onCredit: (map['on_credit'] as bool?) ?? false,
+      soldByName: _embeddedFullName(
+        map['sold_by_profile'] ?? map['profiles'],
+      ),
+      voidReason: map['void_reason'] as String?,
+      voidedAt: map['voided_at'] == null
+          ? null
+          : DateTime.parse(map['voided_at'] as String),
     );
   }
+}
+
+/// A customer with their current udhaar balance (`customer_balances`).
+class UdhaarCustomer {
+  const UdhaarCustomer({
+    required this.id,
+    required this.name,
+    this.phone,
+    required this.balance,
+  });
+
+  final String id;
+  final String name;
+  final String? phone;
+  final double balance;
+
+  factory UdhaarCustomer.fromMap(Map<String, dynamic> map) {
+    return UdhaarCustomer(
+      id: map['customer_id'] as String,
+      name: (map['name'] as String?) ?? '',
+      phone: map['phone'] as String?,
+      balance: (map['balance'] as num?)?.toDouble() ?? 0,
+    );
+  }
+}
+
+/// One row in a customer's udhaar history (credit sale or payment).
+class CustomerLedgerEntry {
+  const CustomerLedgerEntry({
+    required this.id,
+    required this.createdAt,
+    required this.isPayment,
+    required this.amount,
+    required this.paymentMethodName,
+    this.note,
+    this.voided = false,
+    this.lines = const [],
+  });
+
+  final String id;
+  final DateTime createdAt;
+  final bool isPayment;
+  final double amount;
+  final String paymentMethodName;
+  final String? note;
+  final bool voided;
+  final List<SaleLine> lines;
+
+  int get itemCount => lines.fold(0, (sum, l) => sum + l.qty);
+}
+
+class CustomerLedger {
+  const CustomerLedger({required this.customer, required this.entries});
+
+  final UdhaarCustomer customer;
+  final List<CustomerLedgerEntry> entries;
 }
 
 String _embeddedName(Object? embedded) {
@@ -288,6 +459,7 @@ class DashboardSummary {
     required this.lowStockCount,
     required this.byPayment,
     required this.byEmployee,
+    this.udhaarOwed = 0,
   });
 
   final double totalSales;
@@ -296,6 +468,7 @@ class DashboardSummary {
   final int lowStockCount;
   final List<PaymentSplit> byPayment;
   final List<EmployeeSplit> byEmployee;
+  final double udhaarOwed;
 
   factory DashboardSummary.fromMap(Map<String, dynamic> map) {
     List<Map<String, dynamic>> listOf(Object? raw) {
@@ -315,6 +488,7 @@ class DashboardSummary {
       byEmployee: listOf(
         map['by_employee'],
       ).map(EmployeeSplit.fromMap).toList(),
+      udhaarOwed: (map['udhaar_owed'] as num?)?.toDouble() ?? 0,
     );
   }
 }

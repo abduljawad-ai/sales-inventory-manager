@@ -747,4 +747,649 @@ class AppLocalizationsEn extends AppLocalizations {
   String currentlyInStock(String name, int count) {
     return '$name · Currently $count in stock';
   }
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get closeButton => 'Close';
+
+  @override
+  String get doneButton => 'Done';
+
+  @override
+  String get callButton => 'Call';
+
+  @override
+  String get navUdhaar => 'Udhaar';
+
+  @override
+  String get udhaarOwed => 'Udhaar owed';
+
+  @override
+  String get udhaarTotalOwed => 'Total owed';
+
+  @override
+  String udhaarOwedSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers owe',
+      one: '1 customer owes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get udhaarSearchHint => 'Search by name or phone';
+
+  @override
+  String get udhaarEmpty => 'No one owes money right now.';
+
+  @override
+  String get udhaarNoMatches => 'No customers match your search.';
+
+  @override
+  String get udhaarCustomerPaid => 'Customer paid';
+
+  @override
+  String get udhaarAmountLabel => 'How much did they pay?';
+
+  @override
+  String udhaarRecordPayment(String amount) {
+    return 'Record payment · $amount';
+  }
+
+  @override
+  String get udhaarRecordPaymentPlain => 'Record payment';
+
+  @override
+  String get udhaarPaymentSaved => 'Payment recorded.';
+
+  @override
+  String get udhaarPaymentHistoryLabel => 'Customer paid';
+
+  @override
+  String get udhaarCreditSaleLabel => 'Udhaar sale';
+
+  @override
+  String get udhaarNoHistory => 'No udhaar history yet.';
+
+  @override
+  String get udhaarCallFailed => 'Could not open the phone app.';
+
+  @override
+  String get udhaarNeedsCustomer => 'Name and phone are needed for udhaar.';
+
+  @override
+  String get customerNameRequiredLabel => 'Customer name';
+
+  @override
+  String get customerPhoneRequiredLabel => 'Customer phone';
+
+  @override
+  String get udhaarPhoneLabel => 'Phone';
+
+  @override
+  String get udhaarOwesLabel => 'Owes';
+
+  @override
+  String get udhaarPaidUp => 'All paid up';
+
+  @override
+  String get udhaarAmountInvalid =>
+      'Please enter how much they paid as a number.';
+
+  @override
+  String get udhaarAmountTooBig =>
+      'The amount cannot be more than what the customer owes.';
+
+  @override
+  String get udhaarAmountRequired => 'Please enter how much the customer paid.';
+
+  @override
+  String get udhaarHistoryTitle => 'History';
+
+  @override
+  String get udhaarPickCustomer => 'Pick a customer to see their udhaar.';
+
+  @override
+  String get udhaarCustomerNotFound => 'Customer not found.';
+
+  @override
+  String get viewUdhaar => 'View udhaar →';
+
+  @override
+  String get rangeToday => 'Today';
+
+  @override
+  String get range7Days => '7 days';
+
+  @override
+  String get range30Days => '30 days';
+
+  @override
+  String get rangeAll => 'All time';
+
+  @override
+  String get salesAllStaff => 'All staff';
+
+  @override
+  String get salesAllPayments => 'All payments';
+
+  @override
+  String get salesNoMatches => 'No sales match these filters.';
+
+  @override
+  String get salesFiltersDate => 'Date';
+
+  @override
+  String get salesFiltersStaff => 'Staff';
+
+  @override
+  String get soldByLabel => 'Sold by';
+
+  @override
+  String get profitLabel => 'Profit';
+
+  @override
+  String get saleProfitLabel => 'Profit on this sale';
+
+  @override
+  String costProfitLine(String cost, String profit) {
+    return 'Buying $cost · Profit $profit';
+  }
+
+  @override
+  String get cancelSaleButton => 'Cancel sale';
+
+  @override
+  String get cancelSaleTitle => 'Cancel this sale?';
+
+  @override
+  String get cancelSaleBody =>
+      'Stock goes back into stock. This cannot be undone.';
+
+  @override
+  String get cancelSaleReasonLabel => 'Why are you cancelling it?';
+
+  @override
+  String get cancelSaleKeep => 'Keep sale';
+
+  @override
+  String get cancelSaleReasonRequired =>
+      'Please say why this sale is cancelled.';
+
+  @override
+  String get saleCancelled => 'Sale cancelled.';
+
+  @override
+  String cancelledBecause(String reason) {
+    return 'Cancelled because: $reason';
+  }
+
+  @override
+  String get onUdhaarBadge => 'On udhaar';
+
+  @override
+  String get teamTitle => 'Team';
+
+  @override
+  String get teamSubtitle => 'People who can sign in and sell';
+
+  @override
+  String get addEmployee => 'Add employee';
+
+  @override
+  String get addEmployeeTitle => 'Add employee';
+
+  @override
+  String get fullNameLabel => 'Full name';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get resetPasswordTitle => 'Reset password';
+
+  @override
+  String resetPasswordBody(String name) {
+    return 'Type a new password for $name.';
+  }
+
+  @override
+  String get resetPasswordButton => 'Reset password';
+
+  @override
+  String get turnOffAccess => 'Turn off access';
+
+  @override
+  String get turnOnAccess => 'Turn on access';
+
+  @override
+  String get turnOffTitle => 'Turn off this account?';
+
+  @override
+  String get turnOffBody =>
+      'They will not be able to sign in or sell until you turn it back on.';
+
+  @override
+  String get turnOffConfirm => 'Turn off';
+
+  @override
+  String get employeeAdded => 'Employee added.';
+
+  @override
+  String get employeeTurnedOn => 'Access turned on.';
+
+  @override
+  String get employeeTurnedOff => 'Access turned off.';
+
+  @override
+  String get passwordResetDone => 'Password changed.';
+
+  @override
+  String get employeeNotFound => 'Employee not found.';
+
+  @override
+  String get noEmployeesYet =>
+      'No employees yet. Add one to let them sign in and sell.';
+
+  @override
+  String get employeeActiveBadge => 'Active';
+
+  @override
+  String get employeeTurnedOffBadge => 'Turned off';
+
+  @override
+  String get usernameHint => 'Lowercase letters and numbers, e.g. ali';
+
+  @override
+  String get errFullNameRequired => 'Please enter the employee\'s name.';
+
+  @override
+  String get errUsernameInvalid =>
+      'Username must be 2–30 characters: letters, numbers, dots, dashes or underscores.';
+
+  @override
+  String get errPasswordRequired => 'Please enter a password.';
+
+  @override
+  String get errPasswordShort => 'Password must be at least 6 characters.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsShopSection => 'Shop';
+
+  @override
+  String get shopNameLabel => 'Shop name';
+
+  @override
+  String get defaultLowStockLabel => 'Default warn-below level';
+
+  @override
+  String get defaultLowStockHelp =>
+      'New products start with this warn level. You can change it on each product.';
+
+  @override
+  String get settingsSaved => 'Shop details saved.';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get categoryNameLabel => 'Category name';
+
+  @override
+  String get paymentMethodsTitle => 'Payment methods';
+
+  @override
+  String get addPaymentMethod => 'Add payment method';
+
+  @override
+  String get paymentMethodNameLabel => 'Payment method name';
+
+  @override
+  String get renameTitle => 'Rename';
+
+  @override
+  String get nameRequired => 'Please enter a name.';
+
+  @override
+  String get nameAlreadyUsed => 'That name is already used.';
+
+  @override
+  String get udhaarMethodFixed => 'Used for udhaar sales. Keep it on.';
+
+  @override
+  String get itemSaved => 'Saved.';
+
+  @override
+  String get errShopNameRequired => 'Please enter the shop name.';
+
+  @override
+  String get errNumberIntegerRequired => 'Please enter a whole number.';
+
+  @override
+  String get exportTitle => 'Export';
+
+  @override
+  String get exportStockCsv => 'Stock CSV';
+
+  @override
+  String get exportSalesCsv => 'Sales CSV';
+
+  @override
+  String get exportUdhaarCsv => 'Udhaar CSV';
+
+  @override
+  String get exportStockHelp =>
+      'All products with buying price, selling price and stock.';
+
+  @override
+  String get exportSalesHelp => 'Sales between the two dates.';
+
+  @override
+  String get exportUdhaarHelp => 'Every customer who still owes money.';
+
+  @override
+  String get dateFromLabel => 'From';
+
+  @override
+  String get dateToLabel => 'To';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get exporting => 'Preparing…';
+
+  @override
+  String get exportFailed => 'Could not export. Please try again.';
+
+  @override
+  String get exportEmpty => 'There is nothing to export yet.';
+
+  @override
+  String get exportReady => 'Export ready.';
+
+  @override
+  String get exportDateInvalid =>
+      'The second date must be the same or after the first date.';
+
+  @override
+  String get appSectionTitle => 'App';
+
+  @override
+  String get checkForUpdate => 'Check for update';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'Version $version is ready. Please update when you can.';
+  }
+
+  @override
+  String get updateForceBody =>
+      'This version is too old. Please update to keep using the app.';
+
+  @override
+  String get updateDownloadButton => 'Download update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateUpToDate => 'You are using the latest version.';
+
+  @override
+  String get updateCheckFailed =>
+      'Could not check for updates. Please try again.';
+
+  @override
+  String get updateOpenFailed => 'Could not open the download link.';
+
+  @override
+  String get moreTeamHelp => 'Add staff and manage who can sign in.';
+
+  @override
+  String get moreSettingsHelp => 'Shop name, categories, payment methods.';
+
+  @override
+  String get moreExportHelp => 'Download stock, sales and udhaar as CSV.';
+
+  @override
+  String get appInfoTitle => 'App';
+
+  @override
+  String get saleWaitingInternet => 'Sale saved. Waiting for internet.';
+
+  @override
+  String get needsFixing => 'Needs fixing';
+
+  @override
+  String get tryNow => 'Try now';
+
+  @override
+  String get removeQueuedTitle => 'Remove this sale?';
+
+  @override
+  String get removeQueuedBody =>
+      'It was not saved. You can ring it up again with the correct details.';
+
+  @override
+  String get removeQueuedConfirm => 'Remove';
+
+  @override
+  String get queuedSaleRemoved => 'Sale removed.';
+
+  @override
+  String get queuedSaleErrorTitle => 'This sale could not be saved';
+
+  @override
+  String get onlineAgain => 'Online again.';
+
+  @override
+  String get checkingForUpdate => 'Checking…';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get deleteTitle => 'Delete this?';
+
+  @override
+  String get deleteBody => 'This cannot be undone.';
+
+  @override
+  String get errInUse =>
+      'This is used by products or sales. Turn it off instead.';
+
+  @override
+  String get offLabel => 'Off';
+
+  @override
+  String get moreToolsTitle => 'Shop tools';
+
+  @override
+  String get moreAppTitle => 'App';
+
+  @override
+  String get saleCostLabel => 'Buying cost';
+
+  @override
+  String get saleTotalProfit => 'Profit';
+
+  @override
+  String get saleItemsTitle => 'Items';
+
+  @override
+  String get udhaarPaymentNoteHint => 'Note (optional)';
+
+  @override
+  String get callCustomer => 'Call customer';
+
+  @override
+  String udhaarOwesAmount(Object amount) {
+    return '$amount owed';
+  }
+
+  @override
+  String get saleQueueRetryHint => 'It will keep trying while the app is open.';
+
+  @override
+  String get savingLabel => 'Saving…';
+
+  @override
+  String get udhaarSubtitle => 'Customers who still owe money';
+
+  @override
+  String get settingsSubtitle => 'Shop name, categories and payment methods';
+
+  @override
+  String get exportSubtitle => 'Download your lists as CSV files';
+
+  @override
+  String get itemTurnOn => 'Turn on';
+
+  @override
+  String get itemTurnOff => 'Turn off';
+
+  @override
+  String get settingsLoadFailed =>
+      'Could not load the shop details. Please try again.';
+
+  @override
+  String get teamLoadFailed => 'Could not load the team. Please try again.';
+
+  @override
+  String get categoriesLoadFailed =>
+      'Could not load categories. Please try again.';
+
+  @override
+  String get paymentMethodsLoadFailed =>
+      'Could not load payment methods. Please try again.';
+
+  @override
+  String get csvProduct => 'Product';
+
+  @override
+  String get csvCategory => 'Category';
+
+  @override
+  String get csvBrand => 'Brand';
+
+  @override
+  String get csvSellingPrice => 'Selling price';
+
+  @override
+  String get csvBuyingPrice => 'Buying price';
+
+  @override
+  String get csvStock => 'Stock';
+
+  @override
+  String get csvLowStockLevel => 'Warn below';
+
+  @override
+  String get csvCondition => 'Condition';
+
+  @override
+  String get csvShelf => 'Shelf';
+
+  @override
+  String get csvNotes => 'Notes';
+
+  @override
+  String get csvDate => 'Date';
+
+  @override
+  String get csvTime => 'Time';
+
+  @override
+  String get csvStaff => 'Staff';
+
+  @override
+  String get csvCustomer => 'Customer';
+
+  @override
+  String get csvPhone => 'Phone';
+
+  @override
+  String get csvPayment => 'Payment';
+
+  @override
+  String get csvQuantity => 'Quantity';
+
+  @override
+  String get csvPrice => 'Price';
+
+  @override
+  String get csvTotal => 'Total';
+
+  @override
+  String get csvStatus => 'Status';
+
+  @override
+  String get csvCancelled => 'Cancelled';
+
+  @override
+  String get csvOwed => 'Owed';
+
+  @override
+  String get updateCheckingOnLaunch => 'Checking for app updates…';
+
+  @override
+  String get openAppLabel => 'Open ShopStock';
+
+  @override
+  String get quitLabel => 'Quit';
+
+  @override
+  String get notifNewSaleTitle => 'New sale';
+
+  @override
+  String get notifLowStockTitle => 'Low stock';
+
+  @override
+  String notifSaleBody(String staff, int count, String total, String payment) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$staff sold $_temp0 · $total · $payment';
+  }
+
+  @override
+  String notifLowStockBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left',
+      one: '1 left',
+      zero: 'Out of stock',
+    );
+    return '$name · $_temp0';
+  }
+
+  @override
+  String get startWithWindows => 'Start with Windows';
+
+  @override
+  String get startWithWindowsHelp => 'Open ShopStock when this PC turns on.';
+
+  @override
+  String get startWithWindowsFailed => 'Could not change the start-up setting.';
+
+  @override
+  String get startWithWindowsSaved => 'Start-up setting saved.';
 }

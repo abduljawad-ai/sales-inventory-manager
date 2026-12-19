@@ -130,7 +130,7 @@ insert into profiles (id, full_name, role, active) values
 select id as cash_id from payment_methods where name = 'Cash' \gset
 
 select tests.assert((select count(*) from categories) = 9, 'seed categories');
-select tests.assert((select count(*) from payment_methods) = 4, 'seed payment methods');
+select tests.assert((select count(*) from payment_methods) = 5, 'seed payment methods');
 select tests.assert((select shop_name from shop_settings) = 'My Shop', 'seed shop_settings');
 select tests.assert((select public from storage.buckets where id = 'product-images'), 'product-images bucket is public');
 
@@ -251,7 +251,7 @@ set role authenticated;
 
 select tests.assert((select count(*) from products) >= 3, 'employee can read products');
 select tests.assert((select count(*) from categories) = 9, 'employee can read categories');
-select tests.assert((select count(*) from payment_methods) = 4, 'employee can read payment methods');
+select tests.assert((select count(*) from payment_methods) = 5, 'employee can read payment methods');
 select tests.assert((select count(*) from shop_settings) = 1, 'employee can read shop settings');
 select tests.assert((select count(*) from product_costs) = 0, 'employee cannot read product_costs');
 select tests.assert((select count(*) from stock_movements) = 0, 'employee cannot read stock_movements');

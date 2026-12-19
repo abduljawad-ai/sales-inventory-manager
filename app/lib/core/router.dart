@@ -14,7 +14,12 @@ import '../features/sales/my_sales_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
 import '../features/sales/sales_screen.dart';
 import '../features/sales/sell_screen.dart';
+import '../features/settings/export_screen.dart';
 import '../features/settings/more_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/team/team_screen.dart';
+import '../features/udhaar/udhaar_customer_screen.dart';
+import '../features/udhaar/udhaar_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shared/widgets/app_shell.dart';
 import 'splash_screen.dart';
@@ -48,12 +53,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         return isAdmin ? '/home' : '/sell';
       }
 
-      final adminPaths = {'/home', '/stock', '/sales', '/more'};
+      final adminPaths = {'/home', '/stock', '/sales', '/udhaar', '/more'};
       final employeePaths = {'/sell', '/my-sales'};
       final inAdminArea =
           adminPaths.contains(loc) ||
           loc.startsWith('/stock/') ||
-          loc.startsWith('/sales/');
+          loc.startsWith('/sales/') ||
+          loc.startsWith('/udhaar/') ||
+          loc.startsWith('/more/');
       final inEmployeeArea =
           employeePaths.contains(loc) || loc.startsWith('/my-sales/');
       if (isAdmin && inEmployeeArea) return '/home';
@@ -88,6 +95,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 label: l10n.navSales,
                 icon: Icons.receipt_long_outlined,
                 selectedIcon: Icons.receipt_long,
+              ),
+              AppDestination(
+                label: l10n.navUdhaar,
+                icon: Icons.account_balance_wallet_outlined,
+                selectedIcon: Icons.account_balance_wallet,
               ),
               AppDestination(
                 label: l10n.navMore,
@@ -158,8 +170,38 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/udhaar',
+                builder: (context, state) => const UdhaarScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => UdhaarCustomerScreen(
+                      customerId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/more',
                 builder: (context, state) => const MoreScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'team',
+                    builder: (context, state) => const TeamScreen(),
+                  ),
+                  GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => const SettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'export',
+                    builder: (context, state) => const ExportScreen(),
+                  ),
+                ],
               ),
             ],
           ),

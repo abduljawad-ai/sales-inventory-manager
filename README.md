@@ -1,108 +1,162 @@
-# ShopStock — Inventory & Sales Tracker
+# ShopStock — Stock & Sales Tracker for a mobile shop
 
-Used-phone and spare-parts shop tracker. Flutter app (Android + Windows), Supabase backend.
-Total running cost: $0 (free tiers only, no payment card).
+Flutter app (Android + Windows) with a Supabase backend for a used-phone and
+spare-parts shop. **Total running cost: $0** (free tiers only, no payment card).
 
-**Plan:** `plan/part1.md` … `plan/part5.md` (single plan, read in order). Design system: `ui design/shopstockv1/shopstock_design_system.md` ("Shopify Polaris Ledger").
+- **Plan:** `plan/part1.md` … `plan/part5.md` (single plan, read in order).
+- **Operations (developer + owner):** [`docs/ops.md`](docs/ops.md) — accounts,
+  secrets, releases, backups/restore, FCM setup, CSV import, load test.
+- **One-page user guide:** [`docs/cheat-sheet.md`](docs/cheat-sheet.md).
+- **Design system:** `ui design/shopstockv1/shopstock_design_system.md`
+  ("Shopify Polaris Ledger").
 
 ## Layout
 
 ```
 app/                     Flutter app (Android + Windows deliverables)
-  linux/, web/           Dev preview targets only (laptop testing, not shipped)
+  lib/core/              Supabase client, router, theme, models, formatters, connectivity
+  lib/features/
+    auth/                login, session, role
+    inventory/           Stock pages, product form, image pipeline
+    sales/               Sell, cart, checkout, My sales, admin Sales, offline queue
+    dashboard/           Home tiles + live feed
+    udhaar/              customers, balances, Customer paid
+    team/                add employee, reset password, access on/off
+    settings/            shop settings, categories, payment methods, CSV export, update check
+    notifications/       Android FCM/local notifications, Windows toast/tray/start-up
+  android/ windows/      shipped targets; linux/ web/ are dev-preview only
 supabase/
-  migrations/            0001_init.sql, 0002_rls.sql, 0003_rpcs.sql  (0004_udhaar.sql comes in Demo 2)
-  tests/                 00_stubs.sql (local-only Supabase stubs), 01_phase1_backend_test.sql, run.sh
-  config.jsonc           Local Supabase settings for the laptop preview
-.github/workflows/       sql-tests.yml, later keepalive/backup/release
+  migrations/            0001_init, 0002_rls, 0003_rpcs, 0004_udhaar, 0005_admin, 0006_opening_balances
+  functions/             manage-employee, notify-admin
+  tests/                 SQL tests (run in throwaway Postgres via Docker)
+  config.jsonc           local Supabase settings for the laptop preview
+scripts/
+  import_stock.mjs       CSV import for stock + opening udhaar (owner login + RPCs)
+  load_test.sql          2,000 products + 3 months of test sales (throwaway project only)
+  setup_webhooks.sql     template for the database webhooks (notify-admin)
+docs/                    ops.md, cheat-sheet.md
+.github/workflows/       flutter.yml, sql-tests.yml, build-apps.yml, keepalive.yml, backup.yml
 plan/                    The plan
-ui design/               Design system + reference HTML screens
+ui design/               Design system + reference screens
 ```
 
-## Backend tests (Phase 1)
+## Backend tests (SQL)
 
-Runs all migrations plus the SQL test suite in a throwaway Postgres with Supabase stubs
-(roles, `auth.uid()`, storage bucket tables, realtime publication). Needs Docker.
+Applies all migrations and the SQL test suite in a throwaway Postgres with
+Supabase stubs. Needs Docker.
 
 ```bash
-supabase/tests/run.sh
+bash supabase/tests/run.sh
 ```
 
-The same suite runs in CI via `.github/workflows/sql-tests.yml`.
+Runs in CI via `.github/workflows/sql-tests.yml`.
 
-## App
+## App (developer)
 
 ```bash
 cd app
 flutter pub get
 flutter analyze
 flutter test
-# run (needs a device / emulator):
+# run on a connected Android device / emulator:
 flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ```
 
-Supabase URL and anon key are compile-time `--dart-define` values (never committed).
-Without them the app shows a short "Setup needed" screen.
+Supabase URL and anon key are compile-time `--dart-define` values (never
+committed). Optional Firebase values for Android push:
+`--dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=... --dart-define=FIREBASE_SENDER_ID=... --dart-define=FIREBASE_PROJECT_ID=...`.
+Without Supabase values the app shows a short "Setup needed" screen; without
+Firebase values push is skipped and everything else works.
+
+### Releases (GitHub Actions)
+
+Actions → **Build ShopStock apps (APK + Windows installer)** → Run workflow.
+Artifacts:
+
+- `ShopStock-android-apk` — signed release APK (signing key from repo secrets)
+- `ShopStock-windows-installer` — `ShopStock-Setup.exe` (Inno Setup, unsigned,
+  SmartScreen: More info → Run anyway)
+- `ShopStock-windows-zip` — quick unzip-and-run folder
+
+The workflow uses repository variables `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
+optionally `FIREBASE_*`. After a release, update `shop_settings` version/links
+for the in-app update check (see `docs/ops.md` §5).
 
 ### Laptop preview (dev only — not a deliverable)
 
-The plan ships Android + Windows only. For trying every screen on your Linux laptop
-before the Windows build exists, the same Flutter code also targets `linux` (closest
-to the Windows exe) and `web` (browser preview on `http://localhost:8080`).
-The backend for this preview is a local Supabase stack in Docker — free, no account,
-no payment card, no secrets in the repo.
+For trying screens on Linux before the Windows build exists, the same code
+also targets `linux` and `web` against a local Supabase stack in Docker.
 
 ```bash
-# 1) One-time: start local Supabase (migrations 0001–0003 apply on first start).
-#    The first run downloads about 3 GB of Docker images, so it can take a while.
+# 1) One-time: start local Supabase (migrations apply on first start).
 npx supabase@latest start -x studio,imgproxy,mailpit,postgres-meta,edge-runtime,logflare,vector,supavisor
 
 # If you add a migration later, re-apply everything locally (wipes local data):
-# npx supabase@latest db reset --yes
+npx supabase@latest db reset --yes
 
-# 2) Local-only logins + a few demo products (safe to run again)
+# 2) Local-only logins + demo products (safe to run again)
 supabase/local_seed.sh
 #    owner / owner1234  (admin)
 #    ali   / ali1234    (employee)
 
-# 3) Run the desktop preview (needs: sudo apt install libgtk-3-dev, once)
+# 3) Run the desktop preview
 cd app
 ANON_KEY=$(npx supabase@latest status -o env | grep '^ANON_KEY=' | cut -d= -f2 | tr -d '"')
 flutter run -d linux \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=$ANON_KEY
-
-# Or in a browser on http://localhost:8080:
-flutter run -d web-server --web-port 8080 \
-  --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
-  --dart-define=SUPABASE_ANON_KEY=$ANON_KEY
 ```
 
-These logins/passwords are fake local-dev values in an on-laptop database only.
-Stop the backend later with `npx supabase@latest stop`.
+These logins/passwords are fake local-dev values on the laptop only.
 
-## What exists so far
+## What is built
 
-- **Phase 1 backend (done, SQL tests green):** `supabase/migrations/0001_init.sql` (schema + seed + constraints + `updated_at` trigger), `0002_rls.sql` (RLS, grants, realtime publication, storage bucket + policies), `0003_rpcs.sql` (`record_sale` v1, `void_sale`, `save_product`, `adjust_stock`, `set_product_active`, `dashboard_summary`). `supabase/tests/run.sh` passes.
-- **Phase 2 shell (done):** design-system theme (`lib/core/theme.dart`, bundled Schibsted Grotesk / Commissioner / Spline Sans Mono, light + dark), ARB localization (`lib/l10n/app_en.arb`, all user text in plain English), login with username + password + remember-me, role-based router guards, adaptive shell (bottom nav / 220px left rail), shared widgets (price text, product card, empty/error states, offline banner), formatters.
-- **Phase 3 admin stock (done):** Stock grid/list with live updates (Realtime + refresh on resume), search, category / low-stock / hidden filters; Add/Edit product (one scrolling screen, more-details section, one-phone toggle + IMEI, save & add another, copy last product); photo pipeline (pick, resize to 1024 + 256 thumb in a background isolate, upload to Storage, delete old files on replace); Product detail with buying price, stock history, Add stock / Fix count, Hide/Show product. Friendly plain-words errors for no internet / bad input.
-- **Phase 4 employee selling (done, online only):** Sell tab (search, category chips, In stock toggle, grid, stock badges), cart bar, checkout sheet (quantity stepper, editable price, payment method chips, optional customer name/phone/note), `record_sale` with generated `client_ref`, success check screen, My sales list + read-only sale detail, plain messages for no internet / not enough stock / product unavailable.
-- **Phase 5 live home (done):** Home tiles from `dashboard_summary` (today's sales, number of sales, today's profit, low-stock items → filtered Stock), live activity feed (Realtime, "Sold below price" chip, tap → sale detail), by-payment / by-employee splits, refetch on app resume.
-- **UI refresh (done):** "Shopify Polaris Ledger" design applied across the Demo 1 screens: new light/dark palette, card/input/pill styling, 228px Windows rail + compact Android top bar and bottom nav, themed pages (Home stat cards + live feed, Stock list/grid, Add product, Sell grid + cart bar/panel, Checkout, My sales, Sale detail, More, Login) and a persisted light/dark toggle.
-- **Preview tooling:** local Supabase config (`supabase/config.jsonc`), rerunnable local seed (`supabase/local_seed.sh`), Linux desktop + web dev preview targets. `flutter analyze` clean; 36 Flutter tests green.
-- **Cloud demo:** free Supabase project created (Mumbai) with migrations 0001–0003 applied, auth configured (public sign-ups off), owner + employee accounts and 5 demo products seeded. GitHub Actions workflow builds the Android release APK and Windows zip using repo variables `SUPABASE_URL` / `SUPABASE_ANON_KEY`.
-- **Still open before Demo 1 ships:** same-time live test on two real devices (owner + employee), and planned transfer of the Supabase project / GitHub repo to the shop owner's accounts. Windows app needs a quick check on an actual Windows PC.
+- **Phase 1 backend:** schema, RLS, grants, realtime publication, storage bucket
+  + policies, RPCs (`record_sale`, `void_sale`, `save_product`, `adjust_stock`,
+  `set_product_active`, `dashboard_summary`). SQL tests pass.
+- **Phases 2–5 shell, stock, selling, live home:** Polaris Ledger light/dark
+  UI, login + role shell, Stock grid/list with search/category/low-stock/hidden
+  filters, Add/Edit product with photo resize + upload, product detail with
+  stock history / Add stock / Fix count / Hide, Sell grid + cart + checkout,
+  My sales, Home tiles + live feed, refetch on resume.
+- **Demo 2 (Phases 6–7):** Udhaar ledger (credit checkout validation, admin
+  Udhaar tab, customer history, Customer paid, Call button, home "Udhaar owed"
+  tile); admin Sales list/filters/detail with cost + profit and Cancel sale;
+  Team screen via `manage-employee` Edge Function + `set_employee_active`;
+  Settings (shop name, default low-stock level, categories, payment methods);
+  CSV export for stock, sales and udhaar; in-app update check against
+  `shop_settings`.
+- **Release (Phase 8):** `notify-admin` Edge Function (FCM HTTP v1) + database
+  webhooks on new sales and low-stock crossings; Android FCM token sync for
+  admin devices, foreground/background notifications, tap-to-open; Windows
+  toasts on live sale / low-stock events, system tray (close hides to tray),
+  Start with Windows toggle; offline sale queue saved on device with
+  Waiting for internet / Needs fixing states, auto-retry on reconnect, resume
+  and every 30 s using idempotent `client_ref`; connectivity banner + retry.
+- **Release (Phase 9):** `keepalive.yml` (REST ping every 3 days), `backup.yml`
+  (weekly pg_dump artifacts kept 90 days), Inno Setup installer + stable
+  Android signing in `build-apps.yml`, opening udhaar balance migration
+  `0006` + SQL test, CSV import script, load-test SQL, `docs/ops.md`,
+  `docs/cheat-sheet.md`, Flutter unit tests for version compare, offline queue,
+  admin filters and CSV encoding.
 
 ## Milestones (plan section 15)
 
 | Milestone | Phases | Status |
-|-----------|--------|--------|
-| Demo 1 | 0–5 | Built and cloud-connected; new UI applied; APK + Windows zip built via GitHub Actions; waiting on real-device live test |
-| Demo 2 | 6–7 | Not started (udhaar ledger, sales list, team, settings, CSV) |
-| Release | 8–9 | Not started (push, offline selling, installer) |
+|---|---|---|
+| Demo 1 | 0–5 | Built; cloud-connected; APK + Windows artifacts via Actions |
+| Demo 2 | 6–7 | Built, migrations 0004–0005 applied to cloud, Edge Functions deployed |
+| Release | 8–9 | Code/workflows/docs in place; migration 0006 applied, functions + webhooks deployed. Remaining human steps below |
 
-## Open setup items (need the human)
+## Remaining human steps before real shop use
 
-- Real-device check of the Android APK + Windows zip (two devices signed in at once).
-- Handover: transfer the Supabase project and GitHub repo to the shop owner's accounts (Demo 1 is currently hosted under the builder's free account).
-- Create Firebase project (Spark, FCM only) — can wait until Phase 8.
+- Create the owner's Firebase project (Spark) and set `FIREBASE_*` repo vars +
+  `FIREBASE_SERVICE_ACCOUNT` Edge secret (`docs/ops.md` §4).
+- Two-device live check on real Android + Windows PC: sale push (app closed),
+  Windows toast + tray, low-stock alert fires once, airplane-mode sale syncs
+  once.
+- Test the Inno Setup installer and SmartScreen flow on the client's Windows PC.
+- Import real stock/udhaar with `scripts/import_stock.mjs`; optionally run the
+  load test on a throwaway project.
+- Hand over accounts (Supabase, GitHub, Firebase) and the Android keystore +
+  secrets to the shop owner (`docs/ops.md` §9).

@@ -5,8 +5,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/env.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'features/notifications/app_notifications.dart';
 import 'core/theme_controller.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'shared/widgets/app_connectivity.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +17,8 @@ Future<void> main() async {
     runApp(const _SetupMissingApp());
     return;
   }
+
+  await AppNotifications.bootstrapPlatform();
 
   await Supabase.initialize(
     url: AppEnv.supabaseUrl,
@@ -50,6 +54,9 @@ class ShopStockApp extends ConsumerWidget {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
+        builder: (context, child) => AppConnectivityFrame(
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

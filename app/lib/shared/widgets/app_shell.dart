@@ -1,11 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/formatters.dart';
+import '../../core/models.dart';
 import '../../core/shop_providers.dart';
 import '../../core/theme.dart';
 import '../../features/auth/auth_providers.dart';
+import '../../features/dashboard/dashboard_providers.dart';
 import '../../features/inventory/inventory_providers.dart';
+import '../../features/notifications/app_notifications.dart';
+import '../../features/settings/update_check.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'status_badge.dart';
 import 'theme_toggle_button.dart';
@@ -45,6 +52,7 @@ class AppShell extends ConsumerWidget {
     return loc == '/home' ||
         loc == '/stock' ||
         loc == '/sales' ||
+        loc == '/udhaar' ||
         loc == '/more' ||
         loc == '/sell' ||
         loc == '/my-sales';
@@ -73,6 +81,62 @@ class AppShell extends ConsumerWidget {
     final profile = ref.watch(authProfileProvider);
     final shopName = ref.watch(shopNameProvider).value ?? '';
     final isAdmin = profile?.isAdmin ?? false;
+
+    if (profile != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          checkForUpdates(context, ref, onLaunch: true);
+        }
+      });
+    }
+
+    // Windows desktop toasts for live sales and newly low-stock products.
+    // (Android gets push from the notify-admin Edge Function.)
+    if (isAdmin) {
+      ref.listen<AsyncValue<DashboardData>>(dashboardControllerProvider, (
+        previous,
+        next,
+      ) {
+        final prevFeed = previous?.value?.feed;
+        final data = next.value;
+        if (prevFeed == null || data == null) return;
+        final known = prevFeed.map((e) => e.id).toSet();
+        for (final entry in data.feed) {
+          if (known.contains(entry.id) || entry.voided) continue;
+          unawaited(
+            AppNotifications.showLocal(
+              title: l10n.notifNewSaleTitle,
+              body: l10n.notifSaleBody(
+                entry.employeeName,
+                entry.itemCount,
+                formatMoney(entry.total),
+                entry.paymentMethodName,
+              ),
+              route: '/sales/${entry.id}',
+            ),
+          );
+        }
+      });
+      ref.listen<AsyncValue<List<Product>>>(stockControllerProvider, (
+        previous,
+        next,
+      ) {
+        final prev = previous?.value;
+        final products = next.value;
+        if (prev == null || products == null) return;
+        final prevLow = prev.where((p) => p.isLowStock).map((p) => p.id).toSet();
+        for (final product in products) {
+          if (!product.isLowStock || prevLow.contains(product.id)) continue;
+          unawaited(
+            AppNotifications.showLocal(
+              title: l10n.notifLowStockTitle,
+              body: l10n.notifLowStockBody(product.name, product.qty),
+              route: '/stock/product/${product.id}',
+            ),
+          );
+        }
+      });
+    }
 
     int lowStockCount = 0;
     if (isAdmin) {

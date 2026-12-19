@@ -413,5 +413,273 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cancelButton": "Cancel",
+  "closeButton": "Close",
+  "doneButton": "Done",
+  "callButton": "Call",
+  "navUdhaar": "Udhaar",
+  "udhaarOwed": "Udhaar owed",
+  "udhaarTotalOwed": "Total owed",
+  "udhaarOwedSubtitle": "{count, plural, =1{1 customer owes} other{{count} customers owe}}",
+  "@udhaarOwedSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "udhaarSearchHint": "Search by name or phone",
+  "udhaarEmpty": "No one owes money right now.",
+  "udhaarNoMatches": "No customers match your search.",
+  "udhaarCustomerPaid": "Customer paid",
+  "udhaarAmountLabel": "How much did they pay?",
+  "udhaarRecordPayment": "Record payment · {amount}",
+  "@udhaarRecordPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "udhaarRecordPaymentPlain": "Record payment",
+  "udhaarPaymentSaved": "Payment recorded.",
+  "udhaarPaymentHistoryLabel": "Customer paid",
+  "udhaarCreditSaleLabel": "Udhaar sale",
+  "udhaarNoHistory": "No udhaar history yet.",
+  "udhaarCallFailed": "Could not open the phone app.",
+  "udhaarNeedsCustomer": "Name and phone are needed for udhaar.",
+  "customerNameRequiredLabel": "Customer name",
+  "customerPhoneRequiredLabel": "Customer phone",
+  "udhaarPhoneLabel": "Phone",
+  "udhaarOwesLabel": "Owes",
+  "udhaarPaidUp": "All paid up",
+  "udhaarAmountInvalid": "Please enter how much they paid as a number.",
+  "udhaarAmountTooBig": "The amount cannot be more than what the customer owes.",
+  "udhaarAmountRequired": "Please enter how much the customer paid.",
+  "udhaarHistoryTitle": "History",
+  "udhaarPickCustomer": "Pick a customer to see their udhaar.",
+  "udhaarCustomerNotFound": "Customer not found.",
+  "viewUdhaar": "View udhaar →",
+  "rangeToday": "Today",
+  "range7Days": "7 days",
+  "range30Days": "30 days",
+  "rangeAll": "All time",
+  "salesAllStaff": "All staff",
+  "salesAllPayments": "All payments",
+  "salesNoMatches": "No sales match these filters.",
+  "salesFiltersDate": "Date",
+  "salesFiltersStaff": "Staff",
+  "soldByLabel": "Sold by",
+  "profitLabel": "Profit",
+  "saleProfitLabel": "Profit on this sale",
+  "costProfitLine": "Buying {cost} · Profit {profit}",
+  "@costProfitLine": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "profit": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelSaleButton": "Cancel sale",
+  "cancelSaleTitle": "Cancel this sale?",
+  "cancelSaleBody": "Stock goes back into stock. This cannot be undone.",
+  "cancelSaleReasonLabel": "Why are you cancelling it?",
+  "cancelSaleKeep": "Keep sale",
+  "cancelSaleReasonRequired": "Please say why this sale is cancelled.",
+  "saleCancelled": "Sale cancelled.",
+  "cancelledBecause": "Cancelled because: {reason}",
+  "@cancelledBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "onUdhaarBadge": "On udhaar",
+  "teamTitle": "Team",
+  "teamSubtitle": "People who can sign in and sell",
+  "addEmployee": "Add employee",
+  "addEmployeeTitle": "Add employee",
+  "fullNameLabel": "Full name",
+  "newPasswordLabel": "New password",
+  "resetPasswordTitle": "Reset password",
+  "resetPasswordBody": "Type a new password for {name}.",
+  "@resetPasswordBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPasswordButton": "Reset password",
+  "turnOffAccess": "Turn off access",
+  "turnOnAccess": "Turn on access",
+  "turnOffTitle": "Turn off this account?",
+  "turnOffBody": "They will not be able to sign in or sell until you turn it back on.",
+  "turnOffConfirm": "Turn off",
+  "employeeAdded": "Employee added.",
+  "employeeTurnedOn": "Access turned on.",
+  "employeeTurnedOff": "Access turned off.",
+  "passwordResetDone": "Password changed.",
+  "employeeNotFound": "Employee not found.",
+  "noEmployeesYet": "No employees yet. Add one to let them sign in and sell.",
+  "employeeActiveBadge": "Active",
+  "employeeTurnedOffBadge": "Turned off",
+  "usernameHint": "Lowercase letters and numbers, e.g. ali",
+  "errFullNameRequired": "Please enter the employee's name.",
+  "errUsernameInvalid": "Username must be 2–30 characters: letters, numbers, dots, dashes or underscores.",
+  "errPasswordRequired": "Please enter a password.",
+  "errPasswordShort": "Password must be at least 6 characters.",
+  "settingsTitle": "Settings",
+  "settingsShopSection": "Shop",
+  "shopNameLabel": "Shop name",
+  "defaultLowStockLabel": "Default warn-below level",
+  "defaultLowStockHelp": "New products start with this warn level. You can change it on each product.",
+  "settingsSaved": "Shop details saved.",
+  "categoriesTitle": "Categories",
+  "addCategory": "Add category",
+  "categoryNameLabel": "Category name",
+  "paymentMethodsTitle": "Payment methods",
+  "addPaymentMethod": "Add payment method",
+  "paymentMethodNameLabel": "Payment method name",
+  "renameTitle": "Rename",
+  "nameRequired": "Please enter a name.",
+  "nameAlreadyUsed": "That name is already used.",
+  "udhaarMethodFixed": "Used for udhaar sales. Keep it on.",
+  "itemSaved": "Saved.",
+  "errShopNameRequired": "Please enter the shop name.",
+  "errNumberIntegerRequired": "Please enter a whole number.",
+  "exportTitle": "Export",
+  "exportStockCsv": "Stock CSV",
+  "exportSalesCsv": "Sales CSV",
+  "exportUdhaarCsv": "Udhaar CSV",
+  "exportStockHelp": "All products with buying price, selling price and stock.",
+  "exportSalesHelp": "Sales between the two dates.",
+  "exportUdhaarHelp": "Every customer who still owes money.",
+  "dateFromLabel": "From",
+  "dateToLabel": "To",
+  "exportButton": "Export",
+  "exporting": "Preparing…",
+  "exportFailed": "Could not export. Please try again.",
+  "exportEmpty": "There is nothing to export yet.",
+  "exportReady": "Export ready.",
+  "exportDateInvalid": "The second date must be the same or after the first date.",
+  "appSectionTitle": "App",
+  "checkForUpdate": "Check for update",
+  "updateAvailableTitle": "Update available",
+  "updateAvailableBody": "Version {version} is ready. Please update when you can.",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateForceBody": "This version is too old. Please update to keep using the app.",
+  "updateDownloadButton": "Download update",
+  "updateLater": "Later",
+  "updateUpToDate": "You are using the latest version.",
+  "updateCheckFailed": "Could not check for updates. Please try again.",
+  "updateOpenFailed": "Could not open the download link.",
+  "moreTeamHelp": "Add staff and manage who can sign in.",
+  "moreSettingsHelp": "Shop name, categories, payment methods.",
+  "moreExportHelp": "Download stock, sales and udhaar as CSV.",
+  "appInfoTitle": "App",
+  "saleWaitingInternet": "Sale saved. Waiting for internet.",
+  "needsFixing": "Needs fixing",
+  "tryNow": "Try now",
+  "removeQueuedTitle": "Remove this sale?",
+  "removeQueuedBody": "It was not saved. You can ring it up again with the correct details.",
+  "removeQueuedConfirm": "Remove",
+  "queuedSaleRemoved": "Sale removed.",
+  "queuedSaleErrorTitle": "This sale could not be saved",
+  "onlineAgain": "Online again.",
+  "checkingForUpdate": "Checking…",
+  "deleteButton": "Delete",
+  "deleteTitle": "Delete this?",
+  "deleteBody": "This cannot be undone.",
+  "errInUse": "This is used by products or sales. Turn it off instead.",
+  "offLabel": "Off",
+  "moreToolsTitle": "Shop tools",
+  "moreAppTitle": "App",
+  "saleCostLabel": "Buying cost",
+  "saleTotalProfit": "Profit",
+  "saleItemsTitle": "Items",
+  "udhaarPaymentNoteHint": "Note (optional)",
+  "callCustomer": "Call customer",
+  "udhaarOwesAmount": "{amount} owed",
+  "saleQueueRetryHint": "It will keep trying while the app is open.",
+  "savingLabel": "Saving…",
+  "udhaarSubtitle": "Customers who still owe money",
+  "settingsSubtitle": "Shop name, categories and payment methods",
+  "exportSubtitle": "Download your lists as CSV files",
+  "itemTurnOn": "Turn on",
+  "itemTurnOff": "Turn off",
+  "settingsLoadFailed": "Could not load the shop details. Please try again.",
+  "teamLoadFailed": "Could not load the team. Please try again.",
+  "categoriesLoadFailed": "Could not load categories. Please try again.",
+  "paymentMethodsLoadFailed": "Could not load payment methods. Please try again.",
+  "csvProduct": "Product",
+  "csvCategory": "Category",
+  "csvBrand": "Brand",
+  "csvSellingPrice": "Selling price",
+  "csvBuyingPrice": "Buying price",
+  "csvStock": "Stock",
+  "csvLowStockLevel": "Warn below",
+  "csvCondition": "Condition",
+  "csvShelf": "Shelf",
+  "csvNotes": "Notes",
+  "csvDate": "Date",
+  "csvTime": "Time",
+  "csvStaff": "Staff",
+  "csvCustomer": "Customer",
+  "csvPhone": "Phone",
+  "csvPayment": "Payment",
+  "csvQuantity": "Quantity",
+  "csvPrice": "Price",
+  "csvTotal": "Total",
+  "csvStatus": "Status",
+  "csvCancelled": "Cancelled",
+  "csvOwed": "Owed",
+  "updateCheckingOnLaunch": "Checking for app updates…",
+  "openAppLabel": "Open ShopStock",
+  "quitLabel": "Quit",
+  "notifNewSaleTitle": "New sale",
+  "notifLowStockTitle": "Low stock",
+  "notifSaleBody": "{staff} sold {count, plural, =1{1 item} other{{count} items}} · {total} · {payment}",
+  "@notifSaleBody": {
+    "placeholders": {
+      "staff": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      },
+      "payment": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLowStockBody": "{name} · {count, plural, =0{Out of stock} =1{1 left} other{{count} left}}",
+  "@notifLowStockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startWithWindows": "Start with Windows",
+  "startWithWindowsHelp": "Open ShopStock when this PC turns on.",
+  "startWithWindowsFailed": "Could not change the start-up setting.",
+  "startWithWindowsSaved": "Start-up setting saved."
 }

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/auth_providers.dart';
+import '../notifications/windows_startup.dart';
+import 'update_check.dart';
 
-/// More tab (admin) — Team, Settings and Export land in Demo 2.
+/// More tab (admin): Team, Settings, Export, app version + update check.
 class MoreScreen extends ConsumerStatefulWidget {
   const MoreScreen({super.key});
 
@@ -16,6 +19,38 @@ class MoreScreen extends ConsumerStatefulWidget {
 
 class _MoreScreenState extends ConsumerState<MoreScreen> {
   late final Future<String> _version = _loadVersion();
+  bool _checkingUpdate = false;
+  bool? _startWithWindows;
+
+  @override
+  void initState() {
+    super.initState();
+    if (supportsStartWithWindows) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final current = await isStartWithWindows();
+        if (mounted) setState(() => _startWithWindows = current);
+      });
+    }
+  }
+
+  Future<void> _toggleStartWithWindows(bool enabled) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    setState(() => _startWithWindows = enabled);
+    final ok = await setStartWithWindows(enabled);
+    if (!mounted) return;
+    if (!ok) {
+      setState(() => _startWithWindows = !enabled);
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.startWithWindowsFailed)),
+      );
+      return;
+    }
+    setState(() => _startWithWindows = enabled);
+    messenger?.showSnackBar(
+      SnackBar(content: Text(l10n.startWithWindowsSaved)),
+    );
+  }
 
   Future<String> _loadVersion() async {
     try {
@@ -23,6 +58,16 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
       return info.version;
     } catch (_) {
       return '—';
+    }
+  }
+
+  Future<void> _checkUpdate() async {
+    if (_checkingUpdate) return;
+    setState(() => _checkingUpdate = true);
+    try {
+      await checkForUpdates(context, ref);
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
     }
   }
 
@@ -42,6 +87,38 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     final colors = context.colors;
     final auth = ref.read(authControllerProvider);
     final profile = auth.profile;
+
+    Widget toolTile({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required String route,
+    }) {
+      return ListTile(
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+          ),
+          child: Icon(icon, size: 20, color: colors.primary),
+        ),
+        title: Text(title, style: context.texts.titleMedium),
+        subtitle: Text(
+          subtitle,
+          style: context.texts.labelSmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        trailing: Icon(
+          Icons.chevron_right,
+          size: 20,
+          color: colors.onSurfaceVariant,
+        ),
+        onTap: () => context.push(route),
+      );
+    }
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -127,12 +204,87 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                           ),
                         ),
                       const SizedBox(height: ShopTokens.lg),
+                      Text(
+                        l10n.moreToolsTitle,
+                        style: context.texts.labelLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: ShopTokens.sm),
                       Card(
                         margin: EdgeInsets.zero,
-                        child: FutureBuilder<String>(
-                          future: _version,
-                          builder: (context, snapshot) {
-                            return ListTile(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            toolTile(
+                              icon: Icons.group_outlined,
+                              title: l10n.teamTitle,
+                              subtitle: l10n.moreTeamHelp,
+                              route: '/more/team',
+                            ),
+                            const Divider(height: 1),
+                            toolTile(
+                              icon: Icons.tune,
+                              title: l10n.settingsTitle,
+                              subtitle: l10n.moreSettingsHelp,
+                              route: '/more/settings',
+                            ),
+                            const Divider(height: 1),
+                            toolTile(
+                              icon: Icons.download_outlined,
+                              title: l10n.exportTitle,
+                              subtitle: l10n.moreExportHelp,
+                              route: '/more/export',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: ShopTokens.lg),
+                      Text(
+                        l10n.moreAppTitle,
+                        style: context.texts.labelLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: ShopTokens.sm),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            FutureBuilder<String>(
+                              future: _version,
+                              builder: (context, snapshot) {
+                                return ListTile(
+                                  leading: Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: colors.surfaceContainerHighest,
+                                      borderRadius: BorderRadius.circular(
+                                        ShopTokens.radiusControl,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.info_outline,
+                                      size: 20,
+                                      color: colors.primary,
+                                    ),
+                                  ),
+                                  title: Text(l10n.versionLabel),
+                                  subtitle: Text(l10n.appTitle),
+                                  trailing: Text(
+                                    snapshot.data ?? l10n.loading,
+                                    style: ShopTheme.mono(
+                                      context,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            const Divider(height: 1),
+                            ListTile(
                               leading: Container(
                                 width: 36,
                                 height: 36,
@@ -142,23 +294,42 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                                     ShopTokens.radiusControl,
                                   ),
                                 ),
-                                child: Icon(
-                                  Icons.info_outline,
+                                child: _checkingUpdate
+                                    ? const Padding(
+                                        padding: EdgeInsets.all(10),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.system_update_alt,
+                                        size: 20,
+                                        color: colors.primary,
+                                      ),
+                              ),
+                              title: Text(l10n.checkForUpdate),
+                              subtitle: _checkingUpdate
+                                  ? Text(l10n.checkingForUpdate)
+                                  : null,
+                              onTap: _checkingUpdate ? null : _checkUpdate,
+                            ),
+                            if (supportsStartWithWindows) ...[
+                              const Divider(height: 1),
+                              SwitchListTile(
+                                secondary: Icon(
+                                  Icons.power_settings_new,
                                   size: 20,
                                   color: colors.primary,
                                 ),
+                                title: Text(l10n.startWithWindows),
+                                subtitle: Text(l10n.startWithWindowsHelp),
+                                value: _startWithWindows ?? false,
+                                onChanged: _startWithWindows == null
+                                    ? null
+                                    : _toggleStartWithWindows,
                               ),
-                              title: Text(l10n.versionLabel),
-                              subtitle: Text(l10n.appTitle),
-                              trailing: Text(
-                                snapshot.data ?? l10n.loading,
-                                style: ShopTheme.mono(
-                                  context,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            );
-                          },
+                            ],
+                          ],
                         ),
                       ),
                       const SizedBox(height: ShopTokens.section),

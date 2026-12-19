@@ -12,13 +12,20 @@ import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/price_text.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/theme_toggle_button.dart';
+import 'admin_sales_providers.dart';
 import 'sales_providers.dart';
 
-/// Read-only detail of one sale (employee view).
+/// Detail of one sale. Employees see their own sale read-only; the admin
+/// also sees buying price + profit, who sold it, and can cancel the sale.
 class SaleDetailScreen extends ConsumerWidget {
-  const SaleDetailScreen({super.key, required this.saleId});
+  const SaleDetailScreen({
+    super.key,
+    required this.saleId,
+    this.admin = false,
+  });
 
   final String saleId;
+  final bool admin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +43,7 @@ class SaleDetailScreen extends ConsumerWidget {
               if (context.canPop()) {
                 context.pop();
               } else {
-                context.go('/my-sales');
+                context.go(admin ? '/sales' : '/my-sales');
               }
             },
             trailing: const ThemeToggleButton(compact: true),
@@ -61,7 +68,8 @@ class SaleDetailScreen extends ConsumerWidget {
                   retryLabel: l10n.tryAgain,
                 );
               },
-              data: (sale) => SaleDetailBody(sale: sale),
+              data: (sale) =>
+                  SaleDetailBody(sale: sale, admin: admin),
             ),
           ),
         ],
@@ -70,19 +78,41 @@ class SaleDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Scrollable content of a sale detail; reused in the wide My sales split view.
-class SaleDetailBody extends StatelessWidget {
-  const SaleDetailBody({super.key, required this.sale, this.embedded = false});
+/// Scrollable content of a sale detail; reused in the wide split views.
+class SaleDetailBody extends ConsumerWidget {
+  const SaleDetailBody({
+    super.key,
+    required this.sale,
+    this.embedded = false,
+    this.admin = false,
+  });
 
   final SaleDetail sale;
   final bool embedded;
+  final bool admin;
+
+  Future<void> _cancelSale(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => _CancelSaleDialog(sale: sale),
+    );
+    if (reason == null || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.saleCancelled)));
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final shop = context.shopColors;
     final totalUnits = sale.lines.fold<int>(0, (sum, l) => sum + l.qty);
+    final showAdminCosts = admin && sale.hasCosts;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,11 +137,34 @@ class SaleDetailBody extends StatelessWidget {
                       color: colors.onSurfaceVariant,
                     ),
                   ),
+                  if (admin && sale.soldByName.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.soldByLabel}: ${sale.soldByName}',
+                      style: context.texts.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            if (sale.voided)
-              StatusBadge(label: l10n.moveSaleVoid, tone: StatusTone.danger),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (sale.onCredit)
+                  StatusBadge(
+                    label: l10n.onUdhaarBadge,
+                    tone: StatusTone.warning,
+                  ),
+                if (sale.voided)
+                  StatusBadge(
+                    label: l10n.moveSaleVoid,
+                    tone: StatusTone.danger,
+                  ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: ShopTokens.lg),
@@ -143,7 +196,8 @@ class SaleDetailBody extends StatelessWidget {
                   ],
                 ),
               ),
-              for (final line in sale.lines) _LineRow(line: line),
+              for (final line in sale.lines)
+                _LineRow(line: line, showCosts: showAdminCosts),
               const Divider(height: 1),
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -162,6 +216,34 @@ class SaleDetailBody extends StatelessWidget {
                   ],
                 ),
               ),
+              if (showAdminCosts) ...[
+                const Divider(height: 1),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ShopTokens.lg,
+                    vertical: ShopTokens.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.saleTotalProfit,
+                          style: context.texts.titleMedium,
+                        ),
+                      ),
+                      Text(
+                        formatMoney(sale.totalProfit),
+                        style: ShopTheme.mono(
+                          context,
+                          size: 16,
+                          weight: FontWeight.w700,
+                          color: shop.success,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -197,7 +279,12 @@ class SaleDetailBody extends StatelessWidget {
                         style: context.texts.titleMedium,
                       ),
                       const SizedBox(height: 2),
-                      Text(l10n.paidAtCounter, style: context.texts.labelSmall),
+                      Text(
+                        sale.onCredit
+                            ? l10n.onUdhaarBadge
+                            : l10n.paidAtCounter,
+                        style: context.texts.labelSmall,
+                      ),
                     ],
                   ),
                 ),
@@ -227,6 +314,18 @@ class SaleDetailBody extends StatelessWidget {
                         color: colors.onSurfaceVariant,
                       ),
                     ),
+                  if (admin && sale.customerId != null) ...[
+                    const SizedBox(height: ShopTokens.sm),
+                    TextButton.icon(
+                      onPressed: () =>
+                          context.push('/udhaar/${sale.customerId}'),
+                      icon: const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        size: 18,
+                      ),
+                      label: Text(l10n.viewUdhaar),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -249,31 +348,91 @@ class SaleDetailBody extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: ShopTokens.md),
-        Container(
-          padding: const EdgeInsets.all(ShopTokens.md),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(ShopTokens.radiusCard),
-            border: Border.all(color: colors.outlineVariant),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline, size: 18, color: shop.success),
-              const SizedBox(width: ShopTokens.sm),
-              Expanded(
-                child: Text(
-                  l10n.saleFixNotice,
-                  style: context.texts.labelMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
+        if (sale.voided) ...[
+          const SizedBox(height: ShopTokens.md),
+          Container(
+            padding: const EdgeInsets.all(ShopTokens.md),
+            decoration: BoxDecoration(
+              color: colors.errorContainer,
+              borderRadius: BorderRadius.circular(ShopTokens.radiusCard),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.cancel_outlined,
+                  size: 18,
+                  color: colors.onErrorContainer,
+                ),
+                const SizedBox(width: ShopTokens.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.moveSaleVoid,
+                        style: context.texts.labelLarge?.copyWith(
+                          color: colors.onErrorContainer,
+                        ),
+                      ),
+                      if ((sale.voidReason ?? '').trim().isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.cancelledBecause(sale.voidReason!.trim()),
+                          style: context.texts.bodyMedium?.copyWith(
+                            color: colors.onErrorContainer,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
+        if (!admin) ...[
+          const SizedBox(height: ShopTokens.md),
+          Container(
+            padding: const EdgeInsets.all(ShopTokens.md),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(ShopTokens.radiusCard),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, size: 18, color: shop.success),
+                const SizedBox(width: ShopTokens.sm),
+                Expanded(
+                  child: Text(
+                    l10n.saleFixNotice,
+                    style: context.texts.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (admin && !sale.voided) ...[
+          const SizedBox(height: ShopTokens.lg),
+          SizedBox(
+            height: ShopTokens.tapTarget,
+            child: OutlinedButton.icon(
+              onPressed: () => _cancelSale(context, ref, l10n),
+              icon: const Icon(Icons.cancel_outlined, size: 18),
+              label: Text(l10n.cancelSaleButton),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colors.error,
+                side: BorderSide(color: colors.outlineVariant),
+              ),
+            ),
+          ),
+        ],
       ],
     );
 
@@ -301,6 +460,97 @@ class SaleDetailBody extends StatelessWidget {
   }
 }
 
+class _CancelSaleDialog extends ConsumerStatefulWidget {
+  const _CancelSaleDialog({required this.sale});
+
+  final SaleDetail sale;
+
+  @override
+  ConsumerState<_CancelSaleDialog> createState() => _CancelSaleDialogState();
+}
+
+class _CancelSaleDialogState extends ConsumerState<_CancelSaleDialog> {
+  final _reason = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirm() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final reason = _reason.text.trim();
+    if (reason.isEmpty) {
+      setState(() => _error = l10n.cancelSaleReasonRequired);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(adminSalesControllerProvider.notifier)
+          .cancelSale(widget.sale.id, reason);
+      if (!mounted) return;
+      Navigator.of(context).pop(reason);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = friendlyError(e, l10n);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    return AlertDialog(
+      title: Text(l10n.cancelSaleTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.cancelSaleBody, style: context.texts.bodyMedium),
+          const SizedBox(height: ShopTokens.md),
+          TextField(
+            controller: _reason,
+            enabled: !_busy,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.cancelSaleReasonLabel,
+              errorText: _error,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          child: Text(l10n.cancelSaleKeep),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
+          ),
+          onPressed: _busy ? null : _confirm,
+          child: Text(
+            _busy ? l10n.savingLabel : l10n.cancelSaleButton,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 IconData _paymentIcon(String name) {
   final lower = name.toLowerCase();
   if (lower.contains('cash')) return Icons.payments_outlined;
@@ -312,19 +562,23 @@ IconData _paymentIcon(String name) {
 }
 
 class _LineRow extends StatelessWidget {
-  const _LineRow({required this.line});
+  const _LineRow({required this.line, required this.showCosts});
 
   final SaleLine line;
+  final bool showCosts;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    final shop = context.shopColors;
     final meta = [
       l10n.qtyCount(line.qty),
       if (line.listPrice != null)
         l10n.listPricePrefix(formatMoney(line.listPrice!)),
     ].join(' · ');
+    final cost = line.unitCost;
+    final profit = line.profit;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: ShopTokens.lg,
@@ -345,6 +599,18 @@ class _LineRow extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
+                if (showCosts && cost != null && profit != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.costProfitLine(
+                      formatMoney(cost * line.qty),
+                      formatMoney(profit),
+                    ),
+                    style: context.texts.labelSmall?.copyWith(
+                      color: profit >= 0 ? shop.success : colors.error,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/errors.dart';
 import '../../core/formatters.dart';
 import '../../core/ids.dart';
 import '../../core/models.dart';
@@ -11,6 +12,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/filter_pill.dart';
 import '../../shared/widgets/price_text.dart';
 import '../inventory/inventory_providers.dart';
+import 'offline_sale_queue.dart';
 import 'sales_providers.dart';
 
 Future<void> showCheckoutSheet(BuildContext context) {
@@ -55,6 +57,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
   String? _error;
   bool _busy = false;
   bool _saved = false;
+  bool _savedWaiting = false;
 
   @override
   void dispose() {
@@ -116,7 +119,16 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
       return;
     }
 
+    final customerName = _customerName.text.trim();
+    final customerPhone = _customerPhone.text.trim();
+    if (payment.isCredit &&
+        (customerName.isEmpty || customerPhone.isEmpty)) {
+      setState(() => _error = l10n.udhaarNeedsCustomer);
+      return;
+    }
+
     final items = <Map<String, dynamic>>[];
+    final queuedItems = <QueuedSaleItem>[];
     for (final line in cart.lines) {
       final raw = _priceController(line).text.trim().replaceAll(',', '');
       if (raw.isEmpty) {
@@ -137,8 +149,17 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
         'qty': line.qty,
         'unit_price': price,
       });
+      queuedItems.add(
+        QueuedSaleItem(
+          productId: line.product.id,
+          productName: line.product.name,
+          qty: line.qty,
+          unitPrice: price,
+        ),
+      );
     }
 
+    final clientRef = generateClientRef();
     setState(() {
       _busy = true;
       _error = null;
@@ -148,15 +169,11 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
       await ref
           .read(salesRepositoryProvider)
           .recordSale(
-            clientRef: generateClientRef(),
+            clientRef: clientRef,
             paymentMethodId: payment.id,
             items: items,
-            customerName: _customerName.text.trim().isEmpty
-                ? null
-                : _customerName.text.trim(),
-            customerPhone: _customerPhone.text.trim().isEmpty
-                ? null
-                : _customerPhone.text.trim(),
+            customerName: customerName.isEmpty ? null : customerName,
+            customerPhone: customerPhone.isEmpty ? null : customerPhone,
             note: _note.text.trim().isEmpty ? null : _note.text.trim(),
           );
 
@@ -174,6 +191,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
       setState(() {
         _busy = false;
         _saved = true;
+        _savedWaiting = false;
       });
       await Future<void>.delayed(const Duration(milliseconds: 900));
       if (!mounted) return;
@@ -184,6 +202,57 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
       }
     } catch (e) {
       if (!mounted) return;
+      if (isNetworkFailure(e)) {
+        try {
+          await ref
+              .read(offlineQueueProvider.notifier)
+              .enqueue(
+                QueuedSale(
+                  clientRef: clientRef,
+                  paymentMethodId: payment.id,
+                  paymentMethodName: payment.name,
+                  items: queuedItems,
+                  createdAt: DateTime.now().toUtc(),
+                  onCredit: payment.isCredit,
+                  customerName: customerName.isEmpty ? null : customerName,
+                  customerPhone: customerPhone.isEmpty ? null : customerPhone,
+                  note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+                ),
+              );
+        } catch (_) {
+          if (!mounted) return;
+          setState(() {
+            _busy = false;
+            _error = l10n.noInternetTryAgain;
+          });
+          return;
+        }
+        ref.read(cartProvider.notifier).clear();
+        await _safeRefresh(
+          () => ref.read(mySalesControllerProvider.notifier).refresh(),
+        );
+        if (!mounted) return;
+        _customerName.clear();
+        _customerPhone.clear();
+        _note.clear();
+        setState(() {
+          _busy = false;
+          _saved = true;
+          _savedWaiting = true;
+          _error = null;
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        if (!mounted) return;
+        if (widget.embedded) {
+          setState(() {
+            _saved = false;
+            _savedWaiting = false;
+          });
+        } else {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
       setState(() {
         _busy = false;
         _error = saleErrorMessage(e, l10n);
@@ -207,7 +276,21 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
               color: context.shopColors.success,
             ),
             const SizedBox(height: ShopTokens.md),
-            Text(l10n.saleSaved, style: context.texts.headlineMedium),
+            Text(
+              l10n.saleSaved,
+              textAlign: TextAlign.center,
+              style: context.texts.headlineMedium,
+            ),
+            if (_savedWaiting) ...[
+              const SizedBox(height: ShopTokens.sm),
+              Text(
+                l10n.saleWaitingInternet,
+                textAlign: TextAlign.center,
+                style: context.texts.bodyMedium?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
+            ],
           ],
         ),
       );
@@ -372,13 +455,33 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                         ),
                     ],
                   ),
+                if (selectedPayment?.isCredit == true) ...[
+                  const SizedBox(height: ShopTokens.sm),
+                  Container(
+                    padding: const EdgeInsets.all(ShopTokens.sm),
+                    decoration: BoxDecoration(
+                      color: context.shopColors.warningContainer,
+                      borderRadius: BorderRadius.circular(
+                        ShopTokens.radiusControl,
+                      ),
+                    ),
+                    child: Text(
+                      l10n.udhaarNeedsCustomer,
+                      style: context.texts.labelMedium?.copyWith(
+                        color: context.shopColors.onWarningContainer,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: ShopTokens.lg),
                 TextField(
                   controller: _customerName,
                   enabled: !_busy,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    labelText: l10n.customerNameLabel,
+                    labelText: selectedPayment?.isCredit == true
+                        ? '${l10n.customerNameRequiredLabel} *'
+                        : l10n.customerNameLabel,
                   ),
                 ),
                 const SizedBox(height: ShopTokens.md),
@@ -387,7 +490,9 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                   enabled: !_busy,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    labelText: l10n.customerPhoneLabel,
+                    labelText: selectedPayment?.isCredit == true
+                        ? '${l10n.customerPhoneRequiredLabel} *'
+                        : l10n.customerPhoneLabel,
                   ),
                 ),
                 const SizedBox(height: ShopTokens.md),

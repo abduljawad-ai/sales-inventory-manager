@@ -1,0 +1,64 @@
+name: Weekly database backup
+
+# Free plan has no automatic backups. Dumps the database weekly and stores it
+# as a private workflow artifact kept for 90 days (download from the run page).
+# Secret: SUPABASE_DB_URL = full Postgres connection string (session pooler).
+on:
+  schedule:
+    - cron: '23 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 17 client tools
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "SUPABASE_DB_URL repository secret is required." >&2
+            exit 1
+          fi
+          PGD=/usr/lib/postgresql/17/bin/pg_dump
+          mkdir -p backup
+          # 1) Full public schema + data (everything the app owns)
+          "$PGD" "$SUPABASE_DB_URL" --no-owner --no-privileges \
+            --schema=public --file=backup/shopstock-public-full.sql
+          # 2) Data only for public (restored on top of fresh migrations)
+          "$PGD" "$SUPABASE_DB_URL" --no-owner --no-privileges \
+            --schema=public --data-only --file=backup/shopstock-public-data.sql
+          # 3) Logins (auth users + identities), data only
+          "$PGD" "$SUPABASE_DB_URL" --no-owner --no-privileges \
+            --schema=auth --data-only --file=backup/shopstock-auth-data.sql
+          for f in backup/*.sql; do
+            if [ ! -s "$f" ]; then
+              echo "Backup file $f is empty." >&2
+              exit 1
+            fi
+            echo "$f: $(du -h "$f" | cut -f1)"
+          done
+
+      - name: Upload backup artifact (kept 90 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: shopstock-backup-${{ github.run_number }}
+          path: backup/*.sql
+          retention-days: 90
+          if-no-files-found: error
