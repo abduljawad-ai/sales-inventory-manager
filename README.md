@@ -1,163 +1,140 @@
-# ShopStock — Stock & Sales Tracker for a mobile shop
+<div align="center">
 
-Flutter app (Android + Windows) with a Supabase backend for a used-phone and
-spare-parts shop. **Total running cost: $0** (free tiers only, no payment card).
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:12303b,100:f0a500&height=180&section=header&text=Sales%20%26%20Inventory%20Manager&fontColor=ffffff&fontSize=38&fontAlignY=38&desc=Know%20your%20stock.%20Track%20every%20sale.&descAlignY=60&descSize=18" alt="Sales & Inventory Manager" width="100%">
 
-- **Plan:** `plan/part1.md` … `plan/part5.md` (single plan, read in order).
-- **V2 feature plan (not built yet):** [`plan/v2-features.md`](plan/v2-features.md) — customers, IMEI phone history/buy-back, Udhaar reminders, EMI plans.
-- **Operations (developer + owner):** [`docs/ops.md`](docs/ops.md) — accounts,
-  secrets, releases, backups/restore, alerts, CSV import, load test.
-- **One-page user guide:** [`docs/cheat-sheet.md`](docs/cheat-sheet.md).
-- **Windows install-day runbook:** [`docs/windows-day.md`](docs/windows-day.md).
-- **Design system:** `ui design/shopstockv1/shopstock_design_system.md`
-  ("Shopify Polaris Ledger").
+<br>
 
-## Layout
+**A simple, free app for phone shops and spare-parts stores.**
+Add your products with photos, record sales in seconds, and see your stock live on your Windows PC or Android device.
 
-```
-app/                     Flutter app (Android + Windows deliverables)
-  lib/core/              Supabase client, router, theme, models, formatters, connectivity
-  lib/features/
-    auth/                login, session, role
-    inventory/           Stock pages, product form, image pipeline
-    sales/               Sell, cart, checkout, My sales, admin Sales, offline queue
-    dashboard/           Home tiles + live feed
-    udhaar/              customers, balances, Customer paid
-    team/                add employee, reset password, access on/off
-    settings/            shop settings, categories, payment methods, CSV export, update check
-    notifications/       Android local notifications, Windows toast/tray/start-up
-  android/ windows/      shipped targets; linux/ web/ are dev-preview only
-supabase/
-  migrations/            0001_init … 0006_opening_balances, 0007_remove_push_webhooks
-  functions/             manage-employee
-  tests/                 SQL tests (run in throwaway Postgres via Docker)
-  config.jsonc           local Supabase settings for the laptop preview
-scripts/
-  import_stock.mjs       CSV import for stock + opening udhaar (owner login + RPCs)
-  load_test.sql          2,000 products + 3 months of test sales (throwaway project only)
-docs/                    ops.md, cheat-sheet.md, windows-day.md
-.github/workflows/       flutter.yml, sql-tests.yml, build-apps.yml, keepalive.yml, backup.yml
-plan/                    The plan
-ui design/               Design system + reference screens
-```
+<br>
 
-## Backend tests (SQL)
+[![Download for Android](https://img.shields.io/badge/Download-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest)
 
-Applies all migrations and the SQL test suite in a throwaway Postgres with
-Supabase stubs. Needs Docker.
+![Free](https://img.shields.io/badge/price-free-1a7f5a?style=flat-square)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Android-12303b?style=flat-square)
+![Built with Flutter](https://img.shields.io/badge/built%20with-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
+![Powered by Supabase](https://img.shields.io/badge/powered%20by-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+![Stars](https://img.shields.io/github/stars/abduljawad-ai/sales-inventory-manager?style=flat-square&color=f0a500)
+![Last release](https://img.shields.io/github/v/release/abduljawad-ai/sales-inventory-manager?style=flat-square)
+
+</div>
+
+---
+
+## Screenshots
+
+<div align="center">
+
+| New sale | Products | Admin dashboard |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/new-sale.png" width="220" alt="New sale screen"> | <img src="docs/screenshots/products.png" width="220" alt="Products screen"> | <img src="docs/screenshots/dashboard.png" width="220" alt="Admin dashboard"> |
+
+</div>
+
+## What it does
+
+Built for shops that sell used phones and phone parts: screens, glass, motherboards, batteries, cameras, charging jacks, headphone jacks and more.
+
+It runs as a **Windows desktop app** and an **Android app**, both made from one codebase, so the counter PC and everyone's phone always show the same data.
+
+**The owner (Admin) can:**
+- Add and edit products with photos
+- See stock and sales update live
+- Get an instant notification when a sale is made
+- See every sale: what was sold, who bought it, how it was paid, and who sold it
+
+**Employees can:**
+- Make a sale in a few taps: pick the customer, pick the payment method, tap the products
+- Choose a regular customer from a short list, or leave it as Unknown for walk-ins
+- Pay by Cash (the default), Easypaisa, JazzCash, bank transfer, or credit
+
+## How it works
+
+1. **Owner adds products.** Name, price, stock and a photo.
+2. **Employee records a sale.** Customer, payment, products, done.
+3. **Owner sees it instantly.** On their phone or PC, no refresh needed.
+
+## Get started
+
+1. Go to the [**Releases**](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest) page.
+2. Download the file for your device:
+   - **Android:** `.apk`. Open it on your phone and allow "Install from this source" if asked.
+   - **Windows:** the installer (`.exe`) or the `.zip` version. Run the installer and follow the steps, or unzip the folder and open the app inside it.
+3. Open the app and sign in with the account your shop owner gave you.
+
+## Set it up for your shop
+
+Every shop uses its own private database, so your data is never mixed with anyone else's. This takes about 10 minutes and costs nothing.
+
+1. Create a free account at [supabase.com](https://supabase.com) and start a new project.
+2. Run the setup script from [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor.
+3. Open the app's settings and paste in your **Project URL** and **anon key**.
+4. Create the first admin account, then add your employees.
+
+> Only use the **anon** key in the app. Never paste your **service_role** key anywhere in the app.
+
+<details>
+<summary><b>For developers</b></summary>
+
+<br>
 
 ```bash
-bash supabase/tests/run.sh
-```
-
-Runs in CI via `.github/workflows/sql-tests.yml`.
-
-## App (developer)
-
-```bash
-cd app
+git clone https://github.com/abduljawad-ai/sales-inventory-manager.git
+cd sales-inventory-manager
 flutter pub get
-flutter analyze
-flutter test
-# run on a connected Android device / emulator:
-flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+# add your Supabase URL and anon key to the config file, then:
+flutter run -d windows      # run on Windows
+flutter run -d android      # run on a connected Android device
+flutter build windows       # build the Windows app
+flutter build apk --release # build the Android APK
 ```
 
-Supabase URL and anon key are compile-time `--dart-define` values (never
-committed). No other configuration or push service is needed: alerts come
-from Supabase Realtime inside the running admin app (see `docs/ops.md` §4).
-Without Supabase values the app shows a short "Setup needed" screen.
+Built with [Flutter](https://flutter.dev), so other platforms (iOS, macOS, Linux, web) can be added from the same codebase.
 
-### Releases (GitHub Actions)
+Roles (`admin`, `employee`) are enforced in the database with Row Level Security, not just in the UI. See the `docs/` folder for the structure and build steps.
 
-Actions → **Build ShopStock apps (APK + Windows installer)** → Run workflow.
-Artifacts:
+</details>
 
-- `ShopStock-android-apk` — signed release APK (signing key from repo secrets)
-- `ShopStock-windows-installer` → `ShopStock-Setup.exe` + `vc_redist.x64.exe`
-  (Inno Setup, unsigned, SmartScreen: More info → Run anyway; the VC++ runtime
-  installer is only needed if Windows reports a missing VCRUNTIME140/MSVCP140
-  DLL when opening the app)
-- `ShopStock-windows-zip` — quick unzip-and-run folder
+## Questions
 
-The workflow uses repository variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-After a release, update `shop_settings` version/links
-for the in-app update check (see `docs/ops.md` §5).
+<details>
+<summary><b>Is it really free?</b></summary>
+Yes. The app is free, and Supabase's free plan is enough for a small shop.
+</details>
 
-### Laptop preview (dev only — not a deliverable)
+<details>
+<summary><b>Which devices does it run on?</b></summary>
+Windows PCs and Android phones or tablets. Because it is built with Flutter, other platforms can be added later.
+</details>
 
-For trying screens on Linux before the Windows build exists, the same code
-also targets `linux` and `web` against a local Supabase stack in Docker.
+<details>
+<summary><b>Does it need internet?</b></summary>
+Yes. Stock and sales are shared live between the owner and employees, so everyone needs a connection.
+</details>
 
-```bash
-# 1) One-time: start local Supabase (migrations apply on first start).
-npx supabase@latest start -x studio,imgproxy,mailpit,postgres-meta,edge-runtime,logflare,vector,supavisor
+<details>
+<summary><b>Can employees change products or prices?</b></summary>
+No. Employees can only make sales. Only the admin can add or edit products.
+</details>
 
-# If you add a migration later, re-apply everything locally (wipes local data):
-npx supabase@latest db reset --yes
+<details>
+<summary><b>Can I sell to a customer who isn't saved?</b></summary>
+Yes. Leave the customer as Unknown, or add a new customer right from the sale screen.
+</details>
 
-# 2) Local-only logins + demo products (safe to run again)
-supabase/local_seed.sh
-#    owner / owner1234  (admin)
-#    ali   / ali1234    (employee)
+## Help and feedback
 
-# 3) Run the desktop preview
-cd app
-ANON_KEY=$(npx supabase@latest status -o env | grep '^ANON_KEY=' | cut -d= -f2 | tr -d '"')
-flutter run -d linux \
-  --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
-  --dart-define=SUPABASE_ANON_KEY=$ANON_KEY
-```
+Found a problem or have an idea? [Open an issue](https://github.com/abduljawad-ai/sales-inventory-manager/issues/new) and describe what happened.
 
-These logins/passwords are fake local-dev values on the laptop only.
+If this app helps your shop, a ⭐ on this repo helps other shop owners find it.
 
-## What is built
+## License
 
-- **Phase 1 backend:** schema, RLS, grants, realtime publication, storage bucket
-  + policies, RPCs (`record_sale`, `void_sale`, `save_product`, `adjust_stock`,
-  `set_product_active`, `dashboard_summary`). SQL tests pass.
-- **Phases 2–5 shell, stock, selling, live home:** Polaris Ledger light/dark
-  UI, login + role shell, Stock grid/list with search/category/low-stock/hidden
-  filters, Add/Edit product with photo resize + upload, product detail with
-  stock history / Add stock / Fix count / Hide, Sell grid + cart + checkout,
-  My sales, Home tiles + live feed, refetch on resume.
-- **Demo 2 (Phases 6–7):** Udhaar ledger (credit checkout validation, admin
-  Udhaar tab, customer history, Customer paid, Call button, home "Udhaar owed"
-  tile); admin Sales list/filters/detail with cost + profit and Cancel sale;
-  Team screen via `manage-employee` Edge Function + `set_employee_active`;
-  Settings (shop name, default low-stock level, categories, payment methods);
-  CSV export for stock, sales and udhaar; in-app update check against
-  `shop_settings`.
-- **Release (Phase 8):** Supabase-only alerts (no Firebase/FCM): admin app
-  subscribes to Realtime and shows local notifications on new sales and
-  low-stock crossings (Android local notification, Windows toast, tap-to-open);
-  Windows system tray (close hides to tray),
-  Start with Windows toggle; offline sale queue saved on device with
-  Waiting for internet / Needs fixing states, auto-retry on reconnect, resume
-  and every 30 s using idempotent `client_ref`; connectivity banner + retry.
-- **Release (Phase 9):** `keepalive.yml` (REST ping every 3 days), `backup.yml`
-  (weekly pg_dump artifacts kept 90 days), Inno Setup installer + stable
-  Android signing in `build-apps.yml`, opening udhaar balance migration
-  `0006` + SQL test, removal of unused push webhooks/tokens (`0007`), CSV
-  import script, load-test SQL, `docs/ops.md`,
-  `docs/cheat-sheet.md`, Flutter unit tests for version compare, offline queue,
-  admin filters and CSV encoding.
+Released under the [MIT License](LICENSE).
 
-## Milestones (plan section 15)
-
-| Milestone | Phases | Status |
-|---|---|---|
-| Demo 1 | 0–5 | Built; cloud-connected; APK + Windows artifacts via Actions |
-| Demo 2 | 6–7 | Built, migrations 0004–0006 applied to cloud, `manage-employee` deployed |
-| Release | 8–9 | Code/workflows/docs in place; migrations 0001–0007 applied to cloud. Remaining human steps below |
-
-## Remaining human steps before real shop use
-
-- Two-device live check on real Android + Windows PC: live sale alert while the
-  admin app is open, Windows toast + tray, low-stock alert fires once,
-  airplane-mode sale syncs once.
-- Test the Inno Setup installer and SmartScreen flow on the client's Windows PC.
-- Import real stock/udhaar with `scripts/import_stock.mjs`; optionally run the
-  load test on a throwaway project.
-- Hand over accounts (Supabase, GitHub) and the Android keystore +
-  secrets to the shop owner (`docs/ops.md` §9).
+<div align="center">
+<br>
+<sub>Sales & Inventory Manager. Know your stock. Track every sale.</sub>
+</div>
