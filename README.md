@@ -4,6 +4,7 @@ Flutter app (Android + Windows) with a Supabase backend for a used-phone and
 spare-parts shop. **Total running cost: $0** (free tiers only, no payment card).
 
 - **Plan:** `plan/part1.md` … `plan/part5.md` (single plan, read in order).
+- **V2 feature plan (not built yet):** [`plan/v2-features.md`](plan/v2-features.md) — customers, IMEI phone history/buy-back, Udhaar reminders, EMI plans.
 - **Operations (developer + owner):** [`docs/ops.md`](docs/ops.md) — accounts,
   secrets, releases, backups/restore, alerts, CSV import, load test.
 - **One-page user guide:** [`docs/cheat-sheet.md`](docs/cheat-sheet.md).
