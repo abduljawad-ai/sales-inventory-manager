@@ -2147,4 +2147,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneHistoryNoPhonesYet => 'No used phones yet.';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountSubtitle => 'Your profile, password and sign out.';
+
+  @override
+  String get accountMenu => 'Account menu';
+
+  @override
+  String get accountSettingsTitle => 'Account settings';
+
+  @override
+  String get moreAccountTileHelp => 'Change your password or sign out.';
+
+  @override
+  String get accountSecurityTitle => 'Security';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get changePasswordHelp => 'Set a new password for signing in.';
+
+  @override
+  String get changePasswordButton => 'Change password';
+
+  @override
+  String get confirmPasswordLabel => 'Type new password again';
+
+  @override
+  String get passwordMismatch => 'Those passwords do not match.';
+
+  @override
+  String get passwordChangeFailed =>
+      'Could not change your password. Please try again.';
+
+  @override
+  String get collapseSidebar => 'Minimize menu';
+
+  @override
+  String get expandSidebar => 'Expand menu';
 }

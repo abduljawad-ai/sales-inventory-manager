@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/env.dart';
 import 'core/router.dart';
+import 'core/sidebar_controller.dart';
 import 'core/theme.dart';
 import 'features/notifications/app_notifications.dart';
 import 'core/theme_controller.dart';
@@ -27,10 +28,15 @@ Future<void> main() async {
 
   final themeController = ThemeController();
   await themeController.init();
+  final sidebarController = SidebarController();
+  await sidebarController.init();
 
   runApp(
     ProviderScope(
-      overrides: [themeControllerProvider.overrideWithValue(themeController)],
+      overrides: [
+        themeControllerProvider.overrideWithValue(themeController),
+        sidebarControllerProvider.overrideWithValue(sidebarController),
+      ],
       child: const ShopStockApp(),
     ),
   );

@@ -1011,5 +1011,19 @@
   "emiPushDaysRange": "Please enter between -3650 and 3650 days.",
   "emiPushDaysHelp": "Use a minus number to move dates earlier (for example -7).",
   "customerContactEmpty": "No contact details saved.",
-  "phoneHistoryNoPhonesYet": "No used phones yet."
+  "phoneHistoryNoPhonesYet": "No used phones yet.",
+  "accountTitle": "Account",
+  "accountSubtitle": "Your profile, password and sign out.",
+  "accountMenu": "Account menu",
+  "accountSettingsTitle": "Account settings",
+  "moreAccountTileHelp": "Change your password or sign out.",
+  "accountSecurityTitle": "Security",
+  "changePasswordTitle": "Change password",
+  "changePasswordHelp": "Set a new password for signing in.",
+  "changePasswordButton": "Change password",
+  "confirmPasswordLabel": "Type new password again",
+  "passwordMismatch": "Those passwords do not match.",
+  "passwordChangeFailed": "Could not change your password. Please try again.",
+  "collapseSidebar": "Minimize menu",
+  "expandSidebar": "Expand menu"
 }

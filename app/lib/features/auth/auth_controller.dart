@@ -10,6 +10,8 @@ enum AuthStatus { unknown, signedOut, signedIn, turnedOff }
 
 enum SignInError { missingFields, wrongDetails, noInternet, problem }
 
+enum PasswordChangeError { weak, noInternet, problem }
+
 /// Owns the signed-in session and the caller's profile (role decides the shell).
 class AuthController extends ChangeNotifier {
   AuthController(this._client);
@@ -130,6 +132,33 @@ class AuthController extends ChangeNotifier {
       return _isNetworkFailure(e)
           ? SignInError.noInternet
           : SignInError.problem;
+    }
+  }
+
+  /// Changes the signed-in user's own password.
+  Future<PasswordChangeError?> changePassword(String newPassword) async {
+    try {
+      if (_client.auth.currentUser == null) {
+        return PasswordChangeError.problem;
+      }
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+      return null;
+    } on AuthException catch (e) {
+      final m = e.message.toLowerCase();
+      if (m.contains('password') &&
+          (m.contains('weak') ||
+              m.contains('short') ||
+              m.contains('at least') ||
+              m.contains('length'))) {
+        return PasswordChangeError.weak;
+      }
+      return _isNetworkFailure(e)
+          ? PasswordChangeError.noInternet
+          : PasswordChangeError.problem;
+    } catch (e) {
+      return _isNetworkFailure(e)
+          ? PasswordChangeError.noInternet
+          : PasswordChangeError.problem;
     }
   }
 

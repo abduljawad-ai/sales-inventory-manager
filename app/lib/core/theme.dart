@@ -23,6 +23,7 @@ class ShopTokens {
   // Minimum tap target
   static const double tapTarget = 48;
   static const double railWidth = 228;
+  static const double railCollapsedWidth = 72;
   static const double wideBreakpoint = 720;
 }
 

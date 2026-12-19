@@ -205,6 +205,24 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                         ),
                       const SizedBox(height: ShopTokens.lg),
                       Text(
+                        l10n.accountTitle,
+                        style: context.texts.labelLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: ShopTokens.sm),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: toolTile(
+                          icon: Icons.manage_accounts_outlined,
+                          title: l10n.accountSettingsTitle,
+                          subtitle: l10n.moreAccountTileHelp,
+                          route: '/account-settings',
+                        ),
+                      ),
+                      const SizedBox(height: ShopTokens.lg),
+                      Text(
                         l10n.moreToolsTitle,
                         style: context.texts.labelLarge?.copyWith(
                           color: colors.onSurfaceVariant,

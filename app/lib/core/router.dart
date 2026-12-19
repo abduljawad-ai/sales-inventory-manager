@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/account_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/auth_providers.dart';
 import '../features/auth/login_screen.dart';
@@ -57,7 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       final adminPaths = {'/home', '/stock', '/sales', '/udhaar', '/more'};
-      final employeePaths = {'/sell', '/my-sales'};
+      final employeePaths = {'/sell', '/my-sales', '/account'};
       final inAdminArea =
           adminPaths.contains(loc) ||
           loc.startsWith('/stock/') ||
@@ -76,6 +77,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/turned-off',
         builder: (context, state) => const TurnedOffScreen(),
+      ),
+      GoRoute(
+        path: '/account-settings',
+        builder: (context, state) => const AccountScreen(showBack: true),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -253,6 +258,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 icon: Icons.receipt_outlined,
                 selectedIcon: Icons.receipt,
               ),
+              AppDestination(
+                label: l10n.accountTitle,
+                icon: Icons.person_outline,
+                selectedIcon: Icons.person,
+              ),
             ],
           );
         },
@@ -277,6 +287,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                         SaleDetailScreen(saleId: state.pathParameters['id']!),
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/account',
+                builder: (context, state) => const AccountScreen(),
               ),
             ],
           ),

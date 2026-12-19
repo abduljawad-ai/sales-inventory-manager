@@ -22,8 +22,9 @@ will see on screen.
 
 ## Every day — selling
 
-1. On the employee app you start on **Sell**. Tap **New sale** (or pick products
-   first). On the owner app, tap **New sale** on **Home**.
+1. On the employee app you start on **Sell** (the other tabs are **My sales**
+   and **Account**). Tap **New sale** (or pick products first). On the owner
+   app, tap **New sale** on **Home**.
 2. Tap the products the customer is buying. Use the search bar or category
    chips to find them. Tap the cart button at the bottom (**Cart (2) · Rs
    4,500**).
@@ -79,7 +80,14 @@ own non-Udhaar sale.
 
 Navigation is **Home · Stock · Sales · Udhaar · More** (bottom bar on Android,
 left side on Windows). The green/orange/red Wi-Fi signal in the header shows
-whether the app is connected and syncing.
+whether the app is connected and syncing. On Windows, tap **Minimize menu** /
+**Expand menu** at the top of the left side to switch it between the full menu
+and a compact icon bar; ShopStock remembers your choice.
+
+**Account (both apps):** tap your name/initials in the header or left side,
+or open **Account** (employee) / **More → Account settings** (owner) to change
+your own password or **Log out**. The owner also has **Log out** at the bottom
+of **More**. After logging out, sign in again with the other account if needed.
 
 - **Home:** today's sales, number of sales, today's profit, low-stock items and
   total Udhaar owed. New sales appear in the live feed below; tap one to see

@@ -3891,6 +3891,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No used phones yet.'**
   String get phoneHistoryNoPhonesYet;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// No description provided for @accountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, password and sign out.'**
+  String get accountSubtitle;
+
+  /// No description provided for @accountMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Account menu'**
+  String get accountMenu;
+
+  /// No description provided for @accountSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account settings'**
+  String get accountSettingsTitle;
+
+  /// No description provided for @moreAccountTileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your password or sign out.'**
+  String get moreAccountTileHelp;
+
+  /// No description provided for @accountSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get accountSecurityTitle;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password for signing in.'**
+  String get changePasswordHelp;
+
+  /// No description provided for @changePasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordButton;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type new password again'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Those passwords do not match.'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change your password. Please try again.'**
+  String get passwordChangeFailed;
+
+  /// No description provided for @collapseSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize menu'**
+  String get collapseSidebar;
+
+  /// No description provided for @expandSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand menu'**
+  String get expandSidebar;
 }
 
 class _AppLocalizationsDelegate
