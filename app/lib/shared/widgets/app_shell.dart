@@ -90,8 +90,9 @@ class AppShell extends ConsumerWidget {
       });
     }
 
-    // Windows desktop toasts for live sales and newly low-stock products.
-    // (Android gets push from the notify-admin Edge Function.)
+    // Local alerts for live sales and newly low-stock products while the app
+    // is running (Windows toast / Android notification), driven by Supabase
+    // Realtime. No Firebase or push service is used.
     if (isAdmin) {
       ref.listen<AsyncValue<DashboardData>>(dashboardControllerProvider, (
         previous,

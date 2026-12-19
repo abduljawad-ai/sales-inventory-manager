@@ -15,7 +15,7 @@ import 'offline_banner.dart';
 /// App-wide glue for Release behaviour:
 /// - keeps the offline sale queue running for the signed-in user,
 /// - shows a slim "No internet. Showing saved items." banner while offline,
-/// - initialises push/tray notifications and syncs the admin push token,
+/// - initialises local alerts/tray notifications,
 /// - opens the screen a notification tap points to.
 class AppConnectivityFrame extends ConsumerStatefulWidget {
   const AppConnectivityFrame({super.key, required this.child});
@@ -30,9 +30,7 @@ class AppConnectivityFrame extends ConsumerStatefulWidget {
 class _AppConnectivityFrameState extends ConsumerState<AppConnectivityFrame> {
   bool _wasOffline = false;
   bool _notificationsReady = false;
-  bool _queueSyncScheduled = false;
   String? _retriedForUser;
-  String? _lastPushAdminId;
   String? _pendingRoute;
 
   @override
@@ -102,28 +100,6 @@ class _AppConnectivityFrameState extends ConsumerState<AppConnectivityFrame> {
       }
     } else if (_retriedForUser != null) {
       _retriedForUser = null;
-    }
-
-    // Keep the admin push token in step with the signed-in admin.
-    final pushAdminId = signedIn && (profile?.isAdmin ?? false)
-        ? profile?.id
-        : null;
-    if (_lastPushAdminId != pushAdminId) {
-      final changed = _lastPushAdminId != null || pushAdminId != null;
-      _lastPushAdminId = pushAdminId;
-      if (changed && !_queueSyncScheduled) {
-        _queueSyncScheduled = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _queueSyncScheduled = false;
-          if (!mounted) return;
-          unawaited(
-            AppNotifications.syncSession(
-              userId: pushAdminId,
-              isAdmin: pushAdminId != null,
-            ),
-          );
-        });
-      }
     }
 
     // A notification tap that arrived before sign-in completes is opened once.

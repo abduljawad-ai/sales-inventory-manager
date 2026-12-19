@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/models.dart';
-import '../notifications/app_notifications.dart';
 
 enum AuthStatus { unknown, signedOut, signedIn, turnedOff }
 
@@ -70,7 +69,6 @@ class AuthController extends ChangeNotifier {
           .eq('id', userId)
           .maybeSingle();
       if (row == null || (row['active'] as bool?) != true) {
-        await AppNotifications.clearToken();
         await _client.auth.signOut();
         _setTurnedOff();
         return;
@@ -117,7 +115,6 @@ class AuthController extends ChangeNotifier {
           .maybeSingle();
 
       if (row == null || (row['active'] as bool?) != true) {
-        await AppNotifications.clearToken();
         await _client.auth.signOut();
         _setTurnedOff();
         return null;
@@ -163,11 +160,6 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    try {
-      await AppNotifications.clearToken();
-    } catch (_) {
-      // Token cleanup must never block sign-out.
-    }
     try {
       await _client.auth.signOut();
     } catch (_) {

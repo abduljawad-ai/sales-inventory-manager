@@ -17,29 +17,4 @@ class AppEnv {
 
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
-
-  // Optional Firebase (Android push). All four come from --dart-define / repo
-  // vars; when empty the app simply skips FCM and keeps working.
-  static const String firebaseApiKey = String.fromEnvironment(
-    'FIREBASE_API_KEY',
-    defaultValue: '',
-  );
-  static const String firebaseAppId = String.fromEnvironment(
-    'FIREBASE_APP_ID',
-    defaultValue: '',
-  );
-  static const String firebaseSenderId = String.fromEnvironment(
-    'FIREBASE_SENDER_ID',
-    defaultValue: '',
-  );
-  static const String firebaseProjectId = String.fromEnvironment(
-    'FIREBASE_PROJECT_ID',
-    defaultValue: '',
-  );
-
-  static bool get hasFirebase =>
-      firebaseApiKey.isNotEmpty &&
-      firebaseAppId.isNotEmpty &&
-      firebaseSenderId.isNotEmpty &&
-      firebaseProjectId.isNotEmpty;
 }

@@ -11,22 +11,6 @@ on:
         description: Supabase anon key (empty uses repository variable SUPABASE_ANON_KEY)
         required: false
         type: string
-      firebase_api_key:
-        description: Firebase Web API key for Android push (empty uses repository variable)
-        required: false
-        type: string
-      firebase_app_id:
-        description: Firebase Android App ID (empty uses repository variable)
-        required: false
-        type: string
-      firebase_sender_id:
-        description: Firebase sender ID (empty uses repository variable)
-        required: false
-        type: string
-      firebase_project_id:
-        description: Firebase project ID (empty uses repository variable)
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -66,10 +50,6 @@ jobs:
         env:
           SUPABASE_URL: ${{ inputs.supabase_url || vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ inputs.supabase_anon_key || vars.SUPABASE_ANON_KEY }}
-          FIREBASE_API_KEY: ${{ inputs.firebase_api_key || vars.FIREBASE_API_KEY }}
-          FIREBASE_APP_ID: ${{ inputs.firebase_app_id || vars.FIREBASE_APP_ID }}
-          FIREBASE_SENDER_ID: ${{ inputs.firebase_sender_id || vars.FIREBASE_SENDER_ID }}
-          FIREBASE_PROJECT_ID: ${{ inputs.firebase_project_id || vars.FIREBASE_PROJECT_ID }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/shopstock-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -80,17 +60,9 @@ jobs:
             echo "SUPABASE_URL and SUPABASE_ANON_KEY are required (inputs or repository variables)." >&2
             exit 1
           fi
-          args=(
-            --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
-          )
-          for key in FIREBASE_API_KEY FIREBASE_APP_ID FIREBASE_SENDER_ID FIREBASE_PROJECT_ID; do
-            val="${!key:-}"
-            if [ -n "$val" ]; then
-              args+=("--dart-define=$key=$val")
-            fi
-          done
-          flutter build apk --release "${args[@]}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

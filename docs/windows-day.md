@@ -18,9 +18,8 @@ Android phone). Full background is in `docs/ops.md`.
       PC, employee account on a phone (`ali` or a real employee created in
       **More → Team**).
 - [ ] Open the app on the employee phone once; confirm Stock/Sell load.
-- [ ] If Firebase was set up: repo vars `FIREBASE_*` and Edge secret
-      `FIREBASE_SERVICE_ACCOUNT` are set. If not, skip the push step below —
-      Windows alerts still work.
+- [ ] No push/Firebase setup is needed: alerts come from Supabase while the
+      admin app is open/connected (see `docs/ops.md` §4).
 - [ ] Decide with the owner what to do with the sample/test products and sales
       currently in the cloud (keep for training, or clean before real stock).
 
@@ -52,10 +51,11 @@ Android phone). Full background is in `docs/ops.md`.
 8. **Offline sale:** on the employee phone turn airplane mode on → Sell →
    checkout → **My sales** shows **Waiting for internet**. Turn internet back
    on → sale sends itself once; PC feed/toast updates; stock drops once.
-9. **Android push** (only if Firebase is configured): force-close the owner's
-   Android app → employee makes a sale → push arrives within ~10 s. Low-stock
-   alert fires once when the count crosses the limit. Tap opens the sale or
-   product.
+9. **Android alerts (Supabase only):** log in as the owner on the Android
+   phone and keep ShopStock open. Make a sale from the employee phone → the
+   owner's phone shows a notification; tap it and the sale opens. Low-stock
+   alert fires once when the count crosses the limit. Fully closing the Android
+   app stops phone alerts (expected — there is no push service).
 10. **Export:** More → Export → Stock CSV saves and opens.
 11. **Upgrade check:** run `ShopStock-Setup.exe` again over the installed copy
     → finishes without error and the owner is still logged in. (Quit the app
