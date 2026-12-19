@@ -24,17 +24,19 @@ will see on screen.
 
 1. On the employee app you start on **Sell** (the other tabs are **My sales**
    and **Account**). Tap **New sale** (or pick products first). On the owner
-   app, tap **New sale** on **Home**. A two-step window opens: **Add items**,
-   then **Review sale**.
-2. Tap the products the customer is buying. Use the search bar or category
-   chips to find them. Tap a product once to add it — the cart at the bottom
-   counts each item and the total. Tap **Review sale (n)** when done.
-3. Check numbers and prices. Choose the payment method (**Cash**, **JazzCash**,
-   **Easypaisa**, **Bank Transfer**, or **Udhaar (pay later)**).
-4. Choose the customer: pick a **saved customer**, type a name, or leave it as
-   **Unknown customer**. For **Udhaar** you must pick a saved customer (the
-   owner can add a new customer from the customer picker).
-5. Tap **Confirm sale**. You will see **Sale saved** with a green tick.
+   app, tap **New sale** on **Home**.
+2. The **New sale** window shows the top 10 products (the ones you sell most)
+   with a search box and category chips above them — search to reach any other
+   part. Tap a product once to add it; tap it again to add another. Edit the
+   price and quantity in the list below the products.
+3. **Customer** and **Payment** are short rows at the top. Tap **Select** to
+   pick a customer (the most frequent buyers are listed first, with search),
+   and tap **Payment** to choose **Cash**, **JazzCash**, **Easypaisa**,
+   **Bank Transfer**, or **Udhaar (pay later)**. Cash is used if you leave it.
+4. For **Udhaar** you must pick a saved customer. The owner can add a new
+   customer from the customer picker.
+5. The number of items and the total sit at the bottom. Tap **Complete sale**.
+   You will see **Sale saved** with the total.
 
 If the internet is down, the sale is still saved on the phone and shows
 **Waiting for internet** in **My sales**. It sends itself when the internet

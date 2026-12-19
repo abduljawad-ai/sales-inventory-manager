@@ -762,6 +762,61 @@
     }
   },
   "newSaleBackToItems": "Back to items",
+  "selectButton": "Select",
+  "changeButton": "Change",
+  "paymentLabel": "Payment",
+  "paymentChevronHelp": "Choose how the customer paid",
+  "completeSale": "Complete sale",
+  "saleSavedWithTotal": "Sale saved, {total}",
+  "@saleSavedWithTotal": {
+    "description": "Short confirmation shown after a sale is saved. {total} is the formatted total.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tapProductToAdd": "Tap a product to add it.",
+  "pickCustomerForCredit": "Pick a customer to record credit",
+  "topBuyersLabel": "Most frequent",
+  "searchCustomersHint": "Search by name or phone",
+  "addNewCustomer": "+ Add '{name}' as new customer",
+  "@addNewCustomer": {
+    "description": "Row shown when the typed customer name matches nobody. {name} is the typed text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsForCustomer": "{count} items for {name}",
+  "@itemsForCustomer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsUnknownCustomer": "{count} items, Unknown customer",
+  "@itemsUnknownCustomer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "owesBalance": "owes {amount}",
+  "@owesBalance": {
+    "description": "Shown in red on the customer row when a saved customer has an outstanding balance.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "saleRefLabel": "Sale reference",
   "okButton": "OK",
   "unknownCustomerLabel": "Unknown customer",

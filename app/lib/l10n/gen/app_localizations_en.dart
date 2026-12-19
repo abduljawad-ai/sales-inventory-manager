@@ -1622,6 +1622,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newSaleBackToItems => 'Back to items';
 
   @override
+  String get selectButton => 'Select';
+
+  @override
+  String get changeButton => 'Change';
+
+  @override
+  String get paymentLabel => 'Payment';
+
+  @override
+  String get paymentChevronHelp => 'Choose how the customer paid';
+
+  @override
+  String get completeSale => 'Complete sale';
+
+  @override
+  String saleSavedWithTotal(String total) {
+    return 'Sale saved, $total';
+  }
+
+  @override
+  String get tapProductToAdd => 'Tap a product to add it.';
+
+  @override
+  String get pickCustomerForCredit => 'Pick a customer to record credit';
+
+  @override
+  String get topBuyersLabel => 'Most frequent';
+
+  @override
+  String get searchCustomersHint => 'Search by name or phone';
+
+  @override
+  String addNewCustomer(String name) {
+    return '+ Add \'$name\' as new customer';
+  }
+
+  @override
+  String itemsForCustomer(int count, String name) {
+    return '$count items for $name';
+  }
+
+  @override
+  String itemsUnknownCustomer(int count) {
+    return '$count items, Unknown customer';
+  }
+
+  @override
+  String owesBalance(String amount) {
+    return 'owes $amount';
+  }
+
+  @override
   String get saleRefLabel => 'Sale reference';
 
   @override

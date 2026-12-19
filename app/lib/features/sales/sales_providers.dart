@@ -225,6 +225,38 @@ final salesRepositoryProvider = Provider<SalesRepository>((ref) {
   return SalesRepository(ref.watch(supabaseProvider));
 });
 
+/// Units sold per product over the last 90 days, ranked for the New Sale
+/// product grid (top 10). Scoped by RLS: admins see every sale's items,
+/// employees only their own — so the ranking is always safe to show.
+final bestSellersProvider = FutureProvider<Map<String, int>>((ref) async {
+  final client = ref.watch(supabaseProvider);
+  try {
+    final from = DateTime.now().toUtc().subtract(const Duration(days: 90));
+    final rows = await client
+        .from('sales')
+        .select('sale_items(product_id, qty)')
+        .gte('created_at', from.toIso8601String())
+        .eq('voided', false);
+    final totals = <String, int>{};
+    for (final raw in rows as List) {
+      final map = Map<String, dynamic>.from(raw as Map);
+      final items = map['sale_items'];
+      if (items is! List) continue;
+      for (final item in items) {
+        if (item is! Map) continue;
+        final productId = item['product_id'] as String?;
+        if (productId == null) continue;
+        final qty = (item['qty'] as num?)?.toInt() ?? 0;
+        totals[productId] = (totals[productId] ?? 0) + qty;
+      }
+    }
+    return totals;
+  } catch (_) {
+    // Without a ranking the grid falls back to the normal product order.
+    return const {};
+  }
+});
+
 /// Turns sale errors into plain-English lines (plan wording guide).
 String saleErrorMessage(Object error, AppLocalizations l10n) {
   if (error is PostgrestException) {

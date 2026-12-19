@@ -13,6 +13,68 @@ import '../auth/auth_providers.dart';
 
 const _customerPickerCacheKey = 'customers_picker_cache_v1';
 
+/// A repeat buyer row for the New Sale customer panel (id, name, phone and
+/// their non-voided sale count in the ranking window).
+class TopBuyer {
+  const TopBuyer({
+    required this.id,
+    required this.name,
+    this.phone,
+    required this.saleCount,
+  });
+
+  final String id;
+  final String name;
+  final String? phone;
+  final int saleCount;
+
+  factory TopBuyer.fromMap(Map<String, dynamic> map) {
+    return TopBuyer(
+      id: map['customer_id'] as String,
+      name: (map['name'] as String?) ?? '',
+      phone: map['phone'] as String?,
+      saleCount: (map['sale_count'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+/// Top repeat buyers for the New Sale customer panel (last 90 days, fallback
+/// to all-time when the days window is 0). Admins see the full ranking;
+/// employees only see counts from their own sales (same security boundary as
+/// `customer_picker()`).
+final topBuyersProvider = FutureProvider<List<TopBuyer>>((ref) async {
+  final client = ref.watch(supabaseProvider);
+
+  Future<List<TopBuyer>> fetch(int days) async {
+    final rows = await client.rpc('top_buyers', params: {
+      'p_days': days,
+      'p_limit': 5,
+    });
+    return (rows as List? ?? const [])
+        .whereType<Map>()
+        .map((r) => TopBuyer.fromMap(Map<String, dynamic>.from(r)))
+        .toList();
+  }
+
+  try {
+    final recent = await fetch(90);
+    if (recent.length >= 5) return recent;
+    // "Last 90 days, fall back to all-time": top up with all-time buyers when
+    // there is not enough recent activity (a newer shop, or a quiet window).
+    final allTime = await fetch(0);
+    final seen = {for (final b in recent) b.id};
+    final merged = [...recent];
+    for (final b in allTime) {
+      if (merged.length >= 5) break;
+      if (seen.add(b.id)) merged.add(b);
+    }
+    return merged;
+  } catch (_) {
+    // Top buyers are a convenience; the picker still works without them.
+    return const [];
+  }
+});
+
 /// Limited saved-customer list for sale-time selection (name + phone only).
 /// Cached on the device so the picker still works offline.
 final customerPickerProvider = FutureProvider<List<CustomerPickerItem>>((

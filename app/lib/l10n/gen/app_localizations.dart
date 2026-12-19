@@ -2968,6 +2968,90 @@ abstract class AppLocalizations {
   /// **'Back to items'**
   String get newSaleBackToItems;
 
+  /// No description provided for @selectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectButton;
+
+  /// No description provided for @changeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeButton;
+
+  /// No description provided for @paymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentLabel;
+
+  /// No description provided for @paymentChevronHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the customer paid'**
+  String get paymentChevronHelp;
+
+  /// No description provided for @completeSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sale'**
+  String get completeSale;
+
+  /// Short confirmation shown after a sale is saved. {total} is the formatted total.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale saved, {total}'**
+  String saleSavedWithTotal(String total);
+
+  /// No description provided for @tapProductToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a product to add it.'**
+  String get tapProductToAdd;
+
+  /// No description provided for @pickCustomerForCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a customer to record credit'**
+  String get pickCustomerForCredit;
+
+  /// No description provided for @topBuyersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Most frequent'**
+  String get topBuyersLabel;
+
+  /// No description provided for @searchCustomersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or phone'**
+  String get searchCustomersHint;
+
+  /// Row shown when the typed customer name matches nobody. {name} is the typed text.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add \'{name}\' as new customer'**
+  String addNewCustomer(String name);
+
+  /// No description provided for @itemsForCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items for {name}'**
+  String itemsForCustomer(int count, String name);
+
+  /// No description provided for @itemsUnknownCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items, Unknown customer'**
+  String itemsUnknownCustomer(int count);
+
+  /// Shown in red on the customer row when a saved customer has an outstanding balance.
+  ///
+  /// In en, this message translates to:
+  /// **'owes {amount}'**
+  String owesBalance(String amount);
+
   /// No description provided for @saleRefLabel.
   ///
   /// In en, this message translates to:
