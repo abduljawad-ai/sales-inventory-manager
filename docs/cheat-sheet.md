@@ -77,11 +77,12 @@ left side on Windows).
 
 ## Alerts on the owner's phone / PC
 
-- **Android (owner's phone):** ShopStock sends a notification for every new
-  sale and when an item's stock gets low. Allow notifications when asked. On
-  some phones (Xiaomi/Redmi, Vivo, Oppo, Realme, Infinix, Tecno) also allow
-  **Auto-start** and turn **Battery optimisation** off for ShopStock so alerts
-  arrive on time.
+- **Android (owner's phone):** while ShopStock is open (it can be in the
+  background), it shows a notification for every new sale and when an item's
+  stock gets low. Allow notifications when asked. If the app is fully closed,
+  phone alerts pause until it is opened again. On some phones (Xiaomi/Redmi,
+  Vivo, Oppo, Realme, Infinix, Tecno) also allow **Auto-start** and turn
+  **Battery optimisation** off for ShopStock so Android keeps it connected.
 - **Windows:** a toast appears at the corner of the screen for new sales and
   low stock while ShopStock is open. Closing the window hides the app to the
   system tray (bottom-right of the taskbar) so it can still show alerts —
