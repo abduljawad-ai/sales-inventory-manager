@@ -172,11 +172,20 @@ jobs:
           path: app/ShopStock-Windows.zip
           if-no-files-found: error
 
+      - name: Stage Windows installer artifact
+        shell: pwsh
+        run: |
+          $dist = "build\installer\dist"
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          Copy-Item "build\installer\ShopStock-Setup.exe" "$dist\ShopStock-Setup.exe"
+          Copy-Item "vc_redist.x64.exe" "$dist\vc_redist.x64.exe"
+          Get-ChildItem $dist | Select-Object Name, Length
+
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: ShopStock-windows-installer
           path: |
-            app/build/installer/ShopStock-Setup.exe
-            app/vc_redist.x64.exe
+            app/build/installer/dist/ShopStock-Setup.exe
+            app/build/installer/dist/vc_redist.x64.exe
           if-no-files-found: error
