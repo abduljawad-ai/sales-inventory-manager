@@ -28,7 +28,14 @@ jobs:
             "$SUPABASE_URL/rest/v1/shop_settings?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY")
           echo "Supabase answered with HTTP $code"
-          if [ "$code" != "200" ]; then
+          # The anon key is not allowed to read shop_settings (RLS/grant), so
+          # HTTP 401 with Postgres error 42501 still proves the database
+          # answered — that query is what keeps the free project awake.
+          if [ "$code" = "200" ]; then
+            echo "Supabase REST API is awake."
+          elif grep -q '"code":"42501"' /tmp/keepalive.json; then
+            echo "Supabase database answered (anon permission denied as expected). Project is awake."
+          else
             cat /tmp/keepalive.json
             exit 1
           fi
