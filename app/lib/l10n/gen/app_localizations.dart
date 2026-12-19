@@ -976,11 +976,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 sale} other{{count} sales}}'**
   String salesCount(int count);
 
-  /// No description provided for @liveLabel.
+  /// No description provided for @connectionConnected.
   ///
   /// In en, this message translates to:
-  /// **'Live'**
-  String get liveLabel;
+  /// **'Connected'**
+  String get connectionConnected;
+
+  /// No description provided for @connectionConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connectionConnecting;
+
+  /// No description provided for @connectionOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet'**
+  String get connectionOffline;
 
   /// No description provided for @shopTimeLabel.
   ///
@@ -1203,12 +1215,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warn below {count}'**
   String warnBelowShort(int count);
-
-  /// No description provided for @inStockPill.
-  ///
-  /// In en, this message translates to:
-  /// **'In stock'**
-  String get inStockPill;
 
   /// No description provided for @confirmSaleWithTotal.
   ///

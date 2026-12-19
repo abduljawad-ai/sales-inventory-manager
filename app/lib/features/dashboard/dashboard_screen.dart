@@ -232,11 +232,6 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: titleBlock),
-        StatusBadge(
-          label: l10n.liveLabel,
-          tone: StatusTone.success,
-          icon: Icons.wifi,
-        ),
         const SizedBox(width: ShopTokens.md),
         addButton,
       ],

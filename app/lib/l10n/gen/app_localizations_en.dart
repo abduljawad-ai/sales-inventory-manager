@@ -482,7 +482,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get liveLabel => 'Live';
+  String get connectionConnected => 'Connected';
+
+  @override
+  String get connectionConnecting => 'Connecting…';
+
+  @override
+  String get connectionOffline => 'No internet';
 
   @override
   String get shopTimeLabel => 'Shop time (PKT)';
@@ -641,9 +647,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String warnBelowShort(int count) {
     return 'Warn below $count';
   }
-
-  @override
-  String get inStockPill => 'In stock';
 
   @override
   String confirmSaleWithTotal(String total) {

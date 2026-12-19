@@ -14,8 +14,7 @@ import '../../features/inventory/inventory_providers.dart';
 import '../../features/notifications/app_notifications.dart';
 import '../../features/settings/update_check.dart';
 import '../../l10n/gen/app_localizations.dart';
-import 'status_badge.dart';
-import 'theme_toggle_button.dart';
+import 'connection_status_indicator.dart';
 
 class AppDestination {
   const AppDestination({
@@ -33,7 +32,7 @@ class AppDestination {
 
 /// Adaptive shell matching the ShopStock design system:
 /// - Windows (wide): 228px left rail with brand, nav list, profile footer and
-///   theme toggle.
+///   live Wi-Fi connection status.
 /// - Android (narrow): compact branded top bar on root tabs (nested screens
 ///   show their own contextual header) and bottom navigation bar.
 class AppShell extends ConsumerWidget {
@@ -125,7 +124,10 @@ class AppShell extends ConsumerWidget {
         final prev = previous?.value;
         final products = next.value;
         if (prev == null || products == null) return;
-        final prevLow = prev.where((p) => p.isLowStock).map((p) => p.id).toSet();
+        final prevLow = prev
+            .where((p) => p.isLowStock)
+            .map((p) => p.id)
+            .toSet();
         for (final product in products) {
           if (!product.isLowStock || prevLow.contains(product.id)) continue;
           unawaited(
@@ -228,23 +230,8 @@ class AppShell extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        if (isAdmin && location == '/home') ...[
-                          const SizedBox(width: 6),
-                          StatusBadge(
-                            label: l10n.liveLabel,
-                            tone: StatusTone.success,
-                            icon: Icons.wifi,
-                          ),
-                        ] else if (!isAdmin && location == '/sell') ...[
-                          const SizedBox(width: 6),
-                          StatusBadge(
-                            label: l10n.inStockPill,
-                            tone: StatusTone.success,
-                            icon: Icons.check_circle_outline,
-                          ),
-                        ],
                         const SizedBox(width: 6),
-                        const ThemeToggleButton(compact: true),
+                        const ConnectionStatusIndicator(compact: true),
                       ],
                     ),
                   ),
@@ -412,7 +399,7 @@ class AppShell extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: ShopTokens.sm),
-                        const ThemeToggleButton(),
+                        const ConnectionStatusIndicator(),
                       ],
                     ),
                   ),

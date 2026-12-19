@@ -195,7 +195,9 @@
       }
     }
   },
-  "liveLabel": "Live",
+  "connectionConnected": "Connected",
+  "connectionConnecting": "Connecting…",
+  "connectionOffline": "No internet",
   "shopTimeLabel": "Shop time (PKT)",
   "shopFallback": "My shop",
   "viewStock": "View stock →",
@@ -337,7 +339,6 @@
       }
     }
   },
-  "inStockPill": "In stock",
   "confirmSaleWithTotal": "Confirm sale · {total}",
   "@confirmSaleWithTotal": {
     "placeholders": {

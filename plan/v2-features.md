@@ -1,6 +1,6 @@
 # ShopStock — V2 feature plan (Customers, IMEI phone history, Udhaar reminders, EMI)
 
-**Status:** Planning only — **do not build until the owner says go**.
+**Status:** Phase V2-0 (shell Wi-Fi indicator) built; **V2-1+ stay planning only until the owner gives the next go**. Owner said "go" on 2026-12-19 for V2-0 only.
 **Last updated:** 2026-12-19
 **Baseline:** main at `a3b9b58` (v1 release, `0.1.0+1`, Supabase-only backend, Firebase removed).
 
@@ -294,6 +294,8 @@ or an EMI plan.
 
 ### 1.10 Shell Wi-Fi connection indicator (replaces Live badge + dark-mode toggle)
 
+**Status:** Implemented in Phase V2-0 (client-only, tested).
+
 - Remove the useless static **Live** badge on Admin Home and the shell top bar — it
   was always green and did not reflect real connectivity.
 - Replace the dark-mode toggle in the shell (bottom footer of Windows rail next to
@@ -412,7 +414,7 @@ or an EMI plan.
 
 ## 3. Build phases (suggested order)
 
-0. **Phase V2-0 — Shell Wi-Fi connection indicator (small pre-step, no migration)**
+0. **Phase V2-0 — Shell Wi-Fi connection indicator (done, no migration)**
    - Remove static Live badge; replace shell dark-mode toggle with animated Wi-Fi
      signal (green connected / orange connecting / red disconnected), tooltip/
      semantics, periodic reachability probe + network change/resume refresh; tests.
