@@ -16,9 +16,9 @@ secrets are kept, how to release an update, and how to restore a backup.
 | Piece | Where it lives | Cost | Owner at handover |
 |---|---|---|---|
 | Database, logins, file storage, Edge Functions | Supabase project **shopstock** — ref `tsttrdjemqvoilmwpdte`, region **Mumbai (`ap-south-1`)**, URL `https://tsttrdjemqvoilmwpdte.supabase.co` | Free plan | Shop owner |
-| App source, CI builds, backups | GitHub repo `abduljawad-ai/GopangMobilesTracker` (branch `main`) | Free | Shop owner |
+| App source, CI builds, backups | GitHub repo `abduljawad-ai/sales-inventory-manager` (branch `main`) | Free | Shop owner |
 | Sale / low-stock alerts | Supabase Realtime → local notification inside the running admin app (Windows toast, Android notification) — no Firebase or push service | Free | — |
-| App downloads | Link shared by WhatsApp/Drive (APK) and Windows installer; URLs stored in `shop_settings` | Free | Shop owner |
+| App downloads | GitHub Releases of this repo — every build publishes the latest APK and Windows installer under fixed names; links also stored in `shop_settings` for the in-app update check | Free | Shop owner |
 | Android release signing key | GitHub repo secrets + a backup copy of the `.jks` file with the owner | Free | Shop owner |
 
 Live cloud accounts already created: admin `owner`, employee `ali` (created
@@ -159,23 +159,34 @@ Supabase project as the rest of the app.
 2. Commit and push to `main`.
 3. GitHub → **Actions** → **Build ShopStock apps (APK + Windows installer)** →
    **Run workflow** on `main`.
-4. Download the artifacts from the run:
-   - `ShopStock-android-apk` → `app-release.apk`
-   - `ShopStock-windows-installer` → `ShopStock-Setup.exe` and
-     `vc_redist.x64.exe` (runtime fallback; ship both together)
-   - `ShopStock-windows-zip` → `ShopStock-Windows.zip` (quick unzip-and-run
-     copy, same as the demo)
-   On-site checklist: `docs/windows-day.md`.
-5. Upload the APK and installer somewhere the shop can download them (WhatsApp,
-   Drive, etc.).
-6. Update the in-app update check fields in `shop_settings` using SQL:
+4. The run also publishes a **GitHub Release** tagged `v<version>` (a repeat
+   build of the same version gets `-build.<run number>`), marked **Latest**,
+   with these fixed asset names:
+   - `ShopStock-Android.apk`
+   - `ShopStock-Setup.exe`
+   - `ShopStock-Windows.zip`
+
+   Because the names never change, these links always serve the newest build:
+
+   ```
+   https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest/download/ShopStock-Android.apk
+   https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest/download/ShopStock-Setup.exe
+   https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest/download/ShopStock-Windows.zip
+   ```
+
+   The README download buttons use these links. The repository is private, so
+   the links only open for GitHub accounts added to it — share the files
+   directly with anyone outside. Run artifacts (`ShopStock-android-apk`,
+   `ShopStock-windows-installer`, `ShopStock-windows-zip`) are still there for
+   manual downloads. On-site checklist: `docs/windows-day.md`.
+5. Point the in-app update check at the release links in `shop_settings`:
 
    ```sql
    update shop_settings
       set latest_version = '0.2.0',
           min_version    = '0.1.0',       -- raise to force older versions to update
-          android_url    = 'https://.../ShopStock.apk',
-          windows_url    = 'https://.../ShopStock-Setup.exe'
+          android_url    = 'https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest/download/ShopStock-Android.apk',
+          windows_url    = 'https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest/download/ShopStock-Setup.exe'
     where id = 1;
    ```
 
@@ -184,7 +195,7 @@ Supabase project as the rest of the app.
    If the installed version is below `min_version` and that platform has a
    download link, the dialog cannot be closed; if no link is set for that
    platform, the user is never trapped in a forced dialog.
-7. Follow `docs/cheat-sheet.md` when installing on the shop's devices.
+6. Follow `docs/cheat-sheet.md` when installing on the shop's devices.
 
 > **First signed release:** earlier demo APKs were signed with the temporary
 > debug key, so a phone that has the demo app must uninstall the old ShopStock
