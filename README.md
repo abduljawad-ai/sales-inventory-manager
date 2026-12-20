@@ -9,8 +9,8 @@ Add your products with photos, record sales in seconds, and see your stock live 
 
 <br>
 
-[![Download for Android](https://img.shields.io/badge/Download-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest)
-[![Download for Windows](https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest)
+[![Download for Android](https://img.shields.io/badge/Download-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest/download/ShopStock-Android.apk)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest/download/ShopStock-Setup.exe)
 
 ![Free](https://img.shields.io/badge/price-free-1a7f5a?style=flat-square)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Android-12303b?style=flat-square)
@@ -57,11 +57,12 @@ It runs as a **Windows desktop app** and an **Android app**, both made from one 
 
 ## Get started
 
-1. Go to the [**Releases**](https://github.com/abduljawad-ai/sales-inventory-manager/releases/latest) page.
-2. Download the file for your device:
-   - **Android:** `.apk`. Open it on your phone and allow "Install from this source" if asked.
-   - **Windows:** the installer (`.exe`) or the `.zip` version. Run the installer and follow the steps, or unzip the folder and open the app inside it.
-3. Open the app and sign in with the account your shop owner gave you.
+1. Tap the button at the top of this page — **Android** or **Windows** — and the newest version downloads straight away.
+   - **Android:** the `.apk` file. Open it on your phone and allow "Install from this source" if asked.
+   - **Windows:** the `.exe` installer. Run it and follow the steps.
+2. Open the app and sign in with the account your shop owner gave you.
+
+Prefer to look around first? All builds, including a Windows `.zip` that needs no installer, are on the [**Releases**](https://github.com/abduljawad-ai/sales-inventory-manager/releases) page.
 
 ## Set it up for your shop
 
