@@ -7,16 +7,18 @@ import '../../core/errors.dart';
 import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/detail_row.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/price_text.dart';
-import '../../shared/widgets/status_badge.dart';
-import '../../shared/widgets/theme_toggle_button.dart';
+import '../../shared/widgets/v2_ui.dart';
+import '../installments/emi_plan_card.dart';
 import '../udhaar/udhaar_providers.dart';
 import 'customer_form_dialog.dart';
 import 'customer_providers.dart';
+import '../../shared/widgets/offline_sync_widgets.dart';
+import '../sales/offline_sale_queue.dart';
 
 /// Admin customer profile: balance, contact details, sales, payments,
 /// phones and payment plans/reminders.
@@ -32,11 +34,9 @@ class CustomerProfileScreen extends ConsumerStatefulWidget {
 
 class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
   Future<void> _edit(CustomerRecord customer) async {
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
-    final saved = await showCustomerFormDialog(
-      context,
-      existing: customer,
-    );
+    final saved = await showCustomerFormDialog(context, existing: customer);
     if (saved == null || !mounted) return;
     ref.invalidate(adminCustomersProvider);
     ref.invalidate(customerPickerProvider);
@@ -48,6 +48,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
   }
 
   Future<void> _delete(CustomerRecord customer) async {
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
@@ -85,13 +86,13 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
       if (context.canPop()) {
         context.pop();
       } else {
-        context.go('/more/customers');
+        context.go('/customers');
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(friendlyError(e, l10n))));
+      ).showSnackBar(SnackBar(content: Text(setupError(e, l10n))));
     }
   }
 
@@ -118,70 +119,78 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
     final l10n = AppLocalizations.of(context);
     final profileAsync = ref.watch(customerProfileProvider(widget.customerId));
 
+    void goBack() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/customers');
+      }
+    }
+
     return Scaffold(
       backgroundColor: context.colors.surface,
-      body: Column(
-        children: [
-          ContextualHeader(
-            title: l10n.customerProfileTitle,
-            backLabel: l10n.backLabel,
-            onBack: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/more/customers');
-              }
-            },
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (profileAsync.hasValue)
-                  IconButton(
-                    tooltip: l10n.editButton,
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () =>
-                        _edit(profileAsync.requireValue.customer),
-                  ),
-                if (profileAsync.hasValue)
-                  IconButton(
-                    tooltip: l10n.deleteButton,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () =>
-                        _delete(profileAsync.requireValue.customer),
-                  ),
-                const ThemeToggleButton(compact: true),
-              ],
-            ),
-          ),
-          Expanded(
-            child: profileAsync.when(
-              loading: () => Center(
-                child: Semantics(
-                  label: l10n.loading,
-                  child: const CircularProgressIndicator(),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: V2PageHeader(
+                leading: Align(
+                  alignment: Alignment.centerLeft,
+                  child: V2Link(label: l10n.backLabel, onTap: goBack),
                 ),
+                title: l10n.customerProfileTitle,
+                actions: [
+                  if (profileAsync.hasValue) ...[
+                    V2IconButton(
+                      icon: Icons.edit_outlined,
+                      tooltip: l10n.editButton,
+                      onPressed: () =>
+                          _edit(profileAsync.requireValue.customer),
+                    ),
+                    V2IconButton(
+                      icon: Icons.delete_outline,
+                      tooltip: l10n.deleteButton,
+                      color: context.colors.error,
+                      onPressed: () =>
+                          _delete(profileAsync.requireValue.customer),
+                    ),
+                  ],
+                ],
               ),
-              error: (error, _) {
-                final notFound =
-                    error is StateError && error.message == 'customer_not_found';
-                return ErrorState(
-                  title: notFound
-                      ? l10n.customerNotFound
-                      : l10n.somethingWentWrong,
-                  message: notFound ? null : friendlyError(error, l10n),
-                  onRetry: notFound
-                      ? null
-                      : () => ref.invalidate(
-                          customerProfileProvider(widget.customerId),
-                        ),
-                  retryLabel: l10n.tryAgain,
-                );
-              },
-              data: (data) =>
-                  _ProfileBody(data: data, onCall: _call, onEdit: _edit),
             ),
-          ),
-        ],
+            Expanded(
+              child: profileAsync.when(
+                loading: () => Center(
+                  child: Semantics(
+                    label: l10n.loading,
+                    child: const CircularProgressIndicator(),
+                  ),
+                ),
+                error: (error, _) {
+                  final notFound =
+                      error is StateError &&
+                      error.message == 'customer_not_found';
+                  return ErrorState(
+                    title: notFound
+                        ? l10n.customerNotFound
+                        : l10n.somethingWentWrong,
+                    message: notFound ? null : friendlyError(error, l10n),
+                    onRetry: notFound
+                        ? null
+                        : () => ref.invalidate(
+                            customerProfileProvider(widget.customerId),
+                          ),
+                    retryLabel: l10n.tryAgain,
+                  );
+                },
+                data: (data) =>
+                    _ProfileBody(data: data, onCall: _call, onEdit: _edit),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -208,6 +217,13 @@ class _ProfileBody extends ConsumerWidget {
     final owes = balance > 0.005;
     final advance = balance < -0.005;
     final phone = (c.phone ?? '').trim();
+    final outbox = ref.watch(offlineOutboxProvider).value ?? OutboxState.empty;
+    final pendingSales = [
+      ...outbox.sales.where((s) => s.customerId == c.id),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final pendingPayments = [
+      ...outbox.payments.where((p) => p.customerId == c.id),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     final contactRows = <(String, String)>[
       if ((c.phone ?? '').isNotEmpty) (l10n.udhaarPhoneLabel, c.phone!.trim()),
@@ -235,8 +251,7 @@ class _ProfileBody extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Card(
-                  margin: EdgeInsets.zero,
+                V2Card(
                   child: Padding(
                     padding: const EdgeInsets.all(ShopTokens.lg),
                     child: Column(
@@ -245,38 +260,20 @@ class _ProfileBody extends ConsumerWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 46,
-                              height: 46,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: colors.primaryContainer,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                _initial(c.name),
-                                style: context.texts.labelLarge?.copyWith(
-                                  color: colors.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
+                            V2Avatar(name: c.name, size: 46, primary: true),
                             const SizedBox(width: ShopTokens.md),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    c.name,
-                                    style: context.texts.titleLarge,
-                                  ),
+                                  Text(c.name, style: context.texts.titleLarge),
                                   const SizedBox(height: 2),
                                   if (phone.isNotEmpty)
                                     Text(
                                       phone,
-                                      style: context.texts.bodyMedium
-                                          ?.copyWith(
-                                            color: colors.onSurfaceVariant,
-                                          ),
+                                      style: context.texts.bodyMedium?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
                                     )
                                   else
                                     Text(
@@ -291,10 +288,7 @@ class _ProfileBody extends ConsumerWidget {
                             if (phone.isNotEmpty)
                               OutlinedButton.icon(
                                 onPressed: () => onCall(phone),
-                                icon: const Icon(
-                                  Icons.call_outlined,
-                                  size: 18,
-                                ),
+                                icon: const Icon(Icons.call_outlined, size: 18),
                                 label: Text(l10n.callButton),
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size(0, 44),
@@ -383,8 +377,7 @@ class _ProfileBody extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: ShopTokens.md),
-                Card(
-                  margin: EdgeInsets.zero,
+                V2Card(
                   child: Padding(
                     padding: const EdgeInsets.all(ShopTokens.lg),
                     child: Column(
@@ -439,66 +432,24 @@ class _ProfileBody extends ConsumerWidget {
                   ),
                   const SizedBox(height: ShopTokens.sm),
                   for (final plan in data.plans) ...[
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(ShopTokens.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${l10n.emiPlanTitle} · ${formatMoney(plan.totalPrice)}',
-                                    style: context.texts.titleSmall,
-                                  ),
-                                ),
-                                StatusBadge(
-                                  label: plan.isCancelled
-                                      ? l10n.emiCancelledPlan
-                                      : plan.isFullyPaid
-                                      ? l10n.emiPlanPaidOff
-                                      : l10n.emiActivePlan,
-                                  tone: plan.isCancelled
-                                      ? StatusTone.danger
-                                      : plan.isFullyPaid
-                                      ? StatusTone.success
-                                      : StatusTone.warning,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${l10n.emiRemainingLabel}: ${formatMoney(plan.remainingBalance)} · '
-                              '${l10n.emiDownPaymentLine}: ${formatMoney(plan.downPayment)} · '
-                              '${l10n.emiMonthsLabel}: ${plan.months}',
-                              style: context.texts.labelSmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${l10n.emiPaidLabel}: ${plan.installments.where((i) => i.isPaid).length}/${plan.installments.length}',
-                              style: context.texts.labelSmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    EmiPlanCard(plan: plan, today: shopToday()),
                     const SizedBox(height: ShopTokens.sm),
                   ],
                   const SizedBox(height: ShopTokens.sm),
                 ],
                 _SectionTitle(l10n.customerSalesTitle),
-                if (data.sales.isEmpty)
+                if (data.sales.isEmpty && pendingSales.isEmpty)
                   _EmptyCard(text: l10n.customerNoSales)
                 else
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
+                  V2Card(
+                    padding: EdgeInsets.zero,
+                    clip: true,
                     child: Column(
                       children: [
+                        for (final q in pendingSales) ...[
+                          PendingSaleTile(sale: q),
+                          const Divider(height: 1),
+                        ],
                         for (var i = 0; i < data.sales.length; i++) ...[
                           if (i > 0) const Divider(height: 1),
                           _SaleTile(sale: data.sales[i]),
@@ -508,14 +459,18 @@ class _ProfileBody extends ConsumerWidget {
                   ),
                 const SizedBox(height: ShopTokens.lg),
                 _SectionTitle(l10n.customerPaymentsTitle),
-                if (data.payments.isEmpty)
+                if (data.payments.isEmpty && pendingPayments.isEmpty)
                   _EmptyCard(text: l10n.customerNoPayments)
                 else
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
+                  V2Card(
+                    padding: EdgeInsets.zero,
+                    clip: true,
                     child: Column(
                       children: [
+                        for (final p in pendingPayments) ...[
+                          PendingPaymentRow(payment: p),
+                          const Divider(height: 1),
+                        ],
                         for (var i = 0; i < data.payments.length; i++) ...[
                           if (i > 0) const Divider(height: 1),
                           _PaymentTile(payment: data.payments[i]),
@@ -528,9 +483,9 @@ class _ProfileBody extends ConsumerWidget {
                 if (data.phonesBought.isEmpty && data.phonesSold.isEmpty)
                   _EmptyCard(text: l10n.customerNoPhones)
                 else
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
+                  V2Card(
+                    padding: EdgeInsets.zero,
+                    clip: true,
                     child: Column(
                       children: [
                         if (data.phonesBought.isNotEmpty) ...[
@@ -595,7 +550,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: ShopTokens.sm),
-      child: Text(text, style: context.texts.titleMedium),
+      child: V2SectionHeading(title: text),
     );
   }
 }
@@ -607,8 +562,7 @@ class _EmptyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
+    return V2Card(
       child: Padding(
         padding: const EdgeInsets.all(ShopTokens.lg),
         child: Text(
@@ -659,14 +613,16 @@ class _SaleTile extends StatelessWidget {
                         ),
                       ),
                       if (sale.onCredit)
-                        StatusBadge(
+                        V2Chip(
                           label: l10n.onUdhaarBadge,
-                          tone: StatusTone.warning,
+                          tone: V2Tone.warning,
+                          dense: true,
                         ),
                       if (sale.voided)
-                        StatusBadge(
+                        V2Chip(
                           label: l10n.moveSaleVoid,
-                          tone: StatusTone.danger,
+                          tone: V2Tone.danger,
+                          dense: true,
                         ),
                     ],
                   ),
@@ -710,11 +666,7 @@ class _SaleTile extends StatelessWidget {
                 color: sale.voided ? colors.onSurfaceVariant : null,
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              size: 18,
-              color: colors.onSurfaceVariant,
-            ),
+            Icon(Icons.chevron_right, size: 18, color: colors.onSurfaceVariant),
           ],
         ),
       ),
@@ -790,7 +742,10 @@ class _PhoneTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final imei = (phone.imei ?? '').trim();
+    final imei = [
+      if ((phone.imei ?? '').trim().isNotEmpty) phone.imei!.trim(),
+      if ((phone.imei2 ?? '').trim().isNotEmpty) phone.imei2!.trim(),
+    ].join(' · ');
     return Padding(
       padding: const EdgeInsets.all(ShopTokens.md),
       child: Row(
@@ -806,7 +761,9 @@ class _PhoneTile extends StatelessWidget {
                       ? l10n.oneUsedPhone
                       : phone.productName,
                   style: context.texts.titleSmall?.copyWith(
-                    decoration: phone.voided ? TextDecoration.lineThrough : null,
+                    decoration: phone.voided
+                        ? TextDecoration.lineThrough
+                        : null,
                   ),
                 ),
                 if (imei.isNotEmpty)
@@ -832,21 +789,20 @@ class _PhoneTile extends StatelessWidget {
             formatMoney(phone.amount),
             style: ShopTheme.mono(context, size: 13, weight: FontWeight.w500),
           ),
+          if ((phone.saleId ?? '').isNotEmpty)
+            IconButton(
+              tooltip: l10n.phoneHistoryViewSale,
+              icon: const Icon(Icons.receipt_long_outlined, size: 18),
+              onPressed: () => context.push('/sales/${phone.saleId}'),
+            ),
           if (phone.productId.isNotEmpty)
             IconButton(
               tooltip: l10n.phoneHistoryView,
               icon: const Icon(Icons.history, size: 18),
-              onPressed: () =>
-                  context.push('/more/phones/${phone.productId}'),
+              onPressed: () => context.push('/phones/${phone.productId}'),
             ),
         ],
       ),
     );
   }
-}
-
-String _initial(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return '?';
-  return trimmed.substring(0, 1).toUpperCase();
 }

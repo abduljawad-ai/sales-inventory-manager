@@ -18,11 +18,11 @@ insert into profiles (id, full_name, role, active) values
   (:'admin', 'Owner Two', 'admin',    true),
   (:'emp',   'Ali Two',   'employee', true);
 
-select id as credit_id from payment_methods where is_credit \gset
+select id as credit_id from payment_methods where is_credit and not is_installment \gset
 select id as cash_id from payment_methods where name = 'Cash' \gset
 
-select tests.assert((select count(*) from payment_methods where is_credit) = 1, 'one credit payment method seeded');
-select tests.assert((select name from payment_methods where is_credit) = 'Udhaar (pay later)', 'credit method name');
+select tests.assert((select count(*) from payment_methods where is_credit and not is_installment) = 1, 'one udhaar credit payment method seeded');
+select tests.assert((select name from payment_methods where is_credit and not is_installment) = 'Udhaar (pay later)', 'credit method name');
 select tests.assert((select is_credit from payment_methods where id = :'credit_id'), 'credit method flagged');
 
 -- Admin creates a product and the saved customer used for udhaar
@@ -46,7 +46,7 @@ reset role;
 select set_config('request.jwt.claim.sub', :'emp', false);
 set role authenticated;
 
-select tests.assert((select count(*) from payment_methods where is_credit) = 1, 'employee can see credit method at checkout');
+select tests.assert((select count(*) from payment_methods where is_credit and not is_installment) = 1, 'employee can see udhaar method at checkout');
 select tests.assert((select count(*) from customers) = 0, 'employee cannot read customers');
 select tests.assert((select count(*) from customer_payments) = 0, 'employee cannot read customer payments');
 select tests.assert((select count(*) from customer_balances) = 0, 'employee cannot read customer balances');

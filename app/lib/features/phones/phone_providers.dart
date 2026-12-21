@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatters.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/supabase_provider.dart';
+import '../auth/auth_providers.dart';
 import '../inventory/inventory_providers.dart';
 
 /// Complete timeline for one used phone, derived from phone purchases and
@@ -11,27 +13,34 @@ final phoneHistoryProvider = FutureProvider.autoDispose
     .family<PhoneHistory, String>((ref, productId) async {
       ref.watch(stockControllerProvider);
       final client = ref.watch(supabaseProvider);
-      final results = await Future.wait<dynamic>([
-        client
-            .from('products')
-            .select('*')
-            .eq('id', productId)
-            .maybeSingle(),
-        client
-            .from('phone_purchases')
-            .select('*, customers(id, name)')
-            .eq('product_id', productId),
-        client
-            .from('sale_items')
-            .select(
-              'id, sale_id, qty, unit_price, sale_item_costs(unit_cost), '
-              'sales!inner(id, created_at, voided, customer_id, customer_name, '
-              'payment_methods!sales_payment_method_id_fkey(name), '
-              'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
-              'customers(id, name))',
-            )
-            .eq('product_id', productId),
-      ]);
+      final userId = ref.watch(authProfileProvider)?.id;
+      final cached = await cachedRaw(
+        userId: userId,
+        key: 'phone_history_$productId',
+        fetch: () async => Future.wait<dynamic>([
+          client
+              .from('products')
+              .select('*, product_costs(cost_price)')
+              .eq('id', productId)
+              .maybeSingle(),
+          client
+              .from('phone_purchases')
+              .select('*, customers(id, name)')
+              .eq('product_id', productId),
+          client
+              .from('sale_items')
+              .select(
+                'id, sale_id, qty, unit_price, sale_item_costs(unit_cost), '
+                'sales!inner(id, created_at, voided, customer_id, customer_name, note, '
+                'payment_methods!sales_payment_method_id_fkey(name), '
+                'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
+                'customers(id, name), '
+                'installment_plans(*, payment_methods(name), installments(*)))',
+              )
+              .eq('product_id', productId),
+        ]),
+      );
+      final results = cached as List;
 
       final rawProduct = results[0] as Map<String, dynamic>?;
       if (rawProduct == null) throw StateError('product_not_found');
@@ -77,7 +86,9 @@ final phoneHistoryProvider = FutureProvider.autoDispose
                 DateTime.tryParse((sale['created_at'] as String?) ?? '') ??
                 DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
             amount: qty * unitPrice,
-            buyerName: (customer?['name'] as String?) ?? sale['customer_name'] as String?,
+            buyerName:
+                (customer?['name'] as String?) ??
+                sale['customer_name'] as String?,
             customerId: sale['customer_id'] as String?,
             saleId: sale['id'] as String?,
             voided: (sale['voided'] as bool?) ?? false,
@@ -86,6 +97,7 @@ final phoneHistoryProvider = FutureProvider.autoDispose
             paymentMethodName: (method?['name'] as String?) ?? '',
             soldByName: _fullName(sale['sold_by_profile']),
             note: sale['note'] as String?,
+            plan: _plan(sale['installment_plans']),
           ),
         );
       }
@@ -100,6 +112,23 @@ final phoneHistoryProvider = FutureProvider.autoDispose
 
       return PhoneHistory(product: product, events: events);
     });
+
+/// Admin lookup by either IMEI for the Buy phone screen.
+final phoneLookupProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>?, String>((ref, imei) async {
+      final repo = ref.watch(stockRepositoryProvider);
+      return repo.lookupPhoneByImei(imei);
+    });
+
+EmiPlan? _plan(Object? raw) {
+  final map = _embeddedMap(raw);
+  if (map == null) return null;
+  final method = _embeddedMap(map['payment_methods']);
+  return EmiPlan.fromMap(
+    map,
+    downPaymentMethodName: method?['name'] as String?,
+  );
+}
 
 Map<String, dynamic>? _embeddedMap(Object? raw) {
   if (raw is Map) return Map<String, dynamic>.from(raw);

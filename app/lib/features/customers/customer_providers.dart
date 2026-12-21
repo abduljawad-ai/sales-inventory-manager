@@ -1,17 +1,13 @@
 import 'dart:async';
-import 'dart:convert';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/formatters.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/supabase_provider.dart';
 import '../auth/auth_providers.dart';
-
-const _customerPickerCacheKey = 'customers_picker_cache_v1';
 
 /// A repeat buyer row for the New Sale customer panel (id, name, phone and
 /// their non-voided sale count in the ranking window).
@@ -46,10 +42,10 @@ final topBuyersProvider = FutureProvider<List<TopBuyer>>((ref) async {
   final client = ref.watch(supabaseProvider);
 
   Future<List<TopBuyer>> fetch(int days) async {
-    final rows = await client.rpc('top_buyers', params: {
-      'p_days': days,
-      'p_limit': 5,
-    });
+    final rows = await client.rpc(
+      'top_buyers',
+      params: {'p_days': days, 'p_limit': 5},
+    );
     return (rows as List? ?? const [])
         .whereType<Map>()
         .map((r) => TopBuyer.fromMap(Map<String, dynamic>.from(r)))
@@ -75,52 +71,41 @@ final topBuyersProvider = FutureProvider<List<TopBuyer>>((ref) async {
   }
 });
 
-/// Limited saved-customer list for sale-time selection (name + phone only).
-/// Cached on the device so the picker still works offline.
+/// Limited saved-customer list for sale-time selection. Employees receive
+/// id/name/phone from `customer_picker()` (never CNIC); admins read the
+/// customer list so CNIC search works too. Cached per user on the device so
+/// the picker still works offline.
 final customerPickerProvider = FutureProvider<List<CustomerPickerItem>>((
   ref,
 ) async {
   final client = ref.watch(supabaseProvider);
-  try {
-    final rows = await client.rpc('customer_picker');
-    final list = (rows as List? ?? const [])
-        .whereType<Map>()
-        .map(
-          (r) => CustomerPickerItem.fromMap(Map<String, dynamic>.from(r)),
-        )
-        .toList();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _customerPickerCacheKey,
-        jsonEncode([
-          for (final c in list) {'id': c.id, 'name': c.name, 'phone': c.phone},
-        ]),
-      );
-    } catch (_) {
-      // Cache is only for offline sale entry.
-    }
-    return list;
-  } catch (_) {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_customerPickerCacheKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          return decoded
-              .whereType<Map>()
-              .map(
-                (m) => CustomerPickerItem.fromMap(
-                  Map<String, dynamic>.from(m),
-                ),
-              )
-              .toList();
-        }
+  final profile = ref.watch(authProfileProvider);
+  final isAdmin = profile?.isAdmin ?? false;
+  final raw = await cachedRaw(
+    userId: profile?.id,
+    key: 'customer_picker',
+    fetch: () async {
+      if (isAdmin) {
+        final rows = await client
+            .from('customers')
+            .select('id, name, phone, cnic')
+            .order('name', ascending: true);
+        return (rows as List? ?? const [])
+            .whereType<Map>()
+            .map((r) => Map<String, dynamic>.from(r))
+            .toList();
       }
-    } catch (_) {}
-    rethrow;
-  }
+      final rows = await client.rpc('customer_picker');
+      return (rows as List? ?? const [])
+          .whereType<Map>()
+          .map((r) => Map<String, dynamic>.from(r))
+          .toList();
+    },
+  );
+  return (raw as List? ?? const [])
+      .whereType<Map>()
+      .map((r) => CustomerPickerItem.fromMap(Map<String, dynamic>.from(r)))
+      .toList();
 });
 
 /// Admin customer list, merged with live balances and next due date.
@@ -223,18 +208,27 @@ class AdminCustomersController extends AsyncNotifier<List<CustomerRecord>> {
 
   Future<List<CustomerRecord>> _fetch() async {
     final client = ref.read(supabaseProvider);
-    final results = await Future.wait<dynamic>([
-      client.from('customers').select('*').order('name', ascending: true),
-      client
-          .from('customer_balances')
-          .select('customer_id, balance, next_reminder_date'),
-      client
-          .from('installment_plans')
-          .select(
-            'customer_id, status, installments(due_date, amount, paid_amount)',
-          )
-          .eq('status', 'active'),
-    ]);
+    final userId = ref.read(authProfileProvider)?.id;
+    final raw = await cachedRaw(
+      userId: userId,
+      key: 'customers',
+      fetch: () async {
+        final results = await Future.wait<dynamic>([
+          client.from('customers').select('*').order('name', ascending: true),
+          client
+              .from('customer_balances')
+              .select('customer_id, balance, next_reminder_date'),
+          client
+              .from('installment_plans')
+              .select(
+                'customer_id, status, installments(due_date, amount, paid_amount)',
+              )
+              .eq('status', 'active'),
+        ]);
+        return results;
+      },
+    );
+    final results = raw as List;
     final balances = <String, Map<String, dynamic>>{};
     for (final raw in results[1] as List) {
       final map = Map<String, dynamic>.from(raw as Map);
@@ -328,49 +322,57 @@ final customerProfileProvider = FutureProvider.autoDispose
     .family<CustomerProfileData, String>((ref, customerId) async {
       ref.watch(adminCustomersProvider);
       final client = ref.watch(supabaseProvider);
+      final userId = ref.watch(authProfileProvider)?.id;
 
-      final results = await Future.wait<dynamic>([
-        client
-            .from('customers')
-            .select('*')
-            .eq('id', customerId)
-            .maybeSingle(),
-        client
-            .from('customer_balances')
-            .select('balance, next_reminder_date')
-            .eq('customer_id', customerId)
-            .maybeSingle(),
-        client
-            .from('sales')
-            .select(
-              'id, created_at, total, voided, on_credit, note, '
-              'next_reminder_date, reminder_note, down_payment, '
-              'payment_methods!sales_payment_method_id_fkey(name), '
-              'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
-              'sale_reminder_logs(*), '
-              'sale_items(product_name, qty, unit_price, list_price, '
-              'products(id, thumb_path, track_mode, imei))',
-            )
-            .eq('customer_id', customerId)
-            .order('created_at', ascending: false),
-        client
-            .from('customer_payments')
-            .select(
-              'id, created_at, paid_date, amount, note, payment_methods(name)',
-            )
-            .eq('customer_id', customerId)
-            .order('created_at', ascending: false),
-        client
-            .from('installment_plans')
-            .select('*, payment_methods(name), installments(*)')
-            .eq('customer_id', customerId)
-            .order('created_at', ascending: false),
-        client
-            .from('phone_purchases')
-            .select('*, products(name, imei)')
-            .eq('seller_customer_id', customerId)
-            .order('purchased_at', ascending: false),
-      ]);
+      final raw = await cachedRaw(
+        userId: userId,
+        key: 'customer_profile_$customerId',
+        fetch: () async {
+          return Future.wait<dynamic>([
+            client
+                .from('customers')
+                .select('*')
+                .eq('id', customerId)
+                .maybeSingle(),
+            client
+                .from('customer_balances')
+                .select('balance, next_reminder_date')
+                .eq('customer_id', customerId)
+                .maybeSingle(),
+            client
+                .from('sales')
+                .select(
+                  'id, created_at, total, voided, on_credit, note, '
+                  'next_reminder_date, reminder_note, down_payment, '
+                  'payment_methods!sales_payment_method_id_fkey(name), '
+                  'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
+                  'sale_reminder_logs(*), '
+                  'sale_items(product_name, qty, unit_price, list_price, '
+                  'products(id, thumb_path, track_mode, imei, imei2))',
+                )
+                .eq('customer_id', customerId)
+                .order('created_at', ascending: false),
+            client
+                .from('customer_payments')
+                .select(
+                  'id, created_at, paid_date, amount, note, payment_methods(name)',
+                )
+                .eq('customer_id', customerId)
+                .order('created_at', ascending: false),
+            client
+                .from('installment_plans')
+                .select('*, payment_methods(name), installments(*)')
+                .eq('customer_id', customerId)
+                .order('created_at', ascending: false),
+            client
+                .from('phone_purchases')
+                .select('*, products(name, imei, imei2)')
+                .eq('seller_customer_id', customerId)
+                .order('purchased_at', ascending: false),
+          ]);
+        },
+      );
+      final results = raw as List;
 
       final rawCustomer = results[0] as Map<String, dynamic>?;
       if (rawCustomer == null) throw StateError('customer_not_found');
@@ -429,6 +431,7 @@ final customerProfileProvider = FutureProvider.autoDispose
               productId: line.productId ?? '',
               productName: line.productName,
               imei: line.imei,
+              imei2: line.imei2,
               date: createdAt,
               amount: line.unitPrice * line.qty,
               saleId: saleId,
@@ -475,6 +478,7 @@ final customerProfileProvider = FutureProvider.autoDispose
             productId: map['product_id'] as String,
             productName: (product?['name'] as String?) ?? '',
             imei: product?['imei'] as String?,
+            imei2: product?['imei2'] as String?,
             date:
                 DateTime.tryParse((map['purchased_at'] as String?) ?? '') ??
                 DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),

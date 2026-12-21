@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/supabase_provider.dart';
 import '../auth/auth_providers.dart';
@@ -134,4 +135,50 @@ class TeamRepository {
 
 final teamRepositoryProvider = Provider<TeamRepository>((ref) {
   return TeamRepository(ref.watch(supabaseProvider));
+});
+
+class TeamTodayStat {
+  const TeamTodayStat({this.total = 0, this.items = 0, this.orders = 0});
+
+  final double total;
+  final int items;
+  final int orders;
+}
+
+/// Today's sales totals grouped by staff member (admin only via RLS).
+final teamTodaySalesProvider = FutureProvider<Map<String, TeamTodayStat>>((
+  ref,
+) async {
+  ref.watch(authProfileProvider);
+  final client = ref.watch(supabaseProvider);
+  final today = shopDayRange(DateTime.now());
+  final rows = await client
+      .from('sales')
+      .select('sold_by, total, voided, sale_items(qty)')
+      .gte('created_at', today.from.toIso8601String())
+      .lt('created_at', today.to.toIso8601String());
+  final map = <String, TeamTodayStat>{};
+  for (final row in rows as List) {
+    final m = Map<String, dynamic>.from(row as Map);
+    if (m['voided'] == true) continue;
+    final id = m['sold_by'] as String?;
+    if (id == null || id.isEmpty) continue;
+    final total = (m['total'] as num?)?.toDouble() ?? 0;
+    var items = 0;
+    final saleItems = m['sale_items'];
+    if (saleItems is List) {
+      for (final item in saleItems) {
+        if (item is Map) {
+          items += (item['qty'] as num?)?.toInt() ?? 0;
+        }
+      }
+    }
+    final prev = map[id] ?? const TeamTodayStat();
+    map[id] = TeamTodayStat(
+      total: prev.total + total,
+      items: prev.items + items,
+      orders: prev.orders + 1,
+    );
+  }
+  return map;
 });

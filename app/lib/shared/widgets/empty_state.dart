@@ -28,15 +28,24 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 48, color: colors.onSurfaceVariant),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(ShopTokens.radiusCard),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 26, color: colors.onSurfaceVariant),
+              ),
               const SizedBox(height: ShopTokens.md),
               Text(
                 title,
                 style: context.texts.headlineMedium,
                 textAlign: TextAlign.center,
               ),
-              if (message != null) ...[
-                const SizedBox(height: ShopTokens.sm),
+              if (message != null && message!.trim().isNotEmpty) ...[
+                const SizedBox(height: ShopTokens.xs),
                 Text(
                   message!,
                   style: context.texts.bodyMedium?.copyWith(
@@ -82,15 +91,28 @@ class ErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: colors.error),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colors.errorContainer,
+                  borderRadius: BorderRadius.circular(ShopTokens.radiusCard),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.error_outline,
+                  size: 26,
+                  color: colors.onErrorContainer,
+                ),
+              ),
               const SizedBox(height: ShopTokens.md),
               Text(
                 title,
                 style: context.texts.headlineMedium,
                 textAlign: TextAlign.center,
               ),
-              if (message != null) ...[
-                const SizedBox(height: ShopTokens.sm),
+              if (message != null && message!.trim().isNotEmpty) ...[
+                const SizedBox(height: ShopTokens.xs),
                 Text(
                   message!,
                   style: context.texts.bodyMedium?.copyWith(
@@ -104,7 +126,8 @@ class ErrorState extends StatelessWidget {
                 OutlinedButton(
                   onPressed: onRetry,
                   child: Text(
-                    retryLabel ?? AppLocalizations.of(context).tryAgain,
+                    retryLabel ??
+                        AppLocalizations.of(context).tryAgain,
                   ),
                 ),
               ],

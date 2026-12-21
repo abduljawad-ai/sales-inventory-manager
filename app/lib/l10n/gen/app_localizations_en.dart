@@ -1637,6 +1637,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completeSale => 'Complete sale';
 
   @override
+  String completeSaleWithTotal(String amount) {
+    return 'Complete sale · $amount';
+  }
+
+  @override
   String saleSavedWithTotal(String total) {
     return 'Sale saved, $total';
   }
@@ -2262,4 +2267,1625 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expandSidebar => 'Expand menu';
+
+  @override
+  String get brandName => 'MobiTrack';
+
+  @override
+  String get roleAdminLabel => 'Admin';
+
+  @override
+  String get roleEmployeePosLabel => 'Employee POS';
+
+  @override
+  String get navSalesActivity => 'Sales activity';
+
+  @override
+  String get navInventory => 'Inventory';
+
+  @override
+  String get navUdhaarCredits => 'Udhar (credits)';
+
+  @override
+  String get navEmployees => 'Employees';
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get reportsSubtitle => 'Financial summary and category analytics';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get navMyShift => 'My shift';
+
+  @override
+  String get navNewSale => 'New sale';
+
+  @override
+  String get navStockLookup => 'Stock lookup';
+
+  @override
+  String get navUdharLookup => 'Udhar lookup';
+
+  @override
+  String get topSearchHint => 'Search devices, staff, sales';
+
+  @override
+  String get topSearchEmployeeHint => 'Scan IMEI or search product price...';
+
+  @override
+  String get topSearchInvoiceHint => 'Search invoice # or customer...';
+
+  @override
+  String get terminalOnline => 'POS-01 · Online';
+
+  @override
+  String get terminalConnecting => 'POS-01 · Connecting…';
+
+  @override
+  String get terminalOffline => 'POS-01 · Offline';
+
+  @override
+  String get terminalCompactOnline => 'POS-01';
+
+  @override
+  String get liveLabel => 'Live';
+
+  @override
+  String get viewAllLabel => 'View all';
+
+  @override
+  String viewAllWithCount(Object count) {
+    return 'View all ($count)';
+  }
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get comingSoonMessage => 'This feature is coming soon.';
+
+  @override
+  String get loadFailed => 'Could not load this data. Please try again.';
+
+  @override
+  String get todayNetProfit => 'Today\'s net profit';
+
+  @override
+  String get udharOutstanding => 'Udhar outstanding';
+
+  @override
+  String get liveSalesTitle => 'Live sales';
+
+  @override
+  String get liveSalesSubtitle => 'Latest entries from all terminals';
+
+  @override
+  String get udharDueSoon => 'Udhar due soon';
+
+  @override
+  String get noUdharDue => 'No udhar due soon.';
+
+  @override
+  String get lowStockRestock => 'Restock';
+
+  @override
+  String get employeeLeaderboard => 'Employee leaderboard';
+
+  @override
+  String get noSalesTodayShort => 'No sales yet today';
+
+  @override
+  String get colTime => 'Time';
+
+  @override
+  String get colEmployee => 'Employee';
+
+  @override
+  String get colItem => 'Item';
+
+  @override
+  String get colCost => 'Cost';
+
+  @override
+  String get colSold => 'Sold';
+
+  @override
+  String get colProfit => 'Profit';
+
+  @override
+  String get colPayment => 'Payment';
+
+  @override
+  String get colSku => 'SKU';
+
+  @override
+  String get colCategory => 'Category';
+
+  @override
+  String get colPrice => 'Price';
+
+  @override
+  String get colStock => 'Stock';
+
+  @override
+  String get colAction => 'Action';
+
+  @override
+  String get stockValuation => 'Stock valuation';
+
+  @override
+  String get phonesInStock => 'Phones in stock';
+
+  @override
+  String get outOfStockTitle => 'Out of stock';
+
+  @override
+  String get filterAllItems => 'All items';
+
+  @override
+  String get filterPhones => 'Phones';
+
+  @override
+  String get filterSpareParts => 'Spare parts';
+
+  @override
+  String get filterAccessories => 'Accessories';
+
+  @override
+  String filterLowStockCount(Object count) {
+    return 'Low stock ($count)';
+  }
+
+  @override
+  String get sortLowestStock => 'Lowest stock first';
+
+  @override
+  String get sortHighestValue => 'Highest value';
+
+  @override
+  String get sortRecentlyUpdated => 'Recently updated';
+
+  @override
+  String get restockLowAction => 'Restock low';
+
+  @override
+  String get addStockButton => 'Add stock';
+
+  @override
+  String get backToInventory => 'Back to inventory';
+
+  @override
+  String get addStockTitle => 'Add stock';
+
+  @override
+  String get addStockSubtitle => 'Add a new item or top up an existing one';
+
+  @override
+  String get itemDetailsTitle => 'Item details';
+
+  @override
+  String get pricingQuantityTitle => 'Pricing & quantity';
+
+  @override
+  String get saveAndAddStock => 'Save & add stock';
+
+  @override
+  String get lowStockQuickFill => 'Low stock quick-fill';
+
+  @override
+  String get recentStockReceipts => 'Recent stock receipts';
+
+  @override
+  String get noRecentReceipts => 'No recent stock receipts yet.';
+
+  @override
+  String get salesLedgerTitle => 'Sales ledger';
+
+  @override
+  String get grossSales => 'Gross sales';
+
+  @override
+  String get netProfitLabel => 'Net profit';
+
+  @override
+  String get totalOrders => 'Total orders';
+
+  @override
+  String get udharBilled => 'Udhar billed';
+
+  @override
+  String get recordPaymentButton => 'Record payment';
+
+  @override
+  String get newCreditButton => 'New credit';
+
+  @override
+  String get creditLedgerTitle => 'Credit ledger';
+
+  @override
+  String get totalOutstanding => 'Total outstanding';
+
+  @override
+  String get dueThisWeek => 'Due this week';
+
+  @override
+  String get collectedToday => 'Collected today';
+
+  @override
+  String get customerCol => 'Customer';
+
+  @override
+  String get phoneCol => 'Phone';
+
+  @override
+  String get dueDateCol => 'Due date';
+
+  @override
+  String get balanceCol => 'Balance';
+
+  @override
+  String get statusCol => 'Status';
+
+  @override
+  String get collectButton => 'Collect';
+
+  @override
+  String get remindButton => 'Remind';
+
+  @override
+  String get recentRepayments => 'Recent repayments';
+
+  @override
+  String get last7Days => 'Last 7 days';
+
+  @override
+  String get noRecentRepayments => 'No repayments in the last 7 days.';
+
+  @override
+  String daysOverdueLabel(Object days) {
+    return '$days days overdue';
+  }
+
+  @override
+  String dueInDaysLabel(Object days) {
+    return 'Due in $days days';
+  }
+
+  @override
+  String get upcomingLabel => 'Upcoming';
+
+  @override
+  String get scheduledLabel => 'Scheduled';
+
+  @override
+  String get noDueDateLabel => 'No date';
+
+  @override
+  String get dueTodayShort => 'Due today';
+
+  @override
+  String get dueTomorrowLabel => 'Due tomorrow';
+
+  @override
+  String get addStaffButton => 'Add staff';
+
+  @override
+  String get activeStaff => 'Active staff';
+
+  @override
+  String get topPerformer => 'Top performer';
+
+  @override
+  String get totalItemsSold => 'Total items sold';
+
+  @override
+  String get avgPerStaff => 'Avg. per staff';
+
+  @override
+  String get staffDirectory => 'Staff directory';
+
+  @override
+  String get colRole => 'Role';
+
+  @override
+  String get colTerminal => 'Terminal';
+
+  @override
+  String get colItemsSold => 'Items sold';
+
+  @override
+  String get colTodaysSales => 'Today\'s sales';
+
+  @override
+  String get manageButton => 'Manage';
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get downloadPdf => 'Download PDF';
+
+  @override
+  String get monthlyRevenue => 'Monthly revenue';
+
+  @override
+  String get monthlyNetProfit => 'Monthly net profit';
+
+  @override
+  String get phonesVsParts => 'Phones vs parts';
+
+  @override
+  String get udharRecovery => 'Udhar recovery';
+
+  @override
+  String get sevenDaySalesProfit => '7-day sales & profit';
+
+  @override
+  String get statementDailySubtitle => 'PDF · transactions and totals';
+
+  @override
+  String get statementUdharSubtitle => 'CSV · open credit accounts';
+
+  @override
+  String get statementInventorySubtitle => 'CSV · stock valuation';
+
+  @override
+  String get savedStatements => 'Saved statements';
+
+  @override
+  String get dailyClosingPdf => 'Daily closing PDF';
+
+  @override
+  String get udharAgingCsv => 'Udhar aging summary CSV';
+
+  @override
+  String get inventoryValuationCsv => 'Inventory valuation CSV';
+
+  @override
+  String get downloadLabel => 'Download';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get shopProfile => 'Shop profile';
+
+  @override
+  String get contactPhoneLabel => 'Contact phone';
+
+  @override
+  String get storeAddressLabel => 'Store address';
+
+  @override
+  String get currencyLabel => 'Currency';
+
+  @override
+  String get invoicePrefixLabel => 'Invoice prefix';
+
+  @override
+  String get alertsAutomation => 'Alerts & automation';
+
+  @override
+  String get lowStockAlerts => 'Low stock alerts';
+
+  @override
+  String get udharDueReminders => 'Udhar due reminders';
+
+  @override
+  String get dailyClosingSummary => 'Daily closing summary';
+
+  @override
+  String get connectedTerminals => 'Connected terminals';
+
+  @override
+  String get terminalMainCounter => 'POS-01 · Main Counter';
+
+  @override
+  String get onlineLabel => 'Online';
+
+  @override
+  String terminalAssignedTo(Object name) {
+    return 'Assigned to $name';
+  }
+
+  @override
+  String greetingMorning(Object name) {
+    return 'Good morning, $name';
+  }
+
+  @override
+  String greetingAfternoon(Object name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String greetingEvening(Object name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String shiftMeta(Object role) {
+    return 'Counter POS-01 · $role';
+  }
+
+  @override
+  String get closeShift => 'Close shift';
+
+  @override
+  String get dailyTarget => 'Daily target';
+
+  @override
+  String get targetNotSet => 'No target set';
+
+  @override
+  String get cashInDrawer => 'Cash in drawer';
+
+  @override
+  String get quickStockCheck => 'Quick price & stock check';
+
+  @override
+  String get filterItemOrSkuHint => 'Filter item or SKU...';
+
+  @override
+  String get billButton => 'Bill';
+
+  @override
+  String get myRecentSales => 'My recent sales';
+
+  @override
+  String get noRecentSales => 'No sales yet today.';
+
+  @override
+  String get noStockMatches => 'No items match your search.';
+
+  @override
+  String get totalSalesToday => 'Total sales today';
+
+  @override
+  String get cashCollected => 'Cash collected';
+
+  @override
+  String get cardEasyPaisa => 'Card & EasyPaisa';
+
+  @override
+  String udharBilledCount(Object count) {
+    return '$count credit invoices';
+  }
+
+  @override
+  String get filterInvoiceItemCustomerHint =>
+      'Filter invoice, item, or customer...';
+
+  @override
+  String get allPaymentsFilter => 'All';
+
+  @override
+  String get paymentCashLabel => 'Cash';
+
+  @override
+  String get paymentCardLabel => 'Card';
+
+  @override
+  String get paymentEasyPaisaLabel => 'EasyPaisa';
+
+  @override
+  String get paymentUdharLabel => 'Udhar';
+
+  @override
+  String get availableSkus => 'Available SKUs';
+
+  @override
+  String get shelfBinCol => 'Shelf/Bin';
+
+  @override
+  String get retailPriceCol => 'Retail price';
+
+  @override
+  String get unavailableButton => 'Unavailable';
+
+  @override
+  String get stockLookupTitle => 'Stock lookup';
+
+  @override
+  String get stockLookupSubtitle => 'Check retail prices and counter stock';
+
+  @override
+  String get udharLookupTitle => 'Udhar lookup';
+
+  @override
+  String get udharLookupSubtitle => 'Check credit accounts and follow up';
+
+  @override
+  String get totalStoreUdhar => 'Total store Udhar';
+
+  @override
+  String get allAccountsFilter => 'All accounts';
+
+  @override
+  String get dueSoonFilter => 'Due soon';
+
+  @override
+  String get clearedFilter => 'Cleared';
+
+  @override
+  String get lastInvoiceCol => 'Last invoice';
+
+  @override
+  String get balanceDueCol => 'Balance due';
+
+  @override
+  String get receiveButton => 'Receive';
+
+  @override
+  String get udharLookupRestricted => 'Udhar details are managed by the owner.';
+
+  @override
+  String get udharLookupRestrictedBody =>
+      'Ask the owner to collect a payment or share account details.';
+
+  @override
+  String get cashierLabel => 'Cashier';
+
+  @override
+  String get liveSaleJustNow => 'Live sale · just now';
+
+  @override
+  String get dismissLabel => 'Dismiss';
+
+  @override
+  String get viewInvoiceLabel => 'View invoice';
+
+  @override
+  String itemSoldBy(Object item, Object staff) {
+    return '$staff sold $item';
+  }
+
+  @override
+  String get newInvoiceBadge => 'New';
+
+  @override
+  String get itemNameLabel => 'Item name';
+
+  @override
+  String get autoButton => 'Auto';
+
+  @override
+  String get quantityToAddLabel => 'Quantity to add';
+
+  @override
+  String get lowStockAlertAt => 'Low-stock alert at';
+
+  @override
+  String get costPriceLabel => 'Cost price';
+
+  @override
+  String get estimatedProfit => 'Estimated profit';
+
+  @override
+  String get totalIntakeCost => 'Total intake cost';
+
+  @override
+  String get supplierLabel => 'Supplier';
+
+  @override
+  String get invoiceRefLabel => 'Invoice / Ref';
+
+  @override
+  String get imeiBatchLabel => 'IMEI / batch';
+
+  @override
+  String get employeeShiftSubtitle => 'Today · Counter POS-01';
+
+  @override
+  String get colInvoice => 'Invoice';
+
+  @override
+  String get colItems => 'Items';
+
+  @override
+  String get colCustomer => 'Customer';
+
+  @override
+  String get colAmount => 'Amount';
+
+  @override
+  String get colDueDate => 'Due date';
+
+  @override
+  String get colBalance => 'Balance';
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String get colSkuShort => 'Code';
+
+  @override
+  String get colShelf => 'Shelf/Bin';
+
+  @override
+  String get colRetail => 'Retail';
+
+  @override
+  String get colValue => 'Value';
+
+  @override
+  String itemsCountShort(Object count) {
+    return '$count items';
+  }
+
+  @override
+  String unitsCountShort(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units',
+      one: '1 unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noLowStock => 'Nothing is low on stock.';
+
+  @override
+  String get noDueThisWeek => 'Nothing due this week.';
+
+  @override
+  String get noOverdue => 'Nothing overdue.';
+
+  @override
+  String lowStockAlertCount(Object count) {
+    return '$count items';
+  }
+
+  @override
+  String pendingAccounts(Object count) {
+    return '$count pending';
+  }
+
+  @override
+  String get salesProfitChartSummary =>
+      'Gross sales vs net profit for the last 7 days';
+
+  @override
+  String get netProfitShort => 'Net profit';
+
+  @override
+  String get grossShort => 'Gross';
+
+  @override
+  String get noReportData => 'No sales in this period yet.';
+
+  @override
+  String get changeTheme => 'Switch theme';
+
+  @override
+  String get accountMenuTitle => 'Account menu';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get brandDashboardTitle => 'Dashboard';
+
+  @override
+  String get inventorySubtitle =>
+      'Phones, spare parts & accessories stock levels';
+
+  @override
+  String costValueAcrossSkus(Object count) {
+    return 'Cost value across $count SKUs';
+  }
+
+  @override
+  String modelsAvailable(Object count) {
+    return '$count models available';
+  }
+
+  @override
+  String get reorderRecommended => 'Reorder recommended';
+
+  @override
+  String get urgentRestockNeeded => 'Urgent restock needed';
+
+  @override
+  String activeStaffCount(Object count) {
+    return '$count active staff';
+  }
+
+  @override
+  String topPerformerName(Object name) {
+    return '$name today';
+  }
+
+  @override
+  String avgPerStaffValue(Object amount) {
+    return '$amount per staff';
+  }
+
+  @override
+  String get colAvgPerStaff => 'Avg / staff';
+
+  @override
+  String get colTodaySales => 'Today sales';
+
+  @override
+  String get noStaffPerformance => 'No staff sales yet today.';
+
+  @override
+  String get noTopPerformer => 'No sales yet today';
+
+  @override
+  String salesTransactionsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '1 transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String creditSalesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count credit sales today',
+      one: '1 credit sale today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get receivedStock => 'Stock received.';
+
+  @override
+  String get stockQuickFillSubtitle => 'Click an item to load its details';
+
+  @override
+  String get recentestReceiptsSubtitle => 'Latest stock additions';
+
+  @override
+  String get estimatedUnitProfit => 'Estimated unit profit';
+
+  @override
+  String perUnitProfitSummary(Object amount, Object percent) {
+    return '+$amount per unit ($percent% margin)';
+  }
+
+  @override
+  String get stockIntake => 'Add stock';
+
+  @override
+  String get backToDashboard => 'Back to Dashboard';
+
+  @override
+  String cashierNameSubtitle(Object name) {
+    return 'Cashier: $name · Select phones, spare parts, or accessories to bill';
+  }
+
+  @override
+  String get holdBill => 'Hold bill';
+
+  @override
+  String get clearBill => 'Clear bill';
+
+  @override
+  String get kindPhone => 'Phone';
+
+  @override
+  String get kindSparePart => 'Spare part';
+
+  @override
+  String get kindAccessory => 'Accessory';
+
+  @override
+  String salesActivitySubtitle(Object date) {
+    return 'All terminal transactions · $date';
+  }
+
+  @override
+  String get salesLedgerSubtitle =>
+      'Filter by payment method, staff member, or item';
+
+  @override
+  String netMarginFooter(Object percent) {
+    return '$percent% average margin';
+  }
+
+  @override
+  String ordersCountFooter(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '1 order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mySalesSubtitle(Object name) {
+    return 'Today\'s shift invoices by $name · Counter POS-01';
+  }
+
+  @override
+  String itemsAndInvoices(Object invoices, Object items) {
+    return '$items items · $invoices invoices';
+  }
+
+  @override
+  String get employeesSubtitle =>
+      'Staff performance, terminal assignments & permissions';
+
+  @override
+  String registeredAccounts(Object count) {
+    return '$count registered accounts';
+  }
+
+  @override
+  String topPerformerSummary(Object amount, Object items) {
+    return '$amount today · $items items';
+  }
+
+  @override
+  String get dailySalesAverage => 'Daily sales average';
+
+  @override
+  String get roleStaffLabel => 'Staff';
+
+  @override
+  String get manageStaffTitle => 'Manage staff';
+
+  @override
+  String get creditLedgerSubtitle =>
+      'Active balances sorted by nearest due date';
+
+  @override
+  String acrossActiveAccounts(Object count) {
+    return 'Across $count active accounts';
+  }
+
+  @override
+  String nextDueDateValue(Object date) {
+    return 'Next due $date';
+  }
+
+  @override
+  String overdueAccountsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts past due',
+      one: '1 account past due',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paymentsReceivedToday(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments received',
+      one: '1 payment received',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPdfLink => 'Export PDF';
+
+  @override
+  String get pickCustomerTitle => 'Choose a customer';
+
+  @override
+  String get repaymentToday => 'Today';
+
+  @override
+  String repaymentsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repayments',
+      one: '1 repayment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get currentBill => 'Current bill';
+
+  @override
+  String get subtotalLabel => 'Subtotal';
+
+  @override
+  String get discountLabel => 'Discount (Rs.)';
+
+  @override
+  String get totalBillLabel => 'Total bill';
+
+  @override
+  String get totalPayableLabel => 'Total payable';
+
+  @override
+  String get fullPaymentLabel => 'Full payment';
+
+  @override
+  String get backToMyShift => 'Back to My shift';
+
+  @override
+  String get selectItemTitle => 'Select item';
+
+  @override
+  String get selectItemHint => 'Most sold & recent items · Tap to add to bill';
+
+  @override
+  String get holdLabel => 'Hold';
+
+  @override
+  String get saleOptionsTitle => 'Note & payment plan';
+
+  @override
+  String get saleOptionsHint => 'Add a note, reminder or monthly payments';
+
+  @override
+  String estimatedProfitAmount(Object amount) {
+    return 'Est. profit $amount';
+  }
+
+  @override
+  String get mostSoldLabel => 'Most sold';
+
+  @override
+  String get saveSaleAndNew => 'Save & new bill';
+
+  @override
+  String get walkInCustomerLabel => 'Walk-in customer';
+
+  @override
+  String get openBillLabel => 'Open bill';
+
+  @override
+  String get viewDetailsLabel => 'Details';
+
+  @override
+  String get navPhones => 'Phones';
+
+  @override
+  String get navInstallments => 'Installments';
+
+  @override
+  String get phonesTitle => 'Phones';
+
+  @override
+  String get phonesSubtitle => 'Phones in stock and sold';
+
+  @override
+  String get addPhoneButton => 'Add phone';
+
+  @override
+  String get buyPhoneButton => 'Buy phone';
+
+  @override
+  String get phonesKpiInStock => 'Phones in stock';
+
+  @override
+  String get phonesKpiStockValue => 'Stock value';
+
+  @override
+  String get phonesKpiSold => 'Sold phones';
+
+  @override
+  String get phonesKpiSaleValue => 'Sale value';
+
+  @override
+  String get phonesSearchHint => 'Search by name, model or IMEI';
+
+  @override
+  String get phonesFilterAll => 'All';
+
+  @override
+  String get phonesFilterInStock => 'In stock';
+
+  @override
+  String get phonesFilterSold => 'Sold';
+
+  @override
+  String get showSoldPhones => 'Show sold phones';
+
+  @override
+  String get phoneInStockBadge => 'In stock';
+
+  @override
+  String get phoneSoldBadge => 'Sold';
+
+  @override
+  String get phonesEmpty =>
+      'No phones yet. Add one or buy one from a customer.';
+
+  @override
+  String get phonesNoMatches => 'No phones match your search.';
+
+  @override
+  String get addPhoneTitle => 'Add phone';
+
+  @override
+  String get editPhoneTitle => 'Edit phone';
+
+  @override
+  String get phoneNameLabel => 'Phone name / model';
+
+  @override
+  String get phoneNameHint => 'e.g. Samsung Galaxy A12 64GB';
+
+  @override
+  String get phoneImei1Label => 'IMEI 1';
+
+  @override
+  String get phoneImei2Label => 'IMEI 2';
+
+  @override
+  String get phoneImeiHelper => 'At least one IMEI is required.';
+
+  @override
+  String get phoneImeiRequired => 'Please enter IMEI 1 or IMEI 2.';
+
+  @override
+  String get phoneImeiDifferent => 'IMEI 1 and IMEI 2 must be different.';
+
+  @override
+  String get phoneImeiDuplicate =>
+      'That IMEI number is already used by another phone.';
+
+  @override
+  String get phoneAlreadyInStock => 'This phone is already in stock.';
+
+  @override
+  String get phoneNameRequired => 'Please enter the phone name or model.';
+
+  @override
+  String get phoneBuyingPriceRequired => 'Please enter the buying price.';
+
+  @override
+  String get phoneBuyingPriceInvalid =>
+      'Please enter the buying price as a number.';
+
+  @override
+  String get phoneSellingPriceInvalid =>
+      'Please enter the selling price as a number.';
+
+  @override
+  String get phoneLookupError => 'Could not check that IMEI. Please try again.';
+
+  @override
+  String get phonePreviouslyHere =>
+      'This phone was here before — this purchase will be added to its history.';
+
+  @override
+  String get phoneViewHistory => 'View history';
+
+  @override
+  String get phoneIdentityLocked =>
+      'IMEIs cannot be changed for an existing phone.';
+
+  @override
+  String get phoneSaved => 'Phone saved.';
+
+  @override
+  String get phoneBought => 'Phone bought and added to history.';
+
+  @override
+  String get buyPhoneTitle => 'Buy phone';
+
+  @override
+  String get buySellerSection => 'Seller';
+
+  @override
+  String get buySellerExisting => 'Existing customer';
+
+  @override
+  String get buySellerNew => 'New seller';
+
+  @override
+  String get buySellerPick => 'Choose customer';
+
+  @override
+  String get buySellerChange => 'Change customer';
+
+  @override
+  String get buySellerNameLabel => 'Seller name';
+
+  @override
+  String get buySellerMobileLabel => 'Mobile number';
+
+  @override
+  String get buySellerCnicLabel => 'CNIC';
+
+  @override
+  String get buySellerNameRequired => 'Please enter the seller\'s name.';
+
+  @override
+  String get buySellerContactRequired =>
+      'Please enter the seller\'s mobile number or CNIC.';
+
+  @override
+  String get buySellerAmbiguous =>
+      'More than one customer matches this mobile number. Please choose the existing customer.';
+
+  @override
+  String get buySellerConflict =>
+      'This CNIC and mobile number belong to different customers. Please choose the existing customer.';
+
+  @override
+  String get buyPhoneSection => 'Phone details';
+
+  @override
+  String get buyPriceSection => 'Price';
+
+  @override
+  String get buyPhonePaidLabel => 'Buying price (paid to seller)';
+
+  @override
+  String get buyPhoneSellingPriceLabel => 'Selling price';
+
+  @override
+  String get phoneTotalsBought => 'Times bought';
+
+  @override
+  String get phoneTotalsSold => 'Times sold';
+
+  @override
+  String get phoneTotalBought => 'Total bought';
+
+  @override
+  String get phoneTotalSold => 'Total sold';
+
+  @override
+  String get phoneTotalProfit => 'Total profit';
+
+  @override
+  String get phoneCurrentStatus => 'Current status';
+
+  @override
+  String get phonePurchaseInitial => 'Added stock';
+
+  @override
+  String get phonePurchaseBuyback => 'Bought back from customer';
+
+  @override
+  String get phonePurchaseOldStock => 'Old stock';
+
+  @override
+  String get phoneHistoryPlanTitle => 'Installment plan';
+
+  @override
+  String get phoneHistoryAdvanceLabel => 'Advance';
+
+  @override
+  String get phoneHistoryFinancedLabel => 'Financed';
+
+  @override
+  String get phoneHistoryMonthsLabel => 'Months';
+
+  @override
+  String get phoneHistoryPlanStatusLabel => 'Plan status';
+
+  @override
+  String get phoneHistoryPaymentLabel => 'Payment';
+
+  @override
+  String get phoneHistoryShowMonths => 'Show monthly payments';
+
+  @override
+  String get phoneHistoryHideMonths => 'Hide monthly payments';
+
+  @override
+  String get showAllToggle => 'Show all';
+
+  @override
+  String get showOutOfStock => 'Show out of stock';
+
+  @override
+  String get customerCnicRequiredForInstallment =>
+      'Add a CNIC to this customer to use Installment.';
+
+  @override
+  String get customerCnicDuplicate =>
+      'That CNIC number is already used by another customer.';
+
+  @override
+  String get customerPickerSearchCnic => 'Search by name, phone or CNIC';
+
+  @override
+  String get installmentPanelTitle => 'Installment plan';
+
+  @override
+  String get installmentAdvanceLabel => 'Advance';
+
+  @override
+  String get installmentAdvanceMethodLabel => 'Advance paid with';
+
+  @override
+  String get installmentMonthsLabel => 'Months';
+
+  @override
+  String get installmentFirstDueLabel => 'First payment date';
+
+  @override
+  String get installmentScheduleTitle => 'Monthly payments';
+
+  @override
+  String get installmentResetEqual => 'Reset to equal split';
+
+  @override
+  String get installmentScheduleReset => 'Schedule reset';
+
+  @override
+  String installmentMonthLabel(int number) {
+    return 'Month $number';
+  }
+
+  @override
+  String installmentDueLabel(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String installmentEditMonthTitle(int number) {
+    return 'Change month $number';
+  }
+
+  @override
+  String get installmentEditMonthAmountLabel => 'Amount';
+
+  @override
+  String get installmentEditMonthSave => 'Update month';
+
+  @override
+  String get installmentEditHint =>
+      'Other unpaid months adjust automatically so the total stays the same.';
+
+  @override
+  String get installmentNeedsCustomer =>
+      'Choose a saved customer with a CNIC for Installment.';
+
+  @override
+  String get installmentNeedCnic =>
+      'This customer needs a CNIC for Installment.';
+
+  @override
+  String get installmentAddCnic => 'Add CNIC';
+
+  @override
+  String get installmentChooseCustomer => 'Choose customer';
+
+  @override
+  String get installmentMonthsRequired => 'Please enter how many months.';
+
+  @override
+  String get installmentMonthsMax =>
+      'Please enter 120 monthly payments or fewer.';
+
+  @override
+  String get installmentMonthsMin => 'Please enter at least 1 monthly payment.';
+
+  @override
+  String get installmentFirstDueRequired =>
+      'Please choose the first payment date.';
+
+  @override
+  String get installmentAdvanceInvalid =>
+      'Please enter the advance as a number.';
+
+  @override
+  String get installmentAdvanceTooBig => 'Advance must be less than the total.';
+
+  @override
+  String get installmentAdvanceMethodRequired =>
+      'Please choose how the advance was paid.';
+
+  @override
+  String get installmentScheduleInvalid =>
+      'The schedule does not add up to the remaining amount.';
+
+  @override
+  String installmentTotalLine(String advance, int months, String total) {
+    return 'Advance $advance + $months monthly payments = $total';
+  }
+
+  @override
+  String get installmentOnlyUnpaid =>
+      'This is the only unpaid month left, so its amount cannot be changed.';
+
+  @override
+  String get installmentTooHigh => 'That amount is too high for this plan.';
+
+  @override
+  String get installmentBelowPaid =>
+      'That change would make another month less than what is already paid.';
+
+  @override
+  String get installmentAmountTooSmall =>
+      'The amount must be more than what is already paid.';
+
+  @override
+  String get installmentPaidMonthLocked =>
+      'Paid installments cannot be changed.';
+
+  @override
+  String get installmentAmountInvalid => 'Please enter the amount as a number.';
+
+  @override
+  String get installmentAmountZero =>
+      'Each monthly payment must be more than 0.';
+
+  @override
+  String get installmentSetupHelp =>
+      'Split the rest into monthly payments. Advance is optional.';
+
+  @override
+  String get installmentErrorCustomer =>
+      'Installment sales need a saved customer with a CNIC.';
+
+  @override
+  String get installmentsTitle => 'Installments';
+
+  @override
+  String get installmentsSubtitle => 'Phone and item payment plans';
+
+  @override
+  String get installmentsKpiActive => 'Active plans';
+
+  @override
+  String get installmentsKpiOutstanding => 'Outstanding';
+
+  @override
+  String get installmentsKpiDueWeek => 'Due this week';
+
+  @override
+  String get installmentsKpiOverdue => 'Overdue';
+
+  @override
+  String installmentsOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments overdue',
+      one: '1 payment overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get installmentsFilterActive => 'Active';
+
+  @override
+  String get installmentsFilterOverdue => 'Overdue';
+
+  @override
+  String get installmentsFilterPaid => 'Paid off';
+
+  @override
+  String get installmentsFilterAll => 'All';
+
+  @override
+  String get installmentsSearchHint => 'Search customer, CNIC, phone or item';
+
+  @override
+  String get installmentsEmpty => 'No payment plans yet.';
+
+  @override
+  String get installmentsNoMatches => 'No payment plans match.';
+
+  @override
+  String get installmentsColCustomer => 'Customer';
+
+  @override
+  String get installmentsColItems => 'Items';
+
+  @override
+  String get installmentsColPlan => 'Plan';
+
+  @override
+  String get installmentsColNextDue => 'Next due';
+
+  @override
+  String get installmentsColRemaining => 'Remaining';
+
+  @override
+  String get installmentsPlanDetailTitle => 'Payment plan';
+
+  @override
+  String get installmentsPlanNotFound => 'Payment plan not found.';
+
+  @override
+  String get installmentsPlanItemsTitle => 'Items';
+
+  @override
+  String get installmentsPlanScheduleTitle => 'Payment schedule';
+
+  @override
+  String get installmentsPlanPaymentsTitle => 'Payments';
+
+  @override
+  String get installmentsPlanNoPayments => 'No payments yet.';
+
+  @override
+  String installmentsPlanProgress(String paid, String total) {
+    return 'Paid $paid of $total';
+  }
+
+  @override
+  String get installmentsPlanRemaining => 'Remaining';
+
+  @override
+  String installmentsPlanAdvanceLine(String amount) {
+    return 'Advance $amount';
+  }
+
+  @override
+  String get installmentsPlanStatusActive => 'Active';
+
+  @override
+  String get installmentsPlanStatusPaid => 'Paid off';
+
+  @override
+  String get installmentsPlanStatusCancelled => 'Cancelled';
+
+  @override
+  String get installmentsPlanPhoneLink => 'Phone history';
+
+  @override
+  String get installmentsPlanSaleLink => 'View sale';
+
+  @override
+  String get installmentsCustomerLink => 'Customer profile';
+
+  @override
+  String get installmentsCollect => 'Collect';
+
+  @override
+  String get installmentsOpen => 'Open';
+
+  @override
+  String get installmentsRecordPaymentTitle => 'Record payment';
+
+  @override
+  String get installmentsRecordPaymentSaved => 'Payment recorded.';
+
+  @override
+  String get installmentsPushedDates => 'Payment dates moved.';
+
+  @override
+  String get installmentsDueSoon => 'Due soon';
+
+  @override
+  String get installmentsMixNote =>
+      'Payments go to the oldest unpaid month first, then plain udhaar.';
+
+  @override
+  String get udhaarPlainBalanceNote =>
+      'Monthly payment plans are shown in Installments.';
+
+  @override
+  String get udhaarOpenInstallments => 'Open Installments';
+
+  @override
+  String get udhaarHasInstallmentsNote =>
+      'This customer also has a monthly payment plan. Payments go to the oldest unpaid month first.';
+
+  @override
+  String offlineShowingSavedAt(String time) {
+    return 'No internet. Showing saved items from $time.';
+  }
+
+  @override
+  String get offlinePendingTag => 'Pending';
+
+  @override
+  String get offlinePendingSales => 'Pending sales';
+
+  @override
+  String get offlinePendingPayments => 'Pending payments';
+
+  @override
+  String get offlinePendingQueueTitle => 'Waiting to sync';
+
+  @override
+  String offlinePendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items waiting to sync',
+      one: '1 item waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String offlineNeedsFixingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items need fixing',
+      one: '1 item needs fixing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineSyncNow => 'Sync now';
+
+  @override
+  String get offlineOnlineOnly =>
+      'This change needs internet. Please try again when connected.';
+
+  @override
+  String get offlineSignOutBlocked =>
+      'There are items waiting to sync. Connect to the internet and let them sync before signing out.';
+
+  @override
+  String get offlineQueuedSale =>
+      'Sale saved on this device. It will sync when online.';
+
+  @override
+  String get offlineQueuedPayment =>
+      'Payment saved on this device. It will sync when online.';
+
+  @override
+  String get offlineRetry => 'Retry';
+
+  @override
+  String get offlineRemoved => 'Removed.';
+
+  @override
+  String get offlineSalePendingTitle => 'Sale pending sync';
+
+  @override
+  String get offlinePaymentPendingTitle => 'Payment pending sync';
+
+  @override
+  String get offlineNeedsFixingHelp =>
+      'This item could not be saved. Fix it or remove it.';
+
+  @override
+  String get offlineSyncFailed => 'Could not sync yet. It will try again.';
+
+  @override
+  String get offlineSyncedAll => 'All items synced.';
+
+  @override
+  String offlineQueuedNeedsFix(String reason) {
+    return 'Could not save: $reason';
+  }
+
+  @override
+  String offlineLastSaved(String time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String get offlineQueueEmpty => 'Nothing is waiting to sync.';
+
+  @override
+  String get offlineNoSavedData =>
+      'No saved data yet. Connect to the internet once to load your shop.';
+
+  @override
+  String get errorInstallmentOnlyInstallment =>
+      'Installment plan details are only for Installment sales.';
+
+  @override
+  String get errorCnicDuplicate =>
+      'That CNIC number is already used by another customer.';
+
+  @override
+  String get errorPhoneInStock => 'This phone is already in stock.';
 }

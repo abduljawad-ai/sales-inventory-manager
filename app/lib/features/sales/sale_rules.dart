@@ -3,10 +3,7 @@ import '../../core/models.dart';
 
 enum SaleCustomerKind { saved, freeText, unknown }
 
-SaleCustomerKind saleCustomerKind({
-  String? customerId,
-  String? customerName,
-}) {
+SaleCustomerKind saleCustomerKind({String? customerId, String? customerName}) {
   if ((customerId ?? '').trim().isNotEmpty) return SaleCustomerKind.saved;
   if ((customerName ?? '').trim().isNotEmpty) return SaleCustomerKind.freeText;
   return SaleCustomerKind.unknown;
@@ -25,17 +22,16 @@ bool canEditSaleCustomer({
   return currentUserId != null && soldById != null && currentUserId == soldById;
 }
 
-List<CustomerRecord> filterCustomers(
-  List<CustomerRecord> all,
-  String query,
-) {
+List<CustomerRecord> filterCustomers(List<CustomerRecord> all, String query) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return all;
+  final qCnic = normalizeCnic(query);
   return all.where((c) {
     return c.name.toLowerCase().contains(q) ||
         (c.phone ?? '').toLowerCase().contains(q) ||
         (c.address ?? '').toLowerCase().contains(q) ||
         (c.cnic ?? '').toLowerCase().contains(q) ||
+        (qCnic.isNotEmpty && normalizeCnic(c.cnic).contains(qCnic)) ||
         (c.email ?? '').toLowerCase().contains(q);
   }).toList();
 }
@@ -46,11 +42,13 @@ List<CustomerPickerItem> filterCustomerPicker(
 ) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return all;
+  final qCnic = normalizeCnic(query);
   return all
       .where(
         (c) =>
             c.name.toLowerCase().contains(q) ||
-            (c.phone ?? '').toLowerCase().contains(q),
+            (c.phone ?? '').toLowerCase().contains(q) ||
+            (qCnic.isNotEmpty && normalizeCnic(c.cnic).contains(qCnic)),
       )
       .toList();
 }
@@ -151,9 +149,7 @@ bool matchesUdhaarDueFilter(
   }
 }
 
-List<UdhaarCustomer> sortUdhaarByDue(
-  List<UdhaarCustomer> list,
-) {
+List<UdhaarCustomer> sortUdhaarByDue(List<UdhaarCustomer> list) {
   final copy = [...list];
   copy.sort((a, b) {
     final da = a.effectiveDueDate;

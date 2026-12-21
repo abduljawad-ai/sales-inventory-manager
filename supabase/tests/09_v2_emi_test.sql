@@ -19,15 +19,16 @@ insert into profiles (id, full_name, role, active) values
   (:'emp',   'Ali EMI',   'employee', true);
 
 select id as cash_id from payment_methods where name = 'Cash' \gset
-select id as credit_id from payment_methods where is_credit \gset
+select id as credit_id from payment_methods where is_credit and not is_installment \gset
+select id as inst_id from payment_methods where is_installment \gset
 
 select set_config('request.jwt.claim.sub', :'admin', false);
 set role authenticated;
 
-select admin_create_customer('{"name":"EMI Customer","phone":"03330000001"}'::jsonb) as cust1 \gset
-select admin_create_customer('{"name":"On Time Customer","phone":"03330000002"}'::jsonb) as cust2 \gset
-select admin_create_customer('{"name":"Edit Plan Customer","phone":"03330000003"}'::jsonb) as cust3 \gset
-select admin_create_customer('{"name":"Void Plan Customer","phone":"03330000004"}'::jsonb) as cust4 \gset
+select admin_create_customer('{"name":"EMI Customer","phone":"03330000001","cnic":"35202-2000001-1"}'::jsonb) as cust1 \gset
+select admin_create_customer('{"name":"On Time Customer","phone":"03330000002","cnic":"35202-2000002-2"}'::jsonb) as cust2 \gset
+select admin_create_customer('{"name":"Edit Plan Customer","phone":"03330000003","cnic":"35202-2000003-3"}'::jsonb) as cust3 \gset
+select admin_create_customer('{"name":"Void Plan Customer","phone":"03330000004","cnic":"35202-2000004-4"}'::jsonb) as cust4 \gset
 
 select save_product(
   null,
@@ -63,47 +64,47 @@ select tests.expect_error(
       null, null, 0, null, 3, '2026-01-15'::date)$$,
     gen_random_uuid(), :'cash_id',
     format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1'),
-  'EMI plans are only for udhaar sales');
+  'Installment plan details are only for Installment sales');
 
 select tests.expect_error(
   format($$select record_sale(%L, null, null, %L, null, %L::jsonb, %L,
       null, null, 100, %L, null, '2026-01-15'::date)$$,
-    gen_random_uuid(), :'credit_id',
+    gen_random_uuid(), :'inst_id',
     format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1', :'cash_id'),
   'Please enter how many monthly payments');
 
 select tests.expect_error(
   format($$select record_sale(%L, null, null, %L, null, %L::jsonb, %L,
       null, null, 0, null, 3, null)$$,
-    gen_random_uuid(), :'credit_id',
+    gen_random_uuid(), :'inst_id',
     format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1'),
   'Please choose the first due date');
 
 select tests.expect_error(
   format($$select record_sale(%L, null, null, %L, null, %L::jsonb, %L,
       null, null, 100, null, 3, '2026-01-15'::date)$$,
-    gen_random_uuid(), :'credit_id',
+    gen_random_uuid(), :'inst_id',
     format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1'),
   'choose how the down payment was paid');
 
 select tests.expect_error(
   format($$select record_sale(%L, null, null, %L, null, %L::jsonb, %L,
       null, null, 100, %L, 3, '2026-01-15'::date)$$,
-    gen_random_uuid(), :'credit_id',
-    format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1', :'credit_id'),
+    gen_random_uuid(), :'inst_id',
+    format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1', :'inst_id'),
   'choose how the down payment was paid');
 
 select tests.expect_error(
   format($$select record_sale(%L, null, null, %L, null, %L::jsonb, %L,
       null, null, 1000, %L, 3, '2026-01-15'::date)$$,
-    gen_random_uuid(), :'credit_id',
+    gen_random_uuid(), :'inst_id',
     format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1', :'cash_id'),
   'must be less than the total');
 
 select tests.expect_error(
   format($$select record_sale(%L, null, null, %L, null, %L::jsonb, %L,
       null, null, -10, %L, 3, '2026-01-15'::date)$$,
-    gen_random_uuid(), :'credit_id',
+    gen_random_uuid(), :'inst_id',
     format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1'), :'cust1', :'cash_id'),
   'Down payment cannot be less than 0');
 
@@ -116,7 +117,7 @@ select tests.assert(
 -- ============================================================================
 select record_sale(
   'b1111111-1111-1111-1111-111111111111',
-  null, null, :'credit_id', null,
+  null, null, :'inst_id', null,
   format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p1')::jsonb,
   :'cust1', null, null, 100, :'cash_id', 3, '2026-01-15'::date
 ) as sale1 \gset
@@ -255,7 +256,7 @@ select tests.assert(
 -- ============================================================================
 select record_sale(
   'b6666666-6666-6666-6666-666666666666',
-  null, null, :'credit_id', null,
+  null, null, :'inst_id', null,
   format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p2')::jsonb,
   :'cust2', null, null, 0, null, 3, '2026-04-10'::date
 ) as sale2 \gset
@@ -295,7 +296,7 @@ select tests.assert(
 -- ============================================================================
 select record_sale(
   'b8888888-8888-8888-8888-888888888888',
-  null, null, :'credit_id', null,
+  null, null, :'inst_id', null,
   format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p3')::jsonb,
   :'cust3', null, null, 0, null, 3, '2026-05-10'::date
 ) as sale3 \gset
@@ -310,8 +311,9 @@ select tests.assert(
   (select amount = 400 from installments where id = :'inst3_1'),
   'unpaid installment amount can be edited');
 select tests.assert(
-  (select amount = 266.67 from installments where id = :'inst3_3'),
-  'editing amount auto-adjusts last unpaid installment');
+  (select array_agg(amount order by seq) = array[400,300,300]::numeric[]
+   from installments where plan_id = :'plan3'),
+  'editing amount rebalances other unpaid installments evenly');
 select tests.assert(
   (select sum(amount) = 1000
    from installments where plan_id = :'plan3'),
@@ -322,9 +324,11 @@ select tests.assert(
   (select due_date = '2026-05-20' from installments where id = :'inst3_2'),
   'unpaid installment date can be edited');
 
-select tests.expect_error(
-  format($$select edit_installment(%L, null, 300)$$, :'inst3_3'),
-  'last unpaid installment adjusts automatically');
+select edit_installment(:'inst3_3', null, 260);
+select tests.assert(
+  (select array_agg(amount order by seq) = array[370,370,260]::numeric[]
+   from installments where plan_id = :'plan3'),
+  'editing last month rebalances the other unpaid months');
 select tests.expect_error(
   format($$select edit_installment(%L, null, -5)$$, :'inst3_2'),
   'amount must be more than what is already paid');
@@ -383,7 +387,7 @@ select tests.assert(
 -- Plan with down payment but no installment payments: void is blocked
 select record_sale(
   'baaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-  null, null, :'credit_id', null,
+  null, null, :'inst_id', null,
   format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p4')::jsonb,
   :'cust4', null, null, 100, :'cash_id', 2, '2026-07-10'::date
 ) as sale4 \gset
@@ -394,7 +398,7 @@ select tests.expect_error(
 -- Plan with no down payment and no payments: void cancels plan and restores stock
 select record_sale(
   'bccccccc-cccc-cccc-cccc-cccccccccccc',
-  null, null, :'credit_id', null,
+  null, null, :'inst_id', null,
   format('[{"product_id":"%s","qty":1,"unit_price":1000}]', :'p5')::jsonb,
   :'cust4', null, null, 0, null, 2, '2026-08-10'::date
 ) as sale5 \gset

@@ -21,7 +21,7 @@ insert into profiles (id, full_name, role, active) values
   (:'emp',   'Ali Cust',   'employee', true),
   (:'emp2',  'Sara Cust',  'employee', true);
 
-select id as credit_id from payment_methods where is_credit \gset
+select id as credit_id from payment_methods where is_credit and not is_installment \gset
 select id as cash_id from payment_methods where name = 'Cash' \gset
 
 -- ============================================================================
@@ -51,7 +51,7 @@ select admin_create_customer(jsonb_build_object(
 )) as c1 \gset
 
 select tests.assert(
-  (select name = 'Bilal Trader' and cnic = '35202-1234567-1'
+  (select name = 'Bilal Trader' and cnic = '3520212345671'
       and phone = '03001234567' and address = 'Shop 12 Main Bazaar'
       and email = 'bilal@example.com' and notes = 'Buys panels often'
       and opening_balance = 250 and created_by = :'admin' and updated_by = :'admin'
@@ -93,7 +93,7 @@ select admin_update_customer(:'c1', jsonb_build_object(
   'opening_balance', 300
 ));
 select tests.assert(
-  (select name = 'Bilal Trader Updated' and cnic = '35202-0000000-9'
+  (select name = 'Bilal Trader Updated' and cnic = '3520200000009'
       and phone = '03009998888' and address = 'New Address'
       and email = 'new@example.com' and notes = 'Updated note'
       and opening_balance = 300 and updated_by = :'admin'

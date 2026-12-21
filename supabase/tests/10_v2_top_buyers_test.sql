@@ -22,7 +22,7 @@ insert into profiles (id, full_name, role, active) values
   (:'emp',   'Ali Top',   'employee', true),
   (:'emp2',  'Sara Top',  'employee', false); -- turned off
 
-select id as credit_id from payment_methods where is_credit \gset
+select id as credit_id from payment_methods where is_credit and not is_installment \gset
 select id as cash_id from payment_methods where name = 'Cash' \gset
 
 -- ============================================================================

@@ -19,8 +19,7 @@ class SidebarController extends ChangeNotifier {
     }
   }
 
-  Future<void> toggle() =>
-      setCollapsed(!_collapsed);
+  Future<void> toggle() => setCollapsed(!_collapsed);
 
   Future<void> setCollapsed(bool value) async {
     if (_collapsed == value) return;

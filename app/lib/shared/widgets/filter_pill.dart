@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 
-/// Fully rounded filter/category/payment pill used across Stock, Sell,
-/// Add product and Checkout.
+/// Pill filter chip used in filter rows (uiv2 rounded-full chips).
 class FilterPill extends StatelessWidget {
   const FilterPill({
     super.key,
@@ -12,6 +11,7 @@ class FilterPill extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.compact = false,
+    this.tone = FilterPillTone.neutral,
   });
 
   final String label;
@@ -19,45 +19,54 @@ class FilterPill extends StatelessWidget {
   final VoidCallback? onTap;
   final IconData? icon;
   final bool compact;
+  final FilterPillTone tone;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final bg = selected ? colors.primary : colors.surfaceContainerLowest;
-    final fg = selected ? colors.onPrimary : colors.onSurface;
-    final minHeight = compact ? 36.0 : 40.0;
-
+    final shop = context.shopColors;
+    final Color bg;
+    final Color fg;
+    if (selected) {
+      bg = ShopTokens.brandBlue;
+      fg = Colors.white;
+    } else if (tone == FilterPillTone.danger) {
+      bg = colors.errorContainer;
+      fg = colors.onErrorContainer;
+    } else if (tone == FilterPillTone.success) {
+      bg = shop.successContainer;
+      fg = shop.onSuccessContainer;
+    } else {
+      bg = colors.surfaceContainer;
+      fg = colors.onSurfaceVariant;
+    }
     return Material(
       color: bg,
-      shape: StadiumBorder(
-        side: selected
-            ? BorderSide.none
-            : BorderSide(color: colors.outlineVariant),
-      ),
+      borderRadius: BorderRadius.circular(ShopTokens.radiusPill),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: minHeight),
+          constraints: BoxConstraints(minHeight: compact ? 28 : 30),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: compact ? 12 : 16,
-              vertical: 8,
+              horizontal: compact ? 10 : 12,
+              vertical: compact ? 4 : 5,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 16, color: fg),
+                  Icon(icon, size: 14, color: fg),
                   const SizedBox(width: 4),
                 ],
                 Text(
                   label,
-                  style:
-                      (compact
-                              ? context.texts.labelSmall
-                              : context.texts.labelMedium)
-                          ?.copyWith(color: fg, fontWeight: FontWeight.w600),
+                  style: context.texts.labelMedium?.copyWith(
+                    color: fg,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    height: 1.33,
+                  ),
                 ),
               ],
             ),
@@ -67,3 +76,5 @@ class FilterPill extends StatelessWidget {
     );
   }
 }
+
+enum FilterPillTone { neutral, danger, success }

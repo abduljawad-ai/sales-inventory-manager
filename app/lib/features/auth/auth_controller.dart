@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 
 enum AuthStatus { unknown, signedOut, signedIn, turnedOff }
 
@@ -71,16 +72,58 @@ class AuthController extends ChangeNotifier {
           .eq('id', userId)
           .maybeSingle();
       if (row == null || (row['active'] as bool?) != true) {
+        await OfflineCacheStore.clearUser(userId);
         await _client.auth.signOut();
         _setTurnedOff();
         return;
       }
-      _setProfile(AppProfile.fromMap(row));
+      final profile = AppProfile.fromMap(Map<String, dynamic>.from(row));
+      await OfflineCacheStore.saveProfile(profile);
+      _setProfile(profile);
       _status = AuthStatus.signedIn;
       notifyListeners();
-    } catch (_) {
-      // Could not reach the server to load the profile; show sign-in again.
+    } catch (e) {
+      if (_isNetworkFailure(e)) {
+        final cached = await OfflineCacheStore.readProfile(userId);
+        if (cached != null) {
+          _setProfile(cached);
+          _status = AuthStatus.signedIn;
+          notifyListeners();
+          return;
+        }
+      }
+      // Could not reach the server and no saved profile: show sign-in again.
       _setSignedOut();
+    }
+  }
+
+  /// Re-checks the saved profile when internet returns after an offline cold
+  /// start. A turned-off or deleted account signs out and clears its cache.
+  Future<void> revalidateProfile() async {
+    if (_status != AuthStatus.signedIn) return;
+    final userId = _profile?.id ?? _client.auth.currentUser?.id;
+    if (userId == null) return;
+    try {
+      final row = await _client
+          .from('profiles')
+          .select('id, full_name, role, active')
+          .eq('id', userId)
+          .maybeSingle();
+      if (row == null || (row['active'] as bool?) != true) {
+        await OfflineCacheStore.clearUser(userId);
+        try {
+          await _client.auth.signOut();
+        } catch (_) {}
+        _setTurnedOff();
+        return;
+      }
+      final profile = AppProfile.fromMap(Map<String, dynamic>.from(row));
+      await OfflineCacheStore.saveProfile(profile);
+      _profile = profile;
+      if (!_profileChanges.isClosed) _profileChanges.add(profile);
+      notifyListeners();
+    } catch (_) {
+      // Still offline/unreachable; keep the cached profile.
     }
   }
 
@@ -122,7 +165,9 @@ class AuthController extends ChangeNotifier {
         return null;
       }
 
-      _setProfile(AppProfile.fromMap(row));
+      final profile = AppProfile.fromMap(Map<String, dynamic>.from(row));
+      await OfflineCacheStore.saveProfile(profile);
+      _setProfile(profile);
       _status = AuthStatus.signedIn;
       notifyListeners();
       return null;
@@ -189,11 +234,13 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    final userId = _profile?.id ?? _client.auth.currentUser?.id;
     try {
       await _client.auth.signOut();
     } catch (_) {
       // Even if the network call fails, clear local auth state.
     }
+    if (userId != null) await OfflineCacheStore.clearUser(userId);
     _setSignedOut();
   }
 

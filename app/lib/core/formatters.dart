@@ -61,6 +61,10 @@ DateTime? parseDateOnly(Object? raw) {
   return DateTime.utc(parsed.year, parsed.month, parsed.day);
 }
 
+/// Same normalization as SQL `normalize_cnic`: uppercase with no spaces/dashes.
+String normalizeCnic(String? input) =>
+    (input ?? '').replaceAll(RegExp(r'[\s-]+'), '').toUpperCase();
+
 String isoDateOnly(DateTime date) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${date.year.toString().padLeft(4, '0')}-${two(date.month)}-${two(date.day)}';

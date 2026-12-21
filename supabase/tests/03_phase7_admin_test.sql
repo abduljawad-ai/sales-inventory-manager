@@ -144,8 +144,9 @@ select tests.assert((select count(*) from payment_methods where id = :'pay') = 0
 update shop_settings set shop_name = 'My Shop', default_low_stock = 2 where id = 1;
 
 select tests.assert(
-  (select count(*) from payment_methods where is_credit) = 1,
-  'still exactly one credit payment method');
+  (select count(*) from payment_methods where is_credit) = 2
+  and (select count(*) from payment_methods where is_installment) = 1,
+  'still exactly one udhaar and one installment credit method');
 
 \o
 select 'ALL PHASE 7 TESTS PASSED' as result;

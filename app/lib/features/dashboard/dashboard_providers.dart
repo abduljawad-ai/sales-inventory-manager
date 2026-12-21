@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/formatters.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/supabase_provider.dart';
 import '../auth/auth_providers.dart';
 
@@ -90,29 +91,37 @@ class DashboardController extends AsyncNotifier<DashboardData> {
 
   Future<DashboardData> _fetch() async {
     final client = ref.read(supabaseProvider);
-    final range = shopDayRange(DateTime.now());
-
-    final results = await Future.wait<dynamic>([
-      client.rpc(
-        'dashboard_summary',
-        params: {
-          'p_from': range.from.toIso8601String(),
-          'p_to': range.to.toIso8601String(),
-        },
-      ),
-      client
-          .from('sales')
-          .select(
-            'id, created_at, total, voided, customer_name, customer_id, '
-            'payment_methods!sales_payment_method_id_fkey(name), '
-            'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
-            'sale_items(product_name, qty, unit_price, list_price, products(thumb_path))',
-          )
-          .gte('created_at', range.from.toIso8601String())
-          .lt('created_at', range.to.toIso8601String())
-          .order('created_at', ascending: false)
-          .limit(50),
-    ]);
+    final userId = ref.read(authProfileProvider)?.id;
+    final raw = await cachedRaw(
+      userId: userId,
+      key: 'dashboard',
+      fetch: () async {
+        final range = shopDayRange(DateTime.now());
+        return Future.wait<dynamic>([
+          client.rpc(
+            'dashboard_summary',
+            params: {
+              'p_from': range.from.toIso8601String(),
+              'p_to': range.to.toIso8601String(),
+            },
+          ),
+          client
+              .from('sales')
+              .select(
+                'id, created_at, total, voided, customer_name, customer_id, '
+                'payment_methods!sales_payment_method_id_fkey(name), '
+                'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
+                'sale_items(product_name, qty, unit_price, list_price, '
+                'sale_item_costs(unit_cost), products(thumb_path))',
+              )
+              .gte('created_at', range.from.toIso8601String())
+              .lt('created_at', range.to.toIso8601String())
+              .order('created_at', ascending: false)
+              .limit(50),
+        ]);
+      },
+    );
+    final results = raw as List;
 
     final summary = DashboardSummary.fromMap(
       Map<String, dynamic>.from(results[0] as Map),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/supabase_provider.dart';
 import '../auth/auth_providers.dart';
 import 'image_uploader.dart';
@@ -12,13 +13,19 @@ import 'image_uploader.dart';
 /// Active categories (chips on Stock and the product form).
 final categoriesProvider = FutureProvider<List<Category>>((ref) async {
   final client = ref.watch(supabaseProvider);
-  final rows = await client
-      .from('categories')
-      .select('id, name, sort_order')
-      .eq('active', true)
-      .order('sort_order');
-  return (rows as List)
-      .map((r) => Category.fromMap(Map<String, dynamic>.from(r as Map)))
+  final userId = ref.watch(authProfileProvider)?.id;
+  final raw = await cachedRaw(
+    userId: userId,
+    key: 'categories',
+    fetch: () async => client
+        .from('categories')
+        .select('id, name, sort_order')
+        .eq('active', true)
+        .order('sort_order'),
+  );
+  return (raw as List? ?? const [])
+      .whereType<Map>()
+      .map((r) => Category.fromMap(Map<String, dynamic>.from(r)))
       .toList();
 });
 
@@ -69,12 +76,18 @@ class StockController extends AsyncNotifier<List<Product>> {
 
   Future<List<Product>> _fetch() async {
     final client = ref.read(supabaseProvider);
-    final rows = await client
-        .from('products')
-        .select('*, product_costs(cost_price)')
-        .order('name', ascending: true);
-    return (rows as List)
-        .map((r) => Product.fromMap(Map<String, dynamic>.from(r as Map)))
+    final userId = ref.read(authProfileProvider)?.id;
+    final raw = await cachedRaw(
+      userId: userId,
+      key: 'products',
+      fetch: () async => client
+          .from('products')
+          .select('*, product_costs(cost_price)')
+          .order('name', ascending: true),
+    );
+    return (raw as List? ?? const [])
+        .whereType<Map>()
+        .map((r) => Product.fromMap(Map<String, dynamic>.from(r)))
         .toList();
   }
 
@@ -102,15 +115,31 @@ final productDetailProvider = FutureProvider.autoDispose
     .family<ProductDetail, String>((ref, id) async {
       ref.watch(stockControllerProvider);
       final client = ref.watch(supabaseProvider);
+      final userId = ref.watch(authProfileProvider)?.id;
 
-      final row = await client
-          .from('products')
-          .select('*, product_costs(cost_price)')
-          .eq('id', id)
-          .maybeSingle();
-      if (row == null) {
-        throw StateError('product_not_found');
-      }
+      final raw = await cachedRaw(
+        userId: userId,
+        key: 'product_detail_$id',
+        fetch: () async {
+          final row = await client
+              .from('products')
+              .select('*, product_costs(cost_price)')
+              .eq('id', id)
+              .maybeSingle();
+          if (row == null) {
+            throw StateError('product_not_found');
+          }
+          final moves = await client
+              .from('stock_movements')
+              .select('id, delta, qty_after, reason, note, created_at')
+              .eq('product_id', id)
+              .order('created_at', ascending: false)
+              .limit(20);
+          return [row, moves];
+        },
+      );
+      final pair = raw as List;
+      final row = Map<String, dynamic>.from(pair[0] as Map);
 
       double? cost;
       final costs = row['product_costs'];
@@ -123,19 +152,14 @@ final productDetailProvider = FutureProvider.autoDispose
         }
       }
 
-      final moves = await client
-          .from('stock_movements')
-          .select('id, delta, qty_after, reason, note, created_at')
-          .eq('product_id', id)
-          .order('created_at', ascending: false)
-          .limit(20);
-
+      final moves = pair[1] as List? ?? const [];
       return ProductDetail(
-        product: Product.fromMap(Map<String, dynamic>.from(row)),
+        product: Product.fromMap(row),
         costPrice: cost,
-        movements: (moves as List)
+        movements: moves
+            .whereType<Map>()
             .map(
-              (m) => StockMovement.fromMap(Map<String, dynamic>.from(m as Map)),
+              (m) => StockMovement.fromMap(Map<String, dynamic>.from(m)),
             )
             .toList(),
       );
@@ -194,6 +218,31 @@ class StockRepository {
       },
     );
     return res as String;
+  }
+
+  Future<Map<String, dynamic>> buyPhone({
+    required Map<String, dynamic> phone,
+    required String imei1,
+    required String imei2,
+    required double cost,
+    String? sellerCustomerId,
+    Map<String, dynamic>? seller,
+    String? note,
+  }) async {
+    final res = await _client.rpc(
+      'buy_phone',
+      params: {
+        'p_phone': phone,
+        'p_imei1': imei1,
+        'p_imei2': imei2,
+        'p_cost': cost,
+        'p_seller_customer_id': sellerCustomerId,
+        'p_seller': seller,
+        'p_note': note,
+      },
+    );
+    if (res is Map) return Map<String, dynamic>.from(res);
+    return const {};
   }
 
   Future<void> adjustStock({

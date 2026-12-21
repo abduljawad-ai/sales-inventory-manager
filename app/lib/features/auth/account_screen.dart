@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../shared/widgets/page_header.dart';
-import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/theme_toggle_button.dart';
+import '../../shared/widgets/v2_ui.dart';
 import 'auth_controller.dart';
 import 'auth_providers.dart';
 
@@ -17,17 +17,8 @@ class AccountScreen extends ConsumerWidget {
 
   final bool showBack;
 
-  String _initials(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return '?';
-    final parts = trimmed.split(RegExp(r'\s+'));
-    if (parts.length >= 2 && parts.last.isNotEmpty) {
-      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-    }
-    return trimmed.substring(0, 1).toUpperCase();
-  }
-
   Future<void> _changePassword(BuildContext context) async {
+    // The widget's ref is read from the enclosing build via the dialog guard.
     final done = await showDialog<bool>(
       context: context,
       builder: (_) => const _ChangePasswordDialog(),
@@ -44,189 +35,156 @@ class AccountScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    final isWide = context.isWide;
     final profile =
         ref.watch(authProfileProvider) ??
         ref.read(authControllerProvider).profile;
-    final auth = ref.read(authControllerProvider);
+    final isAdmin = profile?.isAdmin ?? false;
 
-    final content = LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxWidth < 600;
-        final pad = compact ? 12.0 : ShopTokens.page;
-        return ListView(
-          padding: EdgeInsets.fromLTRB(
-            pad,
-            compact ? 12 : ShopTokens.page,
-            pad,
-            ShopTokens.section,
-          ),
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!showBack) ...[
-                      PageHeader(
-                        title: l10n.accountTitle,
-                        subtitle: l10n.accountSubtitle,
-                        trailing: const ThemeToggleButton(compact: true),
-                      ),
-                      const SizedBox(height: ShopTokens.lg),
-                    ],
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(ShopTokens.lg),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 52,
-                              height: 52,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: colors.primaryContainer,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                _initials(profile?.fullName ?? ''),
-                                style: context.texts.titleMedium?.copyWith(
-                                  color: colors.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: ShopTokens.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    profile?.fullName ?? '',
-                                    style: context.texts.titleLarge,
-                                  ),
-                                  if (profile?.username != null &&
-                                      profile!.username!.isNotEmpty) ...[
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '@${profile.username}',
-                                      style: context.texts.labelSmall?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: ShopTokens.sm),
-                                  StatusBadge(
-                                    label: (profile?.isAdmin ?? false)
-                                        ? l10n.ownerLabel
-                                        : l10n.employeeLabel,
-                                    tone: (profile?.isAdmin ?? false)
-                                        ? StatusTone.primary
-                                        : StatusTone.neutral,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: ShopTokens.xl),
-                    Text(
-                      l10n.accountSecurityTitle,
-                      style: context.texts.labelLarge?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: ShopTokens.sm),
-                    Card(
-                      margin: EdgeInsets.zero,
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        leading: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: colors.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(
-                              ShopTokens.radiusControl,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.lock_reset,
-                            size: 20,
-                            color: colors.primary,
-                          ),
-                        ),
-                        title: Text(
-                          l10n.changePasswordTitle,
-                          style: context.texts.titleMedium,
-                        ),
-                        subtitle: Text(
-                          l10n.changePasswordHelp,
-                          style: context.texts.labelSmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        trailing: Icon(
-                          Icons.chevron_right,
-                          size: 20,
-                          color: colors.onSurfaceVariant,
-                        ),
-                        onTap: () => _changePassword(context),
-                      ),
-                    ),
-                    const SizedBox(height: ShopTokens.section),
-                    SizedBox(
-                      height: ShopTokens.tapTarget,
-                      child: OutlinedButton.icon(
-                        onPressed: () => auth.signOut(),
-                        icon: const Icon(Icons.logout, size: 18),
-                        label: Text(l10n.logout),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: colors.error,
-                          side: BorderSide(color: colors.outlineVariant),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (!showBack) {
-      return Scaffold(backgroundColor: colors.surface, body: content);
+    void goBack() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(isAdmin ? '/more' : '/sell');
+      }
     }
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      body: Column(
+    final header = V2PageHeader(
+      leading: showBack
+          ? Align(
+              alignment: Alignment.centerLeft,
+              child: V2Link(label: l10n.backLabel, onTap: goBack),
+            )
+          : null,
+      title: l10n.accountTitle,
+      subtitle: l10n.accountSubtitle,
+      actions: const [ThemeToggleButton(compact: true)],
+    );
+
+    final profileCard = V2Card(
+      child: Row(
         children: [
-          ContextualHeader(
-            title: l10n.accountTitle,
-            backLabel: l10n.backLabel,
-            onBack: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                final isAdmin =
-                    (ref.read(authProfileProvider) ??
-                            ref.read(authControllerProvider).profile)
-                        ?.isAdmin ??
-                    false;
-                context.go(isAdmin ? '/more' : '/sell');
-              }
-            },
-            trailing: const ThemeToggleButton(compact: true),
+          V2Avatar(name: profile?.fullName ?? '', size: 52, primary: true),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  profile?.fullName ?? '',
+                  style: context.texts.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (profile?.username != null &&
+                    profile!.username!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    '@${profile.username}',
+                    style: context.texts.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                V2Chip(
+                  label: isAdmin ? l10n.ownerLabel : l10n.employeeLabel,
+                  tone: isAdmin ? V2Tone.primary : V2Tone.neutral,
+                  dense: true,
+                  outlined: !isAdmin,
+                ),
+              ],
+            ),
           ),
-          Expanded(child: content),
         ],
       ),
     );
+
+    final securityCard = V2Card(
+      padding: EdgeInsets.zero,
+      clip: true,
+      child: Material(
+        color: Colors.transparent,
+        child: ListTile(
+          leading: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+            ),
+            child: Icon(Icons.lock_reset, size: 20, color: colors.primary),
+          ),
+          title: Text(
+            l10n.changePasswordTitle,
+            style: context.texts.titleSmall,
+          ),
+          subtitle: Text(
+            l10n.changePasswordHelp,
+            style: context.texts.labelMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          trailing: Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: colors.onSurfaceVariant,
+          ),
+          onTap: () => _changePassword(context),
+        ),
+      ),
+    );
+
+    final content = ListView(
+      padding: EdgeInsets.fromLTRB(
+        isWide ? 16 : 12,
+        isWide ? 16 : 12,
+        isWide ? 16 : 12,
+        24,
+      ),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                header,
+                SizedBox(height: isWide ? 16 : 12),
+                profileCard,
+                const SizedBox(height: 16),
+                V2SectionHeading(title: l10n.accountSecurityTitle),
+                const SizedBox(height: 8),
+                securityCard,
+                const SizedBox(height: 20),
+                SizedBox(
+                  height: 44,
+                  child: OutlinedButton.icon(
+                    onPressed: () =>
+                        signOutWithOutboxGuard(context, ref),
+                    icon: const Icon(Icons.logout, size: 18),
+                    label: Text(l10n.logout),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colors.error,
+                      side: BorderSide(color: colors.outlineVariant),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          ShopTokens.radiusControl,
+                        ),
+                      ),
+                      textStyle: context.texts.labelLarge,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return Scaffold(backgroundColor: colors.surface, body: content);
   }
 }
 
@@ -255,6 +213,7 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final password = _password.text;
     final confirm = _confirm.text;
@@ -296,7 +255,7 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
       _busy = false;
       _passwordError = switch (result) {
         PasswordChangeError.weak => l10n.errPasswordShort,
-        PasswordChangeError.noInternet => l10n.noInternetTryAgain,
+        PasswordChangeError.noInternet => l10n.offlineOnlineOnly,
         PasswordChangeError.problem => l10n.passwordChangeFailed,
       };
     });
@@ -365,9 +324,7 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
         ),
         FilledButton(
           onPressed: _busy ? null : _submit,
-          child: Text(
-            _busy ? l10n.savingLabel : l10n.changePasswordButton,
-          ),
+          child: Text(_busy ? l10n.savingLabel : l10n.changePasswordButton),
         ),
       ],
     );

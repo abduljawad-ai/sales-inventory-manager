@@ -9,6 +9,7 @@ import 'package:shopstock/core/theme.dart';
 import 'package:shopstock/features/auth/auth_providers.dart';
 import 'package:shopstock/features/inventory/image_uploader.dart';
 import 'package:shopstock/features/inventory/inventory_providers.dart';
+import 'package:shopstock/features/inventory/stock_lookup_providers.dart';
 import 'package:shopstock/features/phones/phone_history_screen.dart';
 import 'package:shopstock/features/sales/my_sales_screen.dart';
 import 'package:shopstock/features/sales/offline_sale_queue.dart';
@@ -16,7 +17,6 @@ import 'package:shopstock/features/sales/sale_detail_screen.dart';
 import 'package:shopstock/features/sales/sales_providers.dart';
 import 'package:shopstock/features/sales/sell_screen.dart';
 import 'package:shopstock/l10n/gen/app_localizations.dart';
-import 'package:shopstock/shared/widgets/product_card.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _TestProfileNotifier extends AuthProfileNotifier {
@@ -42,13 +42,13 @@ class _FakeMySalesController extends MySalesController {
   Future<List<SaleSummary>> build() async => sales;
 }
 
-class _FakeOfflineQueueController extends OfflineQueueController {
+class _FakeOfflineQueueController extends OfflineOutboxController {
   _FakeOfflineQueueController(this.items);
 
   final List<QueuedSale> items;
 
   @override
-  Future<List<QueuedSale>> build() async => items;
+  Future<OutboxState> build() async => OutboxState(sales: items);
 }
 
 Product _product(String id, String name, {double price = 100, int qty = 5}) =>
@@ -76,7 +76,7 @@ Widget _wrap(Widget child, {List<Override> overrides = const []}) =>
         theme: ShopTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: child,
+        home: Scaffold(body: child),
       ),
     );
 
@@ -106,45 +106,41 @@ void main() {
     expect(find.text('No used phones yet.'), findsNothing);
   });
 
-  testWidgets('employee Sell screen switches between grid and list views', (
-    tester,
-  ) async {
-    final products = [
-      _product('p1', 'Samsung A12 panel'),
-      _product('p2', 'Battery'),
-    ];
-    await tester.pumpWidget(
-      _wrap(
-        const SellScreen(),
-        overrides: [
-          authProfileProvider.overrideWith(_TestProfileNotifier.new),
-          stockControllerProvider.overrideWith(
-            () => _FakeStockController(products),
-          ),
-          categoriesProvider.overrideWith((ref) async => const <Category>[]),
-          productImageStorageProvider.overrideWithValue(_testStorage()),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'employee Sell screen quick price check lists and filters stock',
+    (tester) async {
+      final products = [
+        _product('p1', 'Samsung A12 panel'),
+        _product('p2', 'Battery'),
+      ];
+      await tester.pumpWidget(
+        _wrap(
+          const SellScreen(),
+          overrides: [
+            authProfileProvider.overrideWith(_TestProfileNotifier.new),
+            employeeStockProvider.overrideWith((ref) async => products),
+            mySalesControllerProvider.overrideWith(
+              () => _FakeMySalesController(const []),
+            ),
+            productImageStorageProvider.overrideWithValue(_testStorage()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(ProductCard), findsNWidgets(2));
-    expect(find.text('Samsung A12 panel'), findsOneWidget);
+      expect(find.text('Samsung A12 panel'), findsOneWidget);
+      expect(find.text('Battery'), findsOneWidget);
+      expect(find.text('Bill'), findsNWidgets(2));
 
-    await tester.tap(find.byTooltip('List'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ProductCard), findsNothing);
-    expect(find.text('Samsung A12 panel'), findsOneWidget);
-    expect(find.text('Battery'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'battery');
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Grid'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ProductCard), findsNWidgets(2));
-  });
+      expect(find.text('Samsung A12 panel'), findsNothing);
+      expect(find.text('Battery'), findsOneWidget);
+    },
+  );
 
-  testWidgets('queued sale row shows the saved customer name', (
-    tester,
-  ) async {
+  testWidgets('queued sale row shows the saved customer name', (tester) async {
     final queued = QueuedSale(
       clientRef: 'q1',
       paymentMethodId: 'pm1',
@@ -167,10 +163,11 @@ void main() {
       _wrap(
         const MySalesScreen(),
         overrides: [
+          authProfileProvider.overrideWith(_TestProfileNotifier.new),
           mySalesControllerProvider.overrideWith(
             () => _FakeMySalesController(const []),
           ),
-          offlineQueueProvider.overrideWith(
+          offlineOutboxProvider.overrideWith(
             () => _FakeOfflineQueueController([queued]),
           ),
           productImageStorageProvider.overrideWithValue(_testStorage()),
@@ -269,7 +266,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('This sale has EMI payments. Handle the refund before cancelling.'),
+      find.text(
+        'This sale has EMI payments. Handle the refund before cancelling.',
+      ),
       findsOneWidget,
     );
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);

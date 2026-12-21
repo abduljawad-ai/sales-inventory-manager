@@ -2998,6 +2998,12 @@ abstract class AppLocalizations {
   /// **'Complete sale'**
   String get completeSale;
 
+  /// No description provided for @completeSaleWithTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sale · {amount}'**
+  String completeSaleWithTotal(String amount);
+
   /// Short confirmation shown after a sale is saved. {total} is the formatted total.
   ///
   /// In en, this message translates to:
@@ -4095,6 +4101,2844 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expand menu'**
   String get expandSidebar;
+
+  /// No description provided for @brandName.
+  ///
+  /// In en, this message translates to:
+  /// **'MobiTrack'**
+  String get brandName;
+
+  /// No description provided for @roleAdminLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdminLabel;
+
+  /// No description provided for @roleEmployeePosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee POS'**
+  String get roleEmployeePosLabel;
+
+  /// No description provided for @navSalesActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales activity'**
+  String get navSalesActivity;
+
+  /// No description provided for @navInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get navInventory;
+
+  /// No description provided for @navUdhaarCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar (credits)'**
+  String get navUdhaarCredits;
+
+  /// No description provided for @navEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get navEmployees;
+
+  /// No description provided for @navReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get navReports;
+
+  /// No description provided for @reportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial summary and category analytics'**
+  String get reportsSubtitle;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @navMyShift.
+  ///
+  /// In en, this message translates to:
+  /// **'My shift'**
+  String get navMyShift;
+
+  /// No description provided for @navNewSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get navNewSale;
+
+  /// No description provided for @navStockLookup.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock lookup'**
+  String get navStockLookup;
+
+  /// No description provided for @navUdharLookup.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar lookup'**
+  String get navUdharLookup;
+
+  /// No description provided for @topSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search devices, staff, sales'**
+  String get topSearchHint;
+
+  /// No description provided for @topSearchEmployeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan IMEI or search product price...'**
+  String get topSearchEmployeeHint;
+
+  /// No description provided for @topSearchInvoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search invoice # or customer...'**
+  String get topSearchInvoiceHint;
+
+  /// No description provided for @terminalOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'POS-01 · Online'**
+  String get terminalOnline;
+
+  /// No description provided for @terminalConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'POS-01 · Connecting…'**
+  String get terminalConnecting;
+
+  /// No description provided for @terminalOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'POS-01 · Offline'**
+  String get terminalOffline;
+
+  /// No description provided for @terminalCompactOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'POS-01'**
+  String get terminalCompactOnline;
+
+  /// No description provided for @liveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveLabel;
+
+  /// No description provided for @viewAllLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAllLabel;
+
+  /// No description provided for @viewAllWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'View all ({count})'**
+  String viewAllWithCount(Object count);
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @comingSoonMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is coming soon.'**
+  String get comingSoonMessage;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this data. Please try again.'**
+  String get loadFailed;
+
+  /// No description provided for @todayNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s net profit'**
+  String get todayNetProfit;
+
+  /// No description provided for @udharOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar outstanding'**
+  String get udharOutstanding;
+
+  /// No description provided for @liveSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live sales'**
+  String get liveSalesTitle;
+
+  /// No description provided for @liveSalesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest entries from all terminals'**
+  String get liveSalesSubtitle;
+
+  /// No description provided for @udharDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar due soon'**
+  String get udharDueSoon;
+
+  /// No description provided for @noUdharDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No udhar due soon.'**
+  String get noUdharDue;
+
+  /// No description provided for @lowStockRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock'**
+  String get lowStockRestock;
+
+  /// No description provided for @employeeLeaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee leaderboard'**
+  String get employeeLeaderboard;
+
+  /// No description provided for @noSalesTodayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet today'**
+  String get noSalesTodayShort;
+
+  /// No description provided for @colTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get colTime;
+
+  /// No description provided for @colEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get colEmployee;
+
+  /// No description provided for @colItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get colItem;
+
+  /// No description provided for @colCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get colCost;
+
+  /// No description provided for @colSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get colSold;
+
+  /// No description provided for @colProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get colProfit;
+
+  /// No description provided for @colPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get colPayment;
+
+  /// No description provided for @colSku.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get colSku;
+
+  /// No description provided for @colCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get colCategory;
+
+  /// No description provided for @colPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get colPrice;
+
+  /// No description provided for @colStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get colStock;
+
+  /// No description provided for @colAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get colAction;
+
+  /// No description provided for @stockValuation.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock valuation'**
+  String get stockValuation;
+
+  /// No description provided for @phonesInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones in stock'**
+  String get phonesInStock;
+
+  /// No description provided for @outOfStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStockTitle;
+
+  /// No description provided for @filterAllItems.
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get filterAllItems;
+
+  /// No description provided for @filterPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get filterPhones;
+
+  /// No description provided for @filterSpareParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Spare parts'**
+  String get filterSpareParts;
+
+  /// No description provided for @filterAccessories.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get filterAccessories;
+
+  /// No description provided for @filterLowStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock ({count})'**
+  String filterLowStockCount(Object count);
+
+  /// No description provided for @sortLowestStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest stock first'**
+  String get sortLowestStock;
+
+  /// No description provided for @sortHighestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest value'**
+  String get sortHighestValue;
+
+  /// No description provided for @sortRecentlyUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get sortRecentlyUpdated;
+
+  /// No description provided for @restockLowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock low'**
+  String get restockLowAction;
+
+  /// No description provided for @addStockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock'**
+  String get addStockButton;
+
+  /// No description provided for @backToInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to inventory'**
+  String get backToInventory;
+
+  /// No description provided for @addStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock'**
+  String get addStockTitle;
+
+  /// No description provided for @addStockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new item or top up an existing one'**
+  String get addStockSubtitle;
+
+  /// No description provided for @itemDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Item details'**
+  String get itemDetailsTitle;
+
+  /// No description provided for @pricingQuantityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & quantity'**
+  String get pricingQuantityTitle;
+
+  /// No description provided for @saveAndAddStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & add stock'**
+  String get saveAndAddStock;
+
+  /// No description provided for @lowStockQuickFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock quick-fill'**
+  String get lowStockQuickFill;
+
+  /// No description provided for @recentStockReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent stock receipts'**
+  String get recentStockReceipts;
+
+  /// No description provided for @noRecentReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent stock receipts yet.'**
+  String get noRecentReceipts;
+
+  /// No description provided for @salesLedgerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales ledger'**
+  String get salesLedgerTitle;
+
+  /// No description provided for @grossSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross sales'**
+  String get grossSales;
+
+  /// No description provided for @netProfitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Net profit'**
+  String get netProfitLabel;
+
+  /// No description provided for @totalOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Total orders'**
+  String get totalOrders;
+
+  /// No description provided for @udharBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar billed'**
+  String get udharBilled;
+
+  /// No description provided for @recordPaymentButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get recordPaymentButton;
+
+  /// No description provided for @newCreditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New credit'**
+  String get newCreditButton;
+
+  /// No description provided for @creditLedgerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit ledger'**
+  String get creditLedgerTitle;
+
+  /// No description provided for @totalOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Total outstanding'**
+  String get totalOutstanding;
+
+  /// No description provided for @dueThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Due this week'**
+  String get dueThisWeek;
+
+  /// No description provided for @collectedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected today'**
+  String get collectedToday;
+
+  /// No description provided for @customerCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerCol;
+
+  /// No description provided for @phoneCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phoneCol;
+
+  /// No description provided for @dueDateCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get dueDateCol;
+
+  /// No description provided for @balanceCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balanceCol;
+
+  /// No description provided for @statusCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusCol;
+
+  /// No description provided for @collectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect'**
+  String get collectButton;
+
+  /// No description provided for @remindButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get remindButton;
+
+  /// No description provided for @recentRepayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent repayments'**
+  String get recentRepayments;
+
+  /// No description provided for @last7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get last7Days;
+
+  /// No description provided for @noRecentRepayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No repayments in the last 7 days.'**
+  String get noRecentRepayments;
+
+  /// No description provided for @daysOverdueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days overdue'**
+  String daysOverdueLabel(Object days);
+
+  /// No description provided for @dueInDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days} days'**
+  String dueInDaysLabel(Object days);
+
+  /// No description provided for @upcomingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcomingLabel;
+
+  /// No description provided for @scheduledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get scheduledLabel;
+
+  /// No description provided for @noDueDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get noDueDateLabel;
+
+  /// No description provided for @dueTodayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get dueTodayShort;
+
+  /// No description provided for @dueTomorrowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get dueTomorrowLabel;
+
+  /// No description provided for @addStaffButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff'**
+  String get addStaffButton;
+
+  /// No description provided for @activeStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Active staff'**
+  String get activeStaff;
+
+  /// No description provided for @topPerformer.
+  ///
+  /// In en, this message translates to:
+  /// **'Top performer'**
+  String get topPerformer;
+
+  /// No description provided for @totalItemsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Total items sold'**
+  String get totalItemsSold;
+
+  /// No description provided for @avgPerStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. per staff'**
+  String get avgPerStaff;
+
+  /// No description provided for @staffDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff directory'**
+  String get staffDirectory;
+
+  /// No description provided for @colRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get colRole;
+
+  /// No description provided for @colTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal'**
+  String get colTerminal;
+
+  /// No description provided for @colItemsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Items sold'**
+  String get colItemsSold;
+
+  /// No description provided for @colTodaysSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sales'**
+  String get colTodaysSales;
+
+  /// No description provided for @manageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get manageButton;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsv;
+
+  /// No description provided for @downloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get downloadPdf;
+
+  /// No description provided for @monthlyRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly revenue'**
+  String get monthlyRevenue;
+
+  /// No description provided for @monthlyNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly net profit'**
+  String get monthlyNetProfit;
+
+  /// No description provided for @phonesVsParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones vs parts'**
+  String get phonesVsParts;
+
+  /// No description provided for @udharRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar recovery'**
+  String get udharRecovery;
+
+  /// No description provided for @sevenDaySalesProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day sales & profit'**
+  String get sevenDaySalesProfit;
+
+  /// No description provided for @statementDailySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF · transactions and totals'**
+  String get statementDailySubtitle;
+
+  /// No description provided for @statementUdharSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV · open credit accounts'**
+  String get statementUdharSubtitle;
+
+  /// No description provided for @statementInventorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV · stock valuation'**
+  String get statementInventorySubtitle;
+
+  /// No description provided for @savedStatements.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved statements'**
+  String get savedStatements;
+
+  /// No description provided for @dailyClosingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily closing PDF'**
+  String get dailyClosingPdf;
+
+  /// No description provided for @udharAgingCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar aging summary CSV'**
+  String get udharAgingCsv;
+
+  /// No description provided for @inventoryValuationCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory valuation CSV'**
+  String get inventoryValuationCsv;
+
+  /// No description provided for @downloadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadLabel;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @shopProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop profile'**
+  String get shopProfile;
+
+  /// No description provided for @contactPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone'**
+  String get contactPhoneLabel;
+
+  /// No description provided for @storeAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Store address'**
+  String get storeAddressLabel;
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyLabel;
+
+  /// No description provided for @invoicePrefixLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice prefix'**
+  String get invoicePrefixLabel;
+
+  /// No description provided for @alertsAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts & automation'**
+  String get alertsAutomation;
+
+  /// No description provided for @lowStockAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock alerts'**
+  String get lowStockAlerts;
+
+  /// No description provided for @udharDueReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar due reminders'**
+  String get udharDueReminders;
+
+  /// No description provided for @dailyClosingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily closing summary'**
+  String get dailyClosingSummary;
+
+  /// No description provided for @connectedTerminals.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected terminals'**
+  String get connectedTerminals;
+
+  /// No description provided for @terminalMainCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'POS-01 · Main Counter'**
+  String get terminalMainCounter;
+
+  /// No description provided for @onlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineLabel;
+
+  /// No description provided for @terminalAssignedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {name}'**
+  String terminalAssignedTo(Object name);
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String greetingMorning(Object name);
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String greetingAfternoon(Object name);
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String greetingEvening(Object name);
+
+  /// No description provided for @shiftMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter POS-01 · {role}'**
+  String shiftMeta(Object role);
+
+  /// No description provided for @closeShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Close shift'**
+  String get closeShift;
+
+  /// No description provided for @dailyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target'**
+  String get dailyTarget;
+
+  /// No description provided for @targetNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No target set'**
+  String get targetNotSet;
+
+  /// No description provided for @cashInDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in drawer'**
+  String get cashInDrawer;
+
+  /// No description provided for @quickStockCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick price & stock check'**
+  String get quickStockCheck;
+
+  /// No description provided for @filterItemOrSkuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter item or SKU...'**
+  String get filterItemOrSkuHint;
+
+  /// No description provided for @billButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get billButton;
+
+  /// No description provided for @myRecentSales.
+  ///
+  /// In en, this message translates to:
+  /// **'My recent sales'**
+  String get myRecentSales;
+
+  /// No description provided for @noRecentSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet today.'**
+  String get noRecentSales;
+
+  /// No description provided for @noStockMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match your search.'**
+  String get noStockMatches;
+
+  /// No description provided for @totalSalesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sales today'**
+  String get totalSalesToday;
+
+  /// No description provided for @cashCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash collected'**
+  String get cashCollected;
+
+  /// No description provided for @cardEasyPaisa.
+  ///
+  /// In en, this message translates to:
+  /// **'Card & EasyPaisa'**
+  String get cardEasyPaisa;
+
+  /// No description provided for @udharBilledCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} credit invoices'**
+  String udharBilledCount(Object count);
+
+  /// No description provided for @filterInvoiceItemCustomerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter invoice, item, or customer...'**
+  String get filterInvoiceItemCustomerHint;
+
+  /// No description provided for @allPaymentsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allPaymentsFilter;
+
+  /// No description provided for @paymentCashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentCashLabel;
+
+  /// No description provided for @paymentCardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get paymentCardLabel;
+
+  /// No description provided for @paymentEasyPaisaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EasyPaisa'**
+  String get paymentEasyPaisaLabel;
+
+  /// No description provided for @paymentUdharLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar'**
+  String get paymentUdharLabel;
+
+  /// No description provided for @availableSkus.
+  ///
+  /// In en, this message translates to:
+  /// **'Available SKUs'**
+  String get availableSkus;
+
+  /// No description provided for @shelfBinCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf/Bin'**
+  String get shelfBinCol;
+
+  /// No description provided for @retailPriceCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail price'**
+  String get retailPriceCol;
+
+  /// No description provided for @unavailableButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get unavailableButton;
+
+  /// No description provided for @stockLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock lookup'**
+  String get stockLookupTitle;
+
+  /// No description provided for @stockLookupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check retail prices and counter stock'**
+  String get stockLookupSubtitle;
+
+  /// No description provided for @udharLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar lookup'**
+  String get udharLookupTitle;
+
+  /// No description provided for @udharLookupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check credit accounts and follow up'**
+  String get udharLookupSubtitle;
+
+  /// No description provided for @totalStoreUdhar.
+  ///
+  /// In en, this message translates to:
+  /// **'Total store Udhar'**
+  String get totalStoreUdhar;
+
+  /// No description provided for @allAccountsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get allAccountsFilter;
+
+  /// No description provided for @dueSoonFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get dueSoonFilter;
+
+  /// No description provided for @clearedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get clearedFilter;
+
+  /// No description provided for @lastInvoiceCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Last invoice'**
+  String get lastInvoiceCol;
+
+  /// No description provided for @balanceDueCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get balanceDueCol;
+
+  /// No description provided for @receiveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get receiveButton;
+
+  /// No description provided for @udharLookupRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhar details are managed by the owner.'**
+  String get udharLookupRestricted;
+
+  /// No description provided for @udharLookupRestrictedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to collect a payment or share account details.'**
+  String get udharLookupRestrictedBody;
+
+  /// No description provided for @cashierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier'**
+  String get cashierLabel;
+
+  /// No description provided for @liveSaleJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Live sale · just now'**
+  String get liveSaleJustNow;
+
+  /// No description provided for @dismissLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismissLabel;
+
+  /// No description provided for @viewInvoiceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View invoice'**
+  String get viewInvoiceLabel;
+
+  /// No description provided for @itemSoldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{staff} sold {item}'**
+  String itemSoldBy(Object item, Object staff);
+
+  /// No description provided for @newInvoiceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newInvoiceBadge;
+
+  /// No description provided for @itemNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get itemNameLabel;
+
+  /// No description provided for @autoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get autoButton;
+
+  /// No description provided for @quantityToAddLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity to add'**
+  String get quantityToAddLabel;
+
+  /// No description provided for @lowStockAlertAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alert at'**
+  String get lowStockAlertAt;
+
+  /// No description provided for @costPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost price'**
+  String get costPriceLabel;
+
+  /// No description provided for @estimatedProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated profit'**
+  String get estimatedProfit;
+
+  /// No description provided for @totalIntakeCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total intake cost'**
+  String get totalIntakeCost;
+
+  /// No description provided for @supplierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierLabel;
+
+  /// No description provided for @invoiceRefLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice / Ref'**
+  String get invoiceRefLabel;
+
+  /// No description provided for @imeiBatchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI / batch'**
+  String get imeiBatchLabel;
+
+  /// No description provided for @employeeShiftSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · Counter POS-01'**
+  String get employeeShiftSubtitle;
+
+  /// No description provided for @colInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get colInvoice;
+
+  /// No description provided for @colItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get colItems;
+
+  /// No description provided for @colCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get colCustomer;
+
+  /// No description provided for @colAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get colAmount;
+
+  /// No description provided for @colDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get colDueDate;
+
+  /// No description provided for @colBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get colBalance;
+
+  /// No description provided for @colStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get colStatus;
+
+  /// No description provided for @colSkuShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get colSkuShort;
+
+  /// No description provided for @colShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf/Bin'**
+  String get colShelf;
+
+  /// No description provided for @colRetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get colRetail;
+
+  /// No description provided for @colValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get colValue;
+
+  /// No description provided for @itemsCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String itemsCountShort(Object count);
+
+  /// No description provided for @unitsCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unit} other{{count} units}}'**
+  String unitsCountShort(num count);
+
+  /// No description provided for @noLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is low on stock.'**
+  String get noLowStock;
+
+  /// No description provided for @noDueThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due this week.'**
+  String get noDueThisWeek;
+
+  /// No description provided for @noOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing overdue.'**
+  String get noOverdue;
+
+  /// No description provided for @lowStockAlertCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String lowStockAlertCount(Object count);
+
+  /// No description provided for @pendingAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String pendingAccounts(Object count);
+
+  /// No description provided for @salesProfitChartSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross sales vs net profit for the last 7 days'**
+  String get salesProfitChartSummary;
+
+  /// No description provided for @netProfitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Net profit'**
+  String get netProfitShort;
+
+  /// No description provided for @grossShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross'**
+  String get grossShort;
+
+  /// No description provided for @noReportData.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period yet.'**
+  String get noReportData;
+
+  /// No description provided for @changeTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch theme'**
+  String get changeTheme;
+
+  /// No description provided for @accountMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account menu'**
+  String get accountMenuTitle;
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// No description provided for @brandDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get brandDashboardTitle;
+
+  /// No description provided for @inventorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones, spare parts & accessories stock levels'**
+  String get inventorySubtitle;
+
+  /// No description provided for @costValueAcrossSkus.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost value across {count} SKUs'**
+  String costValueAcrossSkus(Object count);
+
+  /// No description provided for @modelsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} models available'**
+  String modelsAvailable(Object count);
+
+  /// No description provided for @reorderRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder recommended'**
+  String get reorderRecommended;
+
+  /// No description provided for @urgentRestockNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent restock needed'**
+  String get urgentRestockNeeded;
+
+  /// No description provided for @activeStaffCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active staff'**
+  String activeStaffCount(Object count);
+
+  /// No description provided for @topPerformerName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} today'**
+  String topPerformerName(Object name);
+
+  /// No description provided for @avgPerStaffValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per staff'**
+  String avgPerStaffValue(Object amount);
+
+  /// No description provided for @colAvgPerStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg / staff'**
+  String get colAvgPerStaff;
+
+  /// No description provided for @colTodaySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today sales'**
+  String get colTodaySales;
+
+  /// No description provided for @noStaffPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff sales yet today.'**
+  String get noStaffPerformance;
+
+  /// No description provided for @noTopPerformer.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet today'**
+  String get noTopPerformer;
+
+  /// No description provided for @salesTransactionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction} other{{count} transactions}}'**
+  String salesTransactionsCount(num count);
+
+  /// No description provided for @creditSalesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 credit sale today} other{{count} credit sales today}}'**
+  String creditSalesCount(num count);
+
+  /// No description provided for @receivedStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock received.'**
+  String get receivedStock;
+
+  /// No description provided for @stockQuickFillSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Click an item to load its details'**
+  String get stockQuickFillSubtitle;
+
+  /// No description provided for @recentestReceiptsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest stock additions'**
+  String get recentestReceiptsSubtitle;
+
+  /// No description provided for @estimatedUnitProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated unit profit'**
+  String get estimatedUnitProfit;
+
+  /// No description provided for @perUnitProfitSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} per unit ({percent}% margin)'**
+  String perUnitProfitSummary(Object amount, Object percent);
+
+  /// No description provided for @stockIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock'**
+  String get stockIntake;
+
+  /// No description provided for @backToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Dashboard'**
+  String get backToDashboard;
+
+  /// No description provided for @cashierNameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier: {name} · Select phones, spare parts, or accessories to bill'**
+  String cashierNameSubtitle(Object name);
+
+  /// No description provided for @holdBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold bill'**
+  String get holdBill;
+
+  /// No description provided for @clearBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear bill'**
+  String get clearBill;
+
+  /// No description provided for @kindPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get kindPhone;
+
+  /// No description provided for @kindSparePart.
+  ///
+  /// In en, this message translates to:
+  /// **'Spare part'**
+  String get kindSparePart;
+
+  /// No description provided for @kindAccessory.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessory'**
+  String get kindAccessory;
+
+  /// No description provided for @salesActivitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All terminal transactions · {date}'**
+  String salesActivitySubtitle(Object date);
+
+  /// No description provided for @salesLedgerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by payment method, staff member, or item'**
+  String get salesLedgerSubtitle;
+
+  /// No description provided for @netMarginFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% average margin'**
+  String netMarginFooter(Object percent);
+
+  /// No description provided for @ordersCountFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String ordersCountFooter(num count);
+
+  /// No description provided for @mySalesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s shift invoices by {name} · Counter POS-01'**
+  String mySalesSubtitle(Object name);
+
+  /// No description provided for @itemsAndInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} items · {invoices} invoices'**
+  String itemsAndInvoices(Object invoices, Object items);
+
+  /// No description provided for @employeesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff performance, terminal assignments & permissions'**
+  String get employeesSubtitle;
+
+  /// No description provided for @registeredAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} registered accounts'**
+  String registeredAccounts(Object count);
+
+  /// No description provided for @topPerformerSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} today · {items} items'**
+  String topPerformerSummary(Object amount, Object items);
+
+  /// No description provided for @dailySalesAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sales average'**
+  String get dailySalesAverage;
+
+  /// No description provided for @roleStaffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get roleStaffLabel;
+
+  /// No description provided for @manageStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage staff'**
+  String get manageStaffTitle;
+
+  /// No description provided for @creditLedgerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active balances sorted by nearest due date'**
+  String get creditLedgerSubtitle;
+
+  /// No description provided for @acrossActiveAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Across {count} active accounts'**
+  String acrossActiveAccounts(Object count);
+
+  /// No description provided for @nextDueDateValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due {date}'**
+  String nextDueDateValue(Object date);
+
+  /// No description provided for @overdueAccountsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account past due} other{{count} accounts past due}}'**
+  String overdueAccountsCount(num count);
+
+  /// No description provided for @paymentsReceivedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment received} other{{count} payments received}}'**
+  String paymentsReceivedToday(num count);
+
+  /// No description provided for @exportPdfLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get exportPdfLink;
+
+  /// No description provided for @pickCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer'**
+  String get pickCustomerTitle;
+
+  /// No description provided for @repaymentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get repaymentToday;
+
+  /// No description provided for @repaymentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 repayment} other{{count} repayments}}'**
+  String repaymentsCount(num count);
+
+  /// No description provided for @currentBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Current bill'**
+  String get currentBill;
+
+  /// No description provided for @subtotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotalLabel;
+
+  /// No description provided for @discountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (Rs.)'**
+  String get discountLabel;
+
+  /// No description provided for @totalBillLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total bill'**
+  String get totalBillLabel;
+
+  /// No description provided for @totalPayableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total payable'**
+  String get totalPayableLabel;
+
+  /// No description provided for @fullPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full payment'**
+  String get fullPaymentLabel;
+
+  /// No description provided for @backToMyShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to My shift'**
+  String get backToMyShift;
+
+  /// No description provided for @selectItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select item'**
+  String get selectItemTitle;
+
+  /// No description provided for @selectItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sold & recent items · Tap to add to bill'**
+  String get selectItemHint;
+
+  /// No description provided for @holdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold'**
+  String get holdLabel;
+
+  /// No description provided for @saleOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note & payment plan'**
+  String get saleOptionsTitle;
+
+  /// No description provided for @saleOptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note, reminder or monthly payments'**
+  String get saleOptionsHint;
+
+  /// No description provided for @estimatedProfitAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. profit {amount}'**
+  String estimatedProfitAmount(Object amount);
+
+  /// No description provided for @mostSoldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sold'**
+  String get mostSoldLabel;
+
+  /// No description provided for @saveSaleAndNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & new bill'**
+  String get saveSaleAndNew;
+
+  /// No description provided for @walkInCustomerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in customer'**
+  String get walkInCustomerLabel;
+
+  /// No description provided for @openBillLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bill'**
+  String get openBillLabel;
+
+  /// No description provided for @viewDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get viewDetailsLabel;
+
+  /// No description provided for @navPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get navPhones;
+
+  /// No description provided for @navInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get navInstallments;
+
+  /// No description provided for @phonesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get phonesTitle;
+
+  /// No description provided for @phonesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones in stock and sold'**
+  String get phonesSubtitle;
+
+  /// No description provided for @addPhoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add phone'**
+  String get addPhoneButton;
+
+  /// No description provided for @buyPhoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy phone'**
+  String get buyPhoneButton;
+
+  /// No description provided for @phonesKpiInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones in stock'**
+  String get phonesKpiInStock;
+
+  /// No description provided for @phonesKpiStockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value'**
+  String get phonesKpiStockValue;
+
+  /// No description provided for @phonesKpiSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold phones'**
+  String get phonesKpiSold;
+
+  /// No description provided for @phonesKpiSaleValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale value'**
+  String get phonesKpiSaleValue;
+
+  /// No description provided for @phonesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, model or IMEI'**
+  String get phonesSearchHint;
+
+  /// No description provided for @phonesFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get phonesFilterAll;
+
+  /// No description provided for @phonesFilterInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get phonesFilterInStock;
+
+  /// No description provided for @phonesFilterSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get phonesFilterSold;
+
+  /// No description provided for @showSoldPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sold phones'**
+  String get showSoldPhones;
+
+  /// No description provided for @phoneInStockBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get phoneInStockBadge;
+
+  /// No description provided for @phoneSoldBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get phoneSoldBadge;
+
+  /// No description provided for @phonesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No phones yet. Add one or buy one from a customer.'**
+  String get phonesEmpty;
+
+  /// No description provided for @phonesNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No phones match your search.'**
+  String get phonesNoMatches;
+
+  /// No description provided for @addPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add phone'**
+  String get addPhoneTitle;
+
+  /// No description provided for @editPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit phone'**
+  String get editPhoneTitle;
+
+  /// No description provided for @phoneNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone name / model'**
+  String get phoneNameLabel;
+
+  /// No description provided for @phoneNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Samsung Galaxy A12 64GB'**
+  String get phoneNameHint;
+
+  /// No description provided for @phoneImei1Label.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI 1'**
+  String get phoneImei1Label;
+
+  /// No description provided for @phoneImei2Label.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI 2'**
+  String get phoneImei2Label;
+
+  /// No description provided for @phoneImeiHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one IMEI is required.'**
+  String get phoneImeiHelper;
+
+  /// No description provided for @phoneImeiRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter IMEI 1 or IMEI 2.'**
+  String get phoneImeiRequired;
+
+  /// No description provided for @phoneImeiDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI 1 and IMEI 2 must be different.'**
+  String get phoneImeiDifferent;
+
+  /// No description provided for @phoneImeiDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'That IMEI number is already used by another phone.'**
+  String get phoneImeiDuplicate;
+
+  /// No description provided for @phoneAlreadyInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is already in stock.'**
+  String get phoneAlreadyInStock;
+
+  /// No description provided for @phoneNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the phone name or model.'**
+  String get phoneNameRequired;
+
+  /// No description provided for @phoneBuyingPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the buying price.'**
+  String get phoneBuyingPriceRequired;
+
+  /// No description provided for @phoneBuyingPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the buying price as a number.'**
+  String get phoneBuyingPriceInvalid;
+
+  /// No description provided for @phoneSellingPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the selling price as a number.'**
+  String get phoneSellingPriceInvalid;
+
+  /// No description provided for @phoneLookupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check that IMEI. Please try again.'**
+  String get phoneLookupError;
+
+  /// No description provided for @phonePreviouslyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was here before — this purchase will be added to its history.'**
+  String get phonePreviouslyHere;
+
+  /// No description provided for @phoneViewHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View history'**
+  String get phoneViewHistory;
+
+  /// No description provided for @phoneIdentityLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEIs cannot be changed for an existing phone.'**
+  String get phoneIdentityLocked;
+
+  /// No description provided for @phoneSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone saved.'**
+  String get phoneSaved;
+
+  /// No description provided for @phoneBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone bought and added to history.'**
+  String get phoneBought;
+
+  /// No description provided for @buyPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy phone'**
+  String get buyPhoneTitle;
+
+  /// No description provided for @buySellerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get buySellerSection;
+
+  /// No description provided for @buySellerExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing customer'**
+  String get buySellerExisting;
+
+  /// No description provided for @buySellerNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New seller'**
+  String get buySellerNew;
+
+  /// No description provided for @buySellerPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose customer'**
+  String get buySellerPick;
+
+  /// No description provided for @buySellerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change customer'**
+  String get buySellerChange;
+
+  /// No description provided for @buySellerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller name'**
+  String get buySellerNameLabel;
+
+  /// No description provided for @buySellerMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get buySellerMobileLabel;
+
+  /// No description provided for @buySellerCnicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC'**
+  String get buySellerCnicLabel;
+
+  /// No description provided for @buySellerNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the seller\'s name.'**
+  String get buySellerNameRequired;
+
+  /// No description provided for @buySellerContactRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the seller\'s mobile number or CNIC.'**
+  String get buySellerContactRequired;
+
+  /// No description provided for @buySellerAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one customer matches this mobile number. Please choose the existing customer.'**
+  String get buySellerAmbiguous;
+
+  /// No description provided for @buySellerConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This CNIC and mobile number belong to different customers. Please choose the existing customer.'**
+  String get buySellerConflict;
+
+  /// No description provided for @buyPhoneSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone details'**
+  String get buyPhoneSection;
+
+  /// No description provided for @buyPriceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get buyPriceSection;
+
+  /// No description provided for @buyPhonePaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying price (paid to seller)'**
+  String get buyPhonePaidLabel;
+
+  /// No description provided for @buyPhoneSellingPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price'**
+  String get buyPhoneSellingPriceLabel;
+
+  /// No description provided for @phoneTotalsBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Times bought'**
+  String get phoneTotalsBought;
+
+  /// No description provided for @phoneTotalsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Times sold'**
+  String get phoneTotalsSold;
+
+  /// No description provided for @phoneTotalBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Total bought'**
+  String get phoneTotalBought;
+
+  /// No description provided for @phoneTotalSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sold'**
+  String get phoneTotalSold;
+
+  /// No description provided for @phoneTotalProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Total profit'**
+  String get phoneTotalProfit;
+
+  /// No description provided for @phoneCurrentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Current status'**
+  String get phoneCurrentStatus;
+
+  /// No description provided for @phonePurchaseInitial.
+  ///
+  /// In en, this message translates to:
+  /// **'Added stock'**
+  String get phonePurchaseInitial;
+
+  /// No description provided for @phonePurchaseBuyback.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought back from customer'**
+  String get phonePurchaseBuyback;
+
+  /// No description provided for @phonePurchaseOldStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Old stock'**
+  String get phonePurchaseOldStock;
+
+  /// No description provided for @phoneHistoryPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment plan'**
+  String get phoneHistoryPlanTitle;
+
+  /// No description provided for @phoneHistoryAdvanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get phoneHistoryAdvanceLabel;
+
+  /// No description provided for @phoneHistoryFinancedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Financed'**
+  String get phoneHistoryFinancedLabel;
+
+  /// No description provided for @phoneHistoryMonthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get phoneHistoryMonthsLabel;
+
+  /// No description provided for @phoneHistoryPlanStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan status'**
+  String get phoneHistoryPlanStatusLabel;
+
+  /// No description provided for @phoneHistoryPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get phoneHistoryPaymentLabel;
+
+  /// No description provided for @phoneHistoryShowMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Show monthly payments'**
+  String get phoneHistoryShowMonths;
+
+  /// No description provided for @phoneHistoryHideMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide monthly payments'**
+  String get phoneHistoryHideMonths;
+
+  /// No description provided for @showAllToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAllToggle;
+
+  /// No description provided for @showOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Show out of stock'**
+  String get showOutOfStock;
+
+  /// No description provided for @customerCnicRequiredForInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a CNIC to this customer to use Installment.'**
+  String get customerCnicRequiredForInstallment;
+
+  /// No description provided for @customerCnicDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'That CNIC number is already used by another customer.'**
+  String get customerCnicDuplicate;
+
+  /// No description provided for @customerPickerSearchCnic.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, phone or CNIC'**
+  String get customerPickerSearchCnic;
+
+  /// No description provided for @installmentPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment plan'**
+  String get installmentPanelTitle;
+
+  /// No description provided for @installmentAdvanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get installmentAdvanceLabel;
+
+  /// No description provided for @installmentAdvanceMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance paid with'**
+  String get installmentAdvanceMethodLabel;
+
+  /// No description provided for @installmentMonthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get installmentMonthsLabel;
+
+  /// No description provided for @installmentFirstDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First payment date'**
+  String get installmentFirstDueLabel;
+
+  /// No description provided for @installmentScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payments'**
+  String get installmentScheduleTitle;
+
+  /// No description provided for @installmentResetEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to equal split'**
+  String get installmentResetEqual;
+
+  /// No description provided for @installmentScheduleReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule reset'**
+  String get installmentScheduleReset;
+
+  /// No description provided for @installmentMonthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {number}'**
+  String installmentMonthLabel(int number);
+
+  /// No description provided for @installmentDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String installmentDueLabel(String date);
+
+  /// No description provided for @installmentEditMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change month {number}'**
+  String installmentEditMonthTitle(int number);
+
+  /// No description provided for @installmentEditMonthAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get installmentEditMonthAmountLabel;
+
+  /// No description provided for @installmentEditMonthSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Update month'**
+  String get installmentEditMonthSave;
+
+  /// No description provided for @installmentEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Other unpaid months adjust automatically so the total stays the same.'**
+  String get installmentEditHint;
+
+  /// No description provided for @installmentNeedsCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a saved customer with a CNIC for Installment.'**
+  String get installmentNeedsCustomer;
+
+  /// No description provided for @installmentNeedCnic.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer needs a CNIC for Installment.'**
+  String get installmentNeedCnic;
+
+  /// No description provided for @installmentAddCnic.
+  ///
+  /// In en, this message translates to:
+  /// **'Add CNIC'**
+  String get installmentAddCnic;
+
+  /// No description provided for @installmentChooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose customer'**
+  String get installmentChooseCustomer;
+
+  /// No description provided for @installmentMonthsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter how many months.'**
+  String get installmentMonthsRequired;
+
+  /// No description provided for @installmentMonthsMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter 120 monthly payments or fewer.'**
+  String get installmentMonthsMax;
+
+  /// No description provided for @installmentMonthsMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least 1 monthly payment.'**
+  String get installmentMonthsMin;
+
+  /// No description provided for @installmentFirstDueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose the first payment date.'**
+  String get installmentFirstDueRequired;
+
+  /// No description provided for @installmentAdvanceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the advance as a number.'**
+  String get installmentAdvanceInvalid;
+
+  /// No description provided for @installmentAdvanceTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance must be less than the total.'**
+  String get installmentAdvanceTooBig;
+
+  /// No description provided for @installmentAdvanceMethodRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose how the advance was paid.'**
+  String get installmentAdvanceMethodRequired;
+
+  /// No description provided for @installmentScheduleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule does not add up to the remaining amount.'**
+  String get installmentScheduleInvalid;
+
+  /// No description provided for @installmentTotalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance {advance} + {months} monthly payments = {total}'**
+  String installmentTotalLine(String advance, int months, String total);
+
+  /// No description provided for @installmentOnlyUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the only unpaid month left, so its amount cannot be changed.'**
+  String get installmentOnlyUnpaid;
+
+  /// No description provided for @installmentTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'That amount is too high for this plan.'**
+  String get installmentTooHigh;
+
+  /// No description provided for @installmentBelowPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'That change would make another month less than what is already paid.'**
+  String get installmentBelowPaid;
+
+  /// No description provided for @installmentAmountTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be more than what is already paid.'**
+  String get installmentAmountTooSmall;
+
+  /// No description provided for @installmentPaidMonthLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid installments cannot be changed.'**
+  String get installmentPaidMonthLocked;
+
+  /// No description provided for @installmentAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the amount as a number.'**
+  String get installmentAmountInvalid;
+
+  /// No description provided for @installmentAmountZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Each monthly payment must be more than 0.'**
+  String get installmentAmountZero;
+
+  /// No description provided for @installmentSetupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Split the rest into monthly payments. Advance is optional.'**
+  String get installmentSetupHelp;
+
+  /// No description provided for @installmentErrorCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment sales need a saved customer with a CNIC.'**
+  String get installmentErrorCustomer;
+
+  /// No description provided for @installmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get installmentsTitle;
+
+  /// No description provided for @installmentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone and item payment plans'**
+  String get installmentsSubtitle;
+
+  /// No description provided for @installmentsKpiActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active plans'**
+  String get installmentsKpiActive;
+
+  /// No description provided for @installmentsKpiOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get installmentsKpiOutstanding;
+
+  /// No description provided for @installmentsKpiDueWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Due this week'**
+  String get installmentsKpiDueWeek;
+
+  /// No description provided for @installmentsKpiOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get installmentsKpiOverdue;
+
+  /// No description provided for @installmentsOverdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment overdue} other{{count} payments overdue}}'**
+  String installmentsOverdueCount(int count);
+
+  /// No description provided for @installmentsFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get installmentsFilterActive;
+
+  /// No description provided for @installmentsFilterOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get installmentsFilterOverdue;
+
+  /// No description provided for @installmentsFilterPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get installmentsFilterPaid;
+
+  /// No description provided for @installmentsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get installmentsFilterAll;
+
+  /// No description provided for @installmentsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer, CNIC, phone or item'**
+  String get installmentsSearchHint;
+
+  /// No description provided for @installmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment plans yet.'**
+  String get installmentsEmpty;
+
+  /// No description provided for @installmentsNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment plans match.'**
+  String get installmentsNoMatches;
+
+  /// No description provided for @installmentsColCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get installmentsColCustomer;
+
+  /// No description provided for @installmentsColItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get installmentsColItems;
+
+  /// No description provided for @installmentsColPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get installmentsColPlan;
+
+  /// No description provided for @installmentsColNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get installmentsColNextDue;
+
+  /// No description provided for @installmentsColRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get installmentsColRemaining;
+
+  /// No description provided for @installmentsPlanDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment plan'**
+  String get installmentsPlanDetailTitle;
+
+  /// No description provided for @installmentsPlanNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment plan not found.'**
+  String get installmentsPlanNotFound;
+
+  /// No description provided for @installmentsPlanItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get installmentsPlanItemsTitle;
+
+  /// No description provided for @installmentsPlanScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment schedule'**
+  String get installmentsPlanScheduleTitle;
+
+  /// No description provided for @installmentsPlanPaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get installmentsPlanPaymentsTitle;
+
+  /// No description provided for @installmentsPlanNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get installmentsPlanNoPayments;
+
+  /// No description provided for @installmentsPlanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {paid} of {total}'**
+  String installmentsPlanProgress(String paid, String total);
+
+  /// No description provided for @installmentsPlanRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get installmentsPlanRemaining;
+
+  /// No description provided for @installmentsPlanAdvanceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance {amount}'**
+  String installmentsPlanAdvanceLine(String amount);
+
+  /// No description provided for @installmentsPlanStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get installmentsPlanStatusActive;
+
+  /// No description provided for @installmentsPlanStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get installmentsPlanStatusPaid;
+
+  /// No description provided for @installmentsPlanStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get installmentsPlanStatusCancelled;
+
+  /// No description provided for @installmentsPlanPhoneLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone history'**
+  String get installmentsPlanPhoneLink;
+
+  /// No description provided for @installmentsPlanSaleLink.
+  ///
+  /// In en, this message translates to:
+  /// **'View sale'**
+  String get installmentsPlanSaleLink;
+
+  /// No description provided for @installmentsCustomerLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer profile'**
+  String get installmentsCustomerLink;
+
+  /// No description provided for @installmentsCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect'**
+  String get installmentsCollect;
+
+  /// No description provided for @installmentsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get installmentsOpen;
+
+  /// No description provided for @installmentsRecordPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get installmentsRecordPaymentTitle;
+
+  /// No description provided for @installmentsRecordPaymentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded.'**
+  String get installmentsRecordPaymentSaved;
+
+  /// No description provided for @installmentsPushedDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment dates moved.'**
+  String get installmentsPushedDates;
+
+  /// No description provided for @installmentsDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get installmentsDueSoon;
+
+  /// No description provided for @installmentsMixNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments go to the oldest unpaid month first, then plain udhaar.'**
+  String get installmentsMixNote;
+
+  /// No description provided for @udhaarPlainBalanceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment plans are shown in Installments.'**
+  String get udhaarPlainBalanceNote;
+
+  /// No description provided for @udhaarOpenInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Installments'**
+  String get udhaarOpenInstallments;
+
+  /// No description provided for @udhaarHasInstallmentsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer also has a monthly payment plan. Payments go to the oldest unpaid month first.'**
+  String get udhaarHasInstallmentsNote;
+
+  /// No description provided for @offlineShowingSavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Showing saved items from {time}.'**
+  String offlineShowingSavedAt(String time);
+
+  /// No description provided for @offlinePendingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get offlinePendingTag;
+
+  /// No description provided for @offlinePendingSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending sales'**
+  String get offlinePendingSales;
+
+  /// No description provided for @offlinePendingPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending payments'**
+  String get offlinePendingPayments;
+
+  /// No description provided for @offlinePendingQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get offlinePendingQueueTitle;
+
+  /// No description provided for @offlinePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item waiting to sync} other{{count} items waiting to sync}}'**
+  String offlinePendingCount(int count);
+
+  /// No description provided for @offlineNeedsFixingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item needs fixing} other{{count} items need fixing}}'**
+  String offlineNeedsFixingCount(int count);
+
+  /// No description provided for @offlineSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get offlineSyncNow;
+
+  /// No description provided for @offlineOnlineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This change needs internet. Please try again when connected.'**
+  String get offlineOnlineOnly;
+
+  /// No description provided for @offlineSignOutBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'There are items waiting to sync. Connect to the internet and let them sync before signing out.'**
+  String get offlineSignOutBlocked;
+
+  /// No description provided for @offlineQueuedSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale saved on this device. It will sync when online.'**
+  String get offlineQueuedSale;
+
+  /// No description provided for @offlineQueuedPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved on this device. It will sync when online.'**
+  String get offlineQueuedPayment;
+
+  /// No description provided for @offlineRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get offlineRetry;
+
+  /// No description provided for @offlineRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed.'**
+  String get offlineRemoved;
+
+  /// No description provided for @offlineSalePendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale pending sync'**
+  String get offlineSalePendingTitle;
+
+  /// No description provided for @offlinePaymentPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending sync'**
+  String get offlinePaymentPendingTitle;
+
+  /// No description provided for @offlineNeedsFixingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This item could not be saved. Fix it or remove it.'**
+  String get offlineNeedsFixingHelp;
+
+  /// No description provided for @offlineSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync yet. It will try again.'**
+  String get offlineSyncFailed;
+
+  /// No description provided for @offlineSyncedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All items synced.'**
+  String get offlineSyncedAll;
+
+  /// No description provided for @offlineQueuedNeedsFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save: {reason}'**
+  String offlineQueuedNeedsFix(String reason);
+
+  /// No description provided for @offlineLastSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {time}'**
+  String offlineLastSaved(String time);
+
+  /// No description provided for @offlineQueueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting to sync.'**
+  String get offlineQueueEmpty;
+
+  /// No description provided for @offlineNoSavedData.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved data yet. Connect to the internet once to load your shop.'**
+  String get offlineNoSavedData;
+
+  /// No description provided for @errorInstallmentOnlyInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment plan details are only for Installment sales.'**
+  String get errorInstallmentOnlyInstallment;
+
+  /// No description provided for @errorCnicDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'That CNIC number is already used by another customer.'**
+  String get errorCnicDuplicate;
+
+  /// No description provided for @errorPhoneInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is already in stock.'**
+  String get errorPhoneInStock;
 }
 
 class _AppLocalizationsDelegate

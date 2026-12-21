@@ -7,17 +7,19 @@ import '../../core/errors.dart';
 import '../../core/formatters.dart';
 import '../../core/ids.dart';
 import '../../core/models.dart';
+import '../../core/offline_actions.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../sales/offline_sale_queue.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_pill.dart';
-import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/price_text.dart';
-import '../../shared/widgets/status_badge.dart';
-import '../../shared/widgets/theme_toggle_button.dart';
+import '../../shared/widgets/v2_ui.dart';
 import '../dashboard/dashboard_providers.dart';
+import '../installments/emi_plan_card.dart';
 import '../sales/sales_providers.dart';
 import 'udhaar_providers.dart';
+import '../../shared/widgets/offline_sync_widgets.dart';
 
 /// Compact-screen customer udhaar detail (name, phone, balance, history,
 /// Call and Customer paid).
@@ -29,24 +31,33 @@ class UdhaarCustomerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    void goBack() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/udhaar');
+      }
+    }
+
     return Scaffold(
       backgroundColor: context.colors.surface,
-      body: Column(
-        children: [
-          ContextualHeader(
-            title: l10n.navUdhaar,
-            backLabel: l10n.backLabel,
-            onBack: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/udhaar');
-              }
-            },
-            trailing: const ThemeToggleButton(compact: true),
-          ),
-          Expanded(child: UdhaarCustomerBody(customerId: customerId)),
-        ],
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: V2PageHeader(
+                leading: Align(
+                  alignment: Alignment.centerLeft,
+                  child: V2Link(label: l10n.backLabel, onTap: goBack),
+                ),
+                title: l10n.navUdhaar,
+              ),
+            ),
+            Expanded(child: UdhaarCustomerBody(customerId: customerId)),
+          ],
+        ),
       ),
     );
   }
@@ -174,7 +185,9 @@ class UdhaarCustomerBody extends ConsumerWidget {
         final notFound =
             error is StateError && error.message == 'customer_not_found';
         return ErrorState(
-          title: notFound ? l10n.udhaarCustomerNotFound : l10n.somethingWentWrong,
+          title: notFound
+              ? l10n.udhaarCustomerNotFound
+              : l10n.somethingWentWrong,
           message: notFound ? null : friendlyError(error, l10n),
           onRetry: notFound
               ? null
@@ -189,85 +202,95 @@ class UdhaarCustomerBody extends ConsumerWidget {
         final owes = customer.balance > 0.005;
         final today = shopToday();
         final hasPhone = (customer.phone ?? '').trim().isNotEmpty;
+        final outbox =
+            ref.watch(offlineOutboxProvider).value ?? OutboxState.empty;
+        final pendingSales = [
+          ...outbox.sales.where((s) => s.customerId == customer.id),
+        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        final pendingPayments = [
+          ...outbox.payments.where((p) => p.customerId == customer.id),
+        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        final pendingCount = pendingSales.length + pendingPayments.length;
 
         final content = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(ShopTokens.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: colors.primaryContainer,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            _initials(customer.name),
-                            style: context.texts.labelLarge?.copyWith(
-                              color: colors.onPrimaryContainer,
+            V2Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      V2Avatar(
+                        name: customer.name.isEmpty
+                            ? l10n.customerLabel
+                            : customer.name,
+                        size: 44,
+                        primary: true,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              customer.name.isEmpty
+                                  ? l10n.customerLabel
+                                  : customer.name,
+                              style: context.texts.titleLarge,
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: ShopTokens.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                            if (hasPhone) ...[
+                              const SizedBox(height: 2),
                               Text(
-                                customer.name.isEmpty
-                                    ? l10n.customerLabel
-                                    : customer.name,
-                                style: context.texts.titleLarge,
-                              ),
-                              if (hasPhone) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  customer.phone!,
-                                  style: context.texts.bodyMedium?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
+                                customer.phone!,
+                                style: context.texts.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
                                 ),
-                              ],
+                              ),
                             ],
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.udhaarOwesLabel,
+                    style: context.texts.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
                     ),
-                    const SizedBox(height: ShopTokens.lg),
+                  ),
+                  const SizedBox(height: 2),
+                  if (owes)
+                    PriceText(
+                      customer.balance,
+                      size: 28,
+                      weight: FontWeight.w700,
+                      color: shop.warning,
+                    )
+                  else
                     Text(
-                      l10n.udhaarOwesLabel,
-                      style: context.texts.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                      l10n.udhaarPaidUp,
+                      style: context.texts.titleLarge?.copyWith(
+                        color: shop.success,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    if (owes)
-                      PriceText(
-                        customer.balance,
-                        size: 28,
-                        weight: FontWeight.w700,
-                        color: shop.warning,
-                      )
-                    else
-                      Text(
-                        l10n.udhaarPaidUp,
-                        style: context.texts.titleLarge?.copyWith(
-                          color: shop.success,
-                        ),
+                  if (customer.effectiveDueDate != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
                       ),
-                    if (customer.effectiveDueDate != null) ...[
-                      const SizedBox(height: ShopTokens.sm),
-                      Row(
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(
+                          ShopTokens.radiusControl,
+                        ),
+                        border: Border.all(color: colors.outlineVariant),
+                      ),
+                      child: Row(
                         children: [
                           Icon(
                             Icons.event_outlined,
@@ -278,7 +301,7 @@ class UdhaarCustomerBody extends ConsumerWidget {
                               today,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               '${l10n.udhaarNextDue}: '
@@ -295,121 +318,116 @@ class UdhaarCustomerBody extends ConsumerWidget {
                           ),
                         ],
                       ),
-                    ],
-                    const SizedBox(height: ShopTokens.md),
-                    SizedBox(
-                      height: ShopTokens.tapTarget,
-                      child: FilledButton.icon(
-                        onPressed: owes
-                            ? () async {
-                                final saved = await showCustomerPaidSheet(
-                                  context,
-                                  customer,
-                                );
-                                if (saved == true && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.udhaarPaymentSaved),
-                                    ),
-                                  );
-                                }
-                              }
-                            : null,
-                        icon: const Icon(Icons.payments_outlined, size: 20),
-                        label: Text(
-                          owes
-                              ? l10n.udhaarCustomerPaid
-                              : l10n.udhaarPaidUp,
-                        ),
-                      ),
-                    ),
-                    if (hasPhone) ...[
-                      const SizedBox(height: ShopTokens.sm),
-                      Wrap(
-                        spacing: ShopTokens.sm,
-                        runSpacing: ShopTokens.xs,
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: () =>
-                                _call(context, l10n, customer.phone),
-                            icon: const Icon(Icons.call_outlined, size: 18),
-                            label: Text(l10n.callButton),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 44),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                            ),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: () =>
-                                _whatsApp(context, l10n, customer),
-                            icon: const Icon(
-                              Icons.chat_outlined,
-                              size: 18,
-                            ),
-                            label: Text(l10n.udhaarWhatsAppButton),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 44),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: ShopTokens.sm),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: () =>
-                            context.push('/more/customers/${customer.id}'),
-                        icon: const Icon(Icons.person_outline, size: 18),
-                        label: Text(l10n.customerProfileTitle),
-                      ),
                     ),
                   ],
-                ),
+                  const SizedBox(height: 14),
+                  V2Button(
+                    label: owes ? l10n.udhaarCustomerPaid : l10n.udhaarPaidUp,
+                    icon: Icons.payments_outlined,
+                    variant: V2ButtonVariant.primary,
+                    expand: true,
+                    onPressed: owes
+                        ? () async {
+                            final saved = await showCustomerPaidSheet(
+                              context,
+                              customer,
+                              note: customer.hasInstallments
+                                  ? l10n.udhaarHasInstallmentsNote
+                                  : null,
+                            );
+                            if (saved != null && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    saved == PaymentSheetOutcome.pending
+                                        ? l10n.offlineQueuedPayment
+                                        : l10n.udhaarPaymentSaved,
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        : null,
+                  ),
+                  if (hasPhone) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: V2Button(
+                            label: l10n.callButton,
+                            icon: Icons.call_outlined,
+                            expand: true,
+                            onPressed: () =>
+                                _call(context, l10n, customer.phone),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: V2Button(
+                            label: l10n.udhaarWhatsAppButton,
+                            icon: Icons.chat_outlined,
+                            expand: true,
+                            onPressed: () => _whatsApp(context, l10n, customer),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: V2Link(
+                      label: l10n.customerProfileTitle,
+                      onTap: () =>
+                          context.push('/customers/${customer.id}'),
+                    ),
+                  ),
+                ],
               ),
             ),
             if (ledger.plans.isNotEmpty) ...[
-              const SizedBox(height: ShopTokens.lg),
-              Text(l10n.emiPlansTitle, style: context.texts.titleMedium),
-              const SizedBox(height: ShopTokens.sm),
+              const SizedBox(height: 16),
+              V2SectionHeading(title: l10n.emiPlansTitle),
+              const SizedBox(height: 8),
               for (final plan in ledger.plans) ...[
-                _EmiPlanCard(plan: plan, today: today),
+                EmiPlanCard(plan: plan, today: today),
                 const SizedBox(height: ShopTokens.sm),
               ],
             ],
-            const SizedBox(height: ShopTokens.lg),
-            Text(l10n.udhaarHistoryTitle, style: context.texts.titleMedium),
-            const SizedBox(height: ShopTokens.sm),
-            if (ledger.entries.isEmpty)
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(ShopTokens.lg),
-                  child: Text(
-                    l10n.udhaarNoHistory,
-                    style: context.texts.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+            const SizedBox(height: 16),
+            V2SectionHeading(title: l10n.udhaarHistoryTitle),
+            const SizedBox(height: 8),
+            if (ledger.entries.isEmpty && pendingCount == 0)
+              V2Card(
+                child: Text(
+                  l10n.udhaarNoHistory,
+                  style: context.texts.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               )
             else
-              Card(
-                margin: EdgeInsets.zero,
-                clipBehavior: Clip.antiAlias,
+              V2Card(
+                padding: EdgeInsets.zero,
+                clip: true,
                 child: Column(
                   children: [
+                    for (final s in pendingSales) ...[
+                      PendingSaleTile(sale: s),
+                      const Divider(height: 1),
+                    ],
+                    for (final p in pendingPayments) ...[
+                      PendingPaymentRow(payment: p),
+                      const Divider(height: 1),
+                    ],
                     for (var i = 0; i < ledger.entries.length; i++) ...[
                       if (i > 0) const Divider(height: 1),
                       _LedgerRow(
                         entry: ledger.entries[i],
                         today: today,
-                        onExtend: ledger.entries[i].isPayment ||
+                        onExtend:
+                            ledger.entries[i].isPayment ||
                                 ledger.entries[i].voided
                             ? null
                             : () => _extendReminder(
@@ -433,13 +451,13 @@ class UdhaarCustomerBody extends ConsumerWidget {
           );
         }
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            ShopTokens.md,
-            ShopTokens.md,
-            ShopTokens.md,
-            ShopTokens.section,
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: content,
+            ),
           ),
-          child: content,
         );
       },
     );
@@ -462,22 +480,8 @@ Color _dueColor(BuildContext context, DateTime due, DateTime today) {
   return context.colors.onSurfaceVariant;
 }
 
-String _initials(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return '?';
-  final parts = trimmed.split(RegExp(r'\s+'));
-  if (parts.length >= 2 && parts.last.isNotEmpty) {
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-  return trimmed.substring(0, 1).toUpperCase();
-}
-
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow({
-    required this.entry,
-    required this.today,
-    this.onExtend,
-  });
+  const _LedgerRow({required this.entry, required this.today, this.onExtend});
 
   final CustomerLedgerEntry entry;
   final DateTime today;
@@ -548,9 +552,10 @@ class _LedgerRow extends StatelessWidget {
                     ),
                     if (entry.voided) ...[
                       const SizedBox(width: 6),
-                      StatusBadge(
+                      V2Chip(
                         label: l10n.moveSaleVoid,
-                        tone: StatusTone.danger,
+                        tone: V2Tone.danger,
+                        dense: true,
                       ),
                     ],
                   ],
@@ -623,7 +628,10 @@ class _LedgerRow extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          icon: const Icon(Icons.edit_calendar_outlined, size: 16),
+                          icon: const Icon(
+                            Icons.edit_calendar_outlined,
+                            size: 16,
+                          ),
                           label: Text(l10n.udhaarExtendDate),
                         ),
                       if (!entry.voided)
@@ -715,339 +723,6 @@ class _LedgerRow extends StatelessWidget {
   }
 }
 
-class _EmiPlanCard extends ConsumerWidget {
-  const _EmiPlanCard({required this.plan, required this.today});
-
-  final EmiPlan plan;
-  final DateTime today;
-
-  Future<void> _refreshAfterAction(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-    String message,
-  ) async {
-    ref.invalidate(customerLedgerProvider(plan.customerId));
-    try {
-      await ref.read(udhaarCustomersProvider.notifier).refresh();
-      await ref.read(dashboardControllerProvider.notifier).refresh();
-    } catch (_) {
-      // Change is saved; a list refresh failure must not look like an error.
-    }
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _editInstallment(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-    Installment inst,
-  ) async {
-    final unpaid = plan.installments.where((i) => !i.isPaid).toList()
-      ..sort((a, b) => b.seq.compareTo(a.seq));
-    final isLast = unpaid.isNotEmpty && unpaid.first.id == inst.id;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (_) => _EditInstallmentDialog(
-        installment: inst,
-        isLastUnpaid: isLast,
-      ),
-    );
-    if (saved != true || !context.mounted) return;
-    await _refreshAfterAction(context, ref, l10n, l10n.emiEditSaved);
-  }
-
-  Future<void> _shiftDates(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-  ) async {
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (_) => _ShiftDatesDialog(planId: plan.id),
-    );
-    if (saved != true || !context.mounted) return;
-    await _refreshAfterAction(context, ref, l10n, l10n.emiPushDatesSaved);
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final active = plan.isActive;
-    final hasUnpaid = plan.installments.any((i) => !i.isPaid);
-
-    final summary = [
-      '${l10n.emiRemainingLabel}: ${formatMoney(plan.remainingBalance)}',
-      '${l10n.emiPaidLabel}: ${formatMoney(plan.paidTowardPlan)}',
-      if (plan.downPayment > 0)
-        '${l10n.emiDownPaymentLine}: ${formatMoney(plan.downPayment)}'
-            '${(plan.downPaymentMethodName ?? '').trim().isEmpty ? '' : ' (${plan.downPaymentMethodName!.trim()})'}',
-      l10n.emiPaymentCount(plan.months),
-    ].join(' · ');
-
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(ShopTokens.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    '${l10n.emiPlanTitle} · ${formatMoney(plan.totalPrice)}',
-                    style: context.texts.titleSmall,
-                  ),
-                ),
-                const SizedBox(width: ShopTokens.sm),
-                StatusBadge(
-                  label: plan.isCancelled
-                      ? l10n.emiCancelledPlan
-                      : plan.isFullyPaid
-                      ? l10n.emiPlanPaidOff
-                      : l10n.emiActivePlan,
-                  tone: plan.isCancelled
-                      ? StatusTone.danger
-                      : plan.isFullyPaid
-                      ? StatusTone.success
-                      : StatusTone.primary,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${l10n.emiFinancedLabel}: ${formatMoney(plan.financedAmount)}',
-              style: context.texts.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              summary,
-              style: context.texts.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            if (plan.isCancelled) ...[
-              const SizedBox(height: ShopTokens.xs),
-              Text(
-                l10n.emiCancelledHelp,
-                style: context.texts.labelSmall?.copyWith(
-                  color: colors.error,
-                ),
-              ),
-            ],
-            if (active && hasUnpaid) ...[
-              const SizedBox(height: ShopTokens.xs),
-              Text(
-                l10n.emiPaymentAllocHint,
-                style: context.texts.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-            const SizedBox(height: ShopTokens.sm),
-            const Divider(height: 1),
-            if (plan.installments.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: ShopTokens.md),
-                child: Text(
-                  l10n.emiEmptySchedule,
-                  style: context.texts.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              )
-            else
-              for (final inst in plan.installments)
-                _InstallmentRow(
-                  plan: plan,
-                  inst: inst,
-                  today: today,
-                  active: active,
-                  onEdit: active && !inst.isPaid
-                      ? () => _editInstallment(context, ref, l10n, inst)
-                      : null,
-                ),
-            if (active && hasUnpaid) ...[
-              const SizedBox(height: ShopTokens.sm),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => _shiftDates(context, ref, l10n),
-                  icon: const Icon(Icons.date_range_outlined, size: 18),
-                  label: Text(l10n.emiPushDatesButton),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 40),
-                  ),
-                ),
-              ),
-            ],
-            if (plan.isCancelled)
-              Padding(
-                padding: const EdgeInsets.only(top: ShopTokens.xs),
-                child: Text(
-                  l10n.emiPlanCancelledNote,
-                  style: context.texts.labelSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InstallmentRow extends StatelessWidget {
-  const _InstallmentRow({
-    required this.plan,
-    required this.inst,
-    required this.today,
-    required this.active,
-    this.onEdit,
-  });
-
-  final EmiPlan plan;
-  final Installment inst;
-  final DateTime today;
-  final bool active;
-  final VoidCallback? onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-
-    final badges = <Widget>[];
-    if (inst.isPaid) {
-      badges.add(
-        StatusBadge(label: l10n.emiPaid, tone: StatusTone.success),
-      );
-      final timing = inst.paidTiming;
-      final diff = inst.paidDayDifference;
-      if (timing == InstallmentPaidTiming.early && diff != null) {
-        badges.add(
-          StatusBadge(
-            label: l10n.emiPaidEarlyDays(-diff),
-            tone: StatusTone.primary,
-          ),
-        );
-      } else if (timing == InstallmentPaidTiming.late && diff != null) {
-        badges.add(
-          StatusBadge(
-            label: l10n.emiPaidLateDays(diff),
-            tone: StatusTone.danger,
-          ),
-        );
-      } else if (timing == InstallmentPaidTiming.onTime) {
-        badges.add(
-          StatusBadge(label: l10n.emiPaidOnTime, tone: StatusTone.success),
-        );
-      }
-    } else {
-      badges.add(
-        StatusBadge(
-          label: inst.isPartlyPaid ? l10n.emiPartlyPaid : l10n.emiUnpaid,
-          tone: inst.isPartlyPaid ? StatusTone.warning : StatusTone.neutral,
-        ),
-      );
-      if (active) {
-        final timing = inst.timingOn(today);
-        badges.add(
-          StatusBadge(
-            label: timing == InstallmentTiming.overdue
-                ? l10n.emiOverdue
-                : timing == InstallmentTiming.dueToday
-                ? l10n.emiDueToday
-                : l10n.emiUpcoming,
-            tone: timing == InstallmentTiming.overdue
-                ? StatusTone.danger
-                : timing == InstallmentTiming.dueToday
-                ? StatusTone.warning
-                : StatusTone.neutral,
-          ),
-        );
-      }
-    }
-
-    final paidDetail = inst.isPaid
-        ? [
-            if (inst.paidDate != null)
-              l10n.emiPaidOnLabel(formatDateOnly(inst.paidDate)),
-            formatMoney(inst.paidAmount),
-          ].join(' · ')
-        : inst.partlyDetailLabel(l10n);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ShopTokens.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      l10n.emiInstallmentNumber(inst.seq),
-                      style: context.texts.titleSmall,
-                    ),
-                    ...badges,
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${l10n.emiEditDueDateLabel}: ${formatDateOnly(inst.dueDate)}'
-                  '${paidDetail.isEmpty ? '' : ' · $paidDetail'}',
-                  style: context.texts.labelSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: ShopTokens.sm),
-          Text(
-            formatMoney(inst.amount),
-            style: ShopTheme.mono(context, size: 13, weight: FontWeight.w600),
-          ),
-          if (onEdit != null)
-            IconButton(
-              tooltip: l10n.emiEditTitle,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              onPressed: onEdit,
-            )
-          else
-            const SizedBox(width: 40),
-        ],
-      ),
-    );
-  }
-}
-
-extension on Installment {
-  String partlyDetailLabel(AppLocalizations l10n) {
-    if (!isPartlyPaid) return '';
-    return '${l10n.emiPaidLabel}: '
-        '${formatMoney(paidAmount)} / ${formatMoney(amount)}';
-  }
-}
-
 class _ExtendReminderSheet extends ConsumerStatefulWidget {
   const _ExtendReminderSheet({required this.entry});
 
@@ -1098,6 +773,7 @@ class _ExtendReminderSheetState extends ConsumerState<_ExtendReminderSheet> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final date = _newDate;
     if (date == null) {
@@ -1122,7 +798,7 @@ class _ExtendReminderSheetState extends ConsumerState<_ExtendReminderSheet> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = friendlyError(e, l10n);
+        _error = setupError(e, l10n);
       });
     }
   }
@@ -1233,303 +909,17 @@ class _ExtendReminderSheetState extends ConsumerState<_ExtendReminderSheet> {
   }
 }
 
-class _EditInstallmentDialog extends ConsumerStatefulWidget {
-  const _EditInstallmentDialog({
-    required this.installment,
-    required this.isLastUnpaid,
-  });
-
-  final Installment installment;
-  final bool isLastUnpaid;
-
-  @override
-  ConsumerState<_EditInstallmentDialog> createState() =>
-      _EditInstallmentDialogState();
-}
-
-class _EditInstallmentDialogState
-    extends ConsumerState<_EditInstallmentDialog> {
-  late DateTime _dueDate;
-  late final TextEditingController _amount;
-  String? _error;
-  bool _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _dueDate = widget.installment.dueDate;
-    final a = widget.installment.amount;
-    _amount = TextEditingController(
-      text: a == a.roundToDouble()
-          ? a.toStringAsFixed(0)
-          : a.toStringAsFixed(2),
-    );
-  }
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final today = shopToday();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dueDate,
-      firstDate: DateTime.utc(today.year - 2, 1, 1),
-      lastDate: DateTime.utc(today.year + 10, 12, 31),
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _dueDate = DateTime.utc(picked.year, picked.month, picked.day);
-      _error = null;
-    });
-  }
-
-  Future<void> _submit() async {
-    if (_busy) return;
-    final l10n = AppLocalizations.of(context);
-    final inst = widget.installment;
-    final dateChanged = daysBetweenDateOnly(_dueDate, inst.dueDate) != 0;
-    double? newAmount;
-    if (!widget.isLastUnpaid) {
-      final raw = _amount.text.trim().replaceAll(',', '');
-      if (raw.isEmpty) {
-        setState(() => _error = l10n.emiEditAmountInvalid);
-        return;
-      }
-      final parsed = double.tryParse(raw);
-      if (parsed == null || !parsed.isFinite) {
-        setState(() => _error = l10n.emiEditAmountInvalid);
-        return;
-      }
-      if (parsed <= inst.paidAmount + 0.005) {
-        setState(() => _error = l10n.emiEditAmountTooSmall);
-        return;
-      }
-      if ((parsed - inst.amount).abs() > 0.005) {
-        newAmount = parsed;
-      }
-    }
-    if (!dateChanged && newAmount == null) {
-      Navigator.of(context).pop(false);
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(udhaarRepositoryProvider)
-          .editInstallment(
-            installmentId: inst.id,
-            dueDate: dateChanged ? isoDateOnly(_dueDate) : null,
-            amount: newAmount,
-          );
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = friendlyError(e, l10n);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final inst = widget.installment;
-    return AlertDialog(
-      title: Text(l10n.emiEditTitle),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.emiInstallmentNumber(inst.seq),
-              style: context.texts.labelMedium?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: ShopTokens.sm),
-            Text(
-              l10n.emiEditDueDateLabel,
-              style: context.texts.labelLarge,
-            ),
-            const SizedBox(height: ShopTokens.xs),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _pickDate,
-              icon: const Icon(Icons.event_outlined, size: 18),
-              label: Text(formatDateOnly(_dueDate)),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                alignment: Alignment.centerLeft,
-              ),
-            ),
-            const SizedBox(height: ShopTokens.md),
-            TextField(
-              controller: _amount,
-              enabled: !_busy && !widget.isLastUnpaid,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.emiEditAmountLabel,
-                prefixText: 'Rs ',
-                helperText: widget.isLastUnpaid
-                    ? l10n.emiEditLastHint
-                    : l10n.emiEditAmountHelp,
-                helperMaxLines: 3,
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: ShopTokens.sm),
-              Text(
-                _error!,
-                style: context.texts.bodyMedium?.copyWith(
-                  color: context.colors.error,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancelButton),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: Text(_busy ? l10n.savingLabel : l10n.emiEditSave),
-        ),
-      ],
-    );
-  }
-}
-
-class _ShiftDatesDialog extends ConsumerStatefulWidget {
-  const _ShiftDatesDialog({required this.planId});
-
-  final String planId;
-
-  @override
-  ConsumerState<_ShiftDatesDialog> createState() => _ShiftDatesDialogState();
-}
-
-class _ShiftDatesDialogState extends ConsumerState<_ShiftDatesDialog> {
-  final _days = TextEditingController();
-  String? _error;
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _days.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_busy) return;
-    final l10n = AppLocalizations.of(context);
-    final raw = _days.text.trim();
-    if (raw.isEmpty) {
-      setState(() => _error = l10n.emiPushDaysRequired);
-      return;
-    }
-    final days = int.tryParse(raw);
-    if (days == null) {
-      setState(() => _error = l10n.emiPushDaysRequired);
-      return;
-    }
-    if (days == 0) {
-      setState(() => _error = l10n.emiPushDaysZero);
-      return;
-    }
-    if (days < -3650 || days > 3650) {
-      setState(() => _error = l10n.emiPushDaysRange);
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(udhaarRepositoryProvider)
-          .shiftInstallmentDates(planId: widget.planId, days: days);
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = friendlyError(e, l10n);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.emiPushDatesTitle),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _days,
-              enabled: !_busy,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                signed: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.emiPushDatesDaysLabel,
-                helperText: l10n.emiPushDaysHelp,
-                helperMaxLines: 2,
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: ShopTokens.sm),
-              Text(
-                _error!,
-                style: context.texts.bodyMedium?.copyWith(
-                  color: context.colors.error,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancelButton),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: Text(_busy ? l10n.savingLabel : l10n.emiPushDatesSave),
-        ),
-      ],
-    );
-  }
-}
-
 /// Opens the "Customer paid" sheet. Returns true when a payment was saved.
-Future<bool?> showCustomerPaidSheet(
+/// How the payment sheet finished: saved to the server or saved on this
+/// device to sync later.
+enum PaymentSheetOutcome { saved, pending }
+
+Future<PaymentSheetOutcome?> showCustomerPaidSheet(
   BuildContext context,
-  UdhaarCustomer customer,
-) {
-  return showModalBottomSheet<bool>(
+  UdhaarCustomer customer, {
+  String? note,
+}) {
+  return showModalBottomSheet<PaymentSheetOutcome>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -1543,7 +933,7 @@ Future<bool?> showCustomerPaidSheet(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
           ),
-          child: CustomerPaidSheet(customer: customer),
+          child: CustomerPaidSheet(customer: customer, note: note),
         ),
       );
     },
@@ -1551,9 +941,13 @@ Future<bool?> showCustomerPaidSheet(
 }
 
 class CustomerPaidSheet extends ConsumerStatefulWidget {
-  const CustomerPaidSheet({super.key, required this.customer});
+  const CustomerPaidSheet({super.key, required this.customer, this.note});
 
   final UdhaarCustomer customer;
+
+  /// Optional plain-English note shown under the header (for example when the
+  /// customer also has a monthly payment plan).
+  final String? note;
 
   @override
   ConsumerState<CustomerPaidSheet> createState() => _CustomerPaidSheetState();
@@ -1633,12 +1027,20 @@ class _CustomerPaidSheetState extends ConsumerState<CustomerPaidSheet> {
       setState(() => _error = l10n.udhaarAmountRequired);
       return;
     }
-    if (amount > widget.customer.balance + 0.005) {
-      setState(() => _error = l10n.udhaarAmountTooBig);
-      return;
-    }
     if (method == null) {
       setState(() => _error = l10n.paymentMethodsFailed);
+      return;
+    }
+
+    // Offline pre-check uses the cached balance minus payments already waiting
+    // in the outbox for this customer; the server re-checks on sync.
+    final outbox = await ref.read(offlineOutboxProvider.future);
+    final pendingTotal = outbox.payments
+        .where((p) => p.customerId == widget.customer.id)
+        .fold<double>(0, (sum, p) => sum + p.amount);
+    if (amount > widget.customer.balance - pendingTotal + 0.005) {
+      if (!mounted) return;
+      setState(() => _error = l10n.udhaarAmountTooBig);
       return;
     }
 
@@ -1647,34 +1049,40 @@ class _CustomerPaidSheetState extends ConsumerState<CustomerPaidSheet> {
       _error = null;
     });
 
+    final clientRef = generateClientRef();
+    final note = _note.text.trim().isEmpty ? null : _note.text.trim();
+    final paidDate = isoDateOnly(_paidDate);
+    final offline = isDeviceOffline(ref);
+    // Spec §10.3: save to the outbox first, then let the background flush make
+    // it real. The same client_ref is reused on every retry.
     try {
       await ref
-          .read(udhaarRepositoryProvider)
-          .recordCustomerPayment(
-            clientRef: generateClientRef(),
-            customerId: widget.customer.id,
-            amount: amount,
-            paymentMethodId: method.id,
-            note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-            paidDate: isoDateOnly(_paidDate),
+          .read(offlineOutboxProvider.notifier)
+          .enqueuePayment(
+            QueuedPayment(
+              clientRef: clientRef,
+              customerId: widget.customer.id,
+              customerName: widget.customer.name,
+              amount: amount,
+              paymentMethodId: method.id,
+              paymentMethodName: method.name,
+              paidDate: paidDate,
+              note: note,
+              createdAt: DateTime.now().toUtc(),
+            ),
           );
-
-      ref.invalidate(customerLedgerProvider(widget.customer.id));
-      try {
-        await ref.read(udhaarCustomersProvider.notifier).refresh();
-        await ref.read(dashboardControllerProvider.notifier).refresh();
-      } catch (_) {
-        // Payment is saved; a list refresh failure must not look like an error.
-      }
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = friendlyError(e, l10n);
+        _error = l10n.noInternetTryAgain;
       });
+      return;
     }
+    if (!mounted) return;
+    Navigator.of(
+      context,
+    ).pop(offline ? PaymentSheetOutcome.pending : PaymentSheetOutcome.saved);
   }
 
   @override
@@ -1732,6 +1140,38 @@ class _CustomerPaidSheetState extends ConsumerState<CustomerPaidSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (widget.note != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(ShopTokens.sm),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(
+                          ShopTokens.radiusControl,
+                        ),
+                        border: Border.all(color: colors.outlineVariant),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            size: 16,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: ShopTokens.xs),
+                          Expanded(
+                            child: Text(
+                              widget.note!,
+                              style: context.texts.labelSmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: ShopTokens.md),
+                  ],
                   TextField(
                     controller: _amount,
                     enabled: !_busy,

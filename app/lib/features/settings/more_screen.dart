@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/v2_ui.dart';
 import '../auth/auth_providers.dart';
 import '../notifications/windows_startup.dart';
 import 'update_check.dart';
 
-/// More tab (admin): Team, Settings, Export, app version + update check.
+/// More (uiv2): shop tools, app info, update check and sign out.
 class MoreScreen extends ConsumerStatefulWidget {
   const MoreScreen({super.key});
 
@@ -71,320 +73,300 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     }
   }
 
-  String _initials(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return '?';
-    final parts = trimmed.split(RegExp(r'\s+'));
-    if (parts.length >= 2 && parts.last.isNotEmpty) {
-      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-    }
-    return trimmed.substring(0, 1).toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    final isWide = context.isWide;
     final auth = ref.read(authControllerProvider);
     final profile = auth.profile;
 
-    Widget toolTile({
+    Widget tile({
       required IconData icon,
       required String title,
-      required String subtitle,
-      required String route,
+      String? subtitle,
+      required VoidCallback? onTap,
+      Widget? trailing,
     }) {
-      return ListTile(
-        leading: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: colors.surfaceContainerLow,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, size: 18, color: colors.onPrimaryContainer),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.labelLarge,
+                      ),
+                      if (subtitle != null && subtitle.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.texts.labelMedium?.copyWith(
+                            fontSize: 11,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (trailing != null)
+                  trailing
+                else if (onTap != null)
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
+              ],
+            ),
           ),
-          child: Icon(icon, size: 20, color: colors.primary),
         ),
-        title: Text(title, style: context.texts.titleMedium),
-        subtitle: Text(
-          subtitle,
-          style: context.texts.labelSmall?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-        trailing: Icon(
-          Icons.chevron_right,
-          size: 20,
-          color: colors.onSurfaceVariant,
-        ),
-        onTap: () => context.push(route),
       );
     }
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 600;
-          final pad = compact ? 12.0 : ShopTokens.page;
-          return ListView(
-            padding: EdgeInsets.fromLTRB(
-              pad,
-              compact ? 12 : ShopTokens.page,
-              pad,
-              ShopTokens.section,
-            ),
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 860),
+    Widget sectionCard(List<Widget> children) {
+      return V2Card(
+        padding: EdgeInsets.zero,
+        clip: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) Divider(height: 1, color: colors.outlineVariant),
+              children[i],
+            ],
+          ],
+        ),
+      );
+    }
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        V2PageHeader(title: l10n.moreTitle, subtitle: l10n.moreAccountHelp),
+        SizedBox(height: isWide ? 16 : 10),
+        if (profile != null)
+          V2Card(
+            child: Row(
+              children: [
+                V2Avatar(name: profile.fullName, size: 44),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        l10n.moreTitle,
-                        style: compact
-                            ? context.texts.headlineMedium
-                            : context.texts.headlineLarge,
+                        profile.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.titleMedium,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        l10n.moreAccountHelp,
-                        style: compact
-                            ? context.texts.labelSmall
-                            : context.texts.bodyMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                      ),
-                      const SizedBox(height: ShopTokens.lg),
-                      if (profile != null)
-                        Card(
-                          margin: EdgeInsets.zero,
-                          clipBehavior: Clip.antiAlias,
-                          child: Padding(
-                            padding: const EdgeInsets.all(ShopTokens.lg),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: colors.primaryContainer,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    _initials(profile.fullName),
-                                    style: context.texts.labelLarge?.copyWith(
-                                      color: colors.onPrimaryContainer,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: ShopTokens.md),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        profile.fullName,
-                                        style: context.texts.titleMedium,
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        profile.isAdmin
-                                            ? l10n.ownerAdminLabel
-                                            : l10n.counterLabel,
-                                        style: context.texts.labelSmall,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: ShopTokens.lg),
-                      Text(
-                        l10n.accountTitle,
-                        style: context.texts.labelLarge?.copyWith(
+                        profile.isAdmin
+                            ? l10n.ownerAdminLabel
+                            : l10n.counterLabel,
+                        style: context.texts.labelMedium?.copyWith(
                           color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: ShopTokens.sm),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        clipBehavior: Clip.antiAlias,
-                        child: toolTile(
-                          icon: Icons.manage_accounts_outlined,
-                          title: l10n.accountSettingsTitle,
-                          subtitle: l10n.moreAccountTileHelp,
-                          route: '/account-settings',
-                        ),
-                      ),
-                      const SizedBox(height: ShopTokens.lg),
-                      Text(
-                        l10n.moreToolsTitle,
-                        style: context.texts.labelLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: ShopTokens.sm),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            toolTile(
-                              icon: Icons.people_outline,
-                              title: l10n.customersTitle,
-                              subtitle: l10n.moreCustomersHelp,
-                              route: '/more/customers',
-                            ),
-                            const Divider(height: 1),
-                            toolTile(
-                              icon: Icons.phone_android_outlined,
-                              title: l10n.phoneHistoryTitle,
-                              subtitle: l10n.morePhonesHelp,
-                              route: '/more/phones',
-                            ),
-                            const Divider(height: 1),
-                            toolTile(
-                              icon: Icons.group_outlined,
-                              title: l10n.teamTitle,
-                              subtitle: l10n.moreTeamHelp,
-                              route: '/more/team',
-                            ),
-                            const Divider(height: 1),
-                            toolTile(
-                              icon: Icons.tune,
-                              title: l10n.settingsTitle,
-                              subtitle: l10n.moreSettingsHelp,
-                              route: '/more/settings',
-                            ),
-                            const Divider(height: 1),
-                            toolTile(
-                              icon: Icons.download_outlined,
-                              title: l10n.exportTitle,
-                              subtitle: l10n.moreExportHelp,
-                              route: '/more/export',
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: ShopTokens.lg),
-                      Text(
-                        l10n.moreAppTitle,
-                        style: context.texts.labelLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: ShopTokens.sm),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            FutureBuilder<String>(
-                              future: _version,
-                              builder: (context, snapshot) {
-                                return ListTile(
-                                  leading: Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      color: colors.surfaceContainerHighest,
-                                      borderRadius: BorderRadius.circular(
-                                        ShopTokens.radiusControl,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.info_outline,
-                                      size: 20,
-                                      color: colors.primary,
-                                    ),
-                                  ),
-                                  title: Text(l10n.versionLabel),
-                                  subtitle: Text(l10n.appTitle),
-                                  trailing: Text(
-                                    snapshot.data ?? l10n.loading,
-                                    style: ShopTheme.mono(
-                                      context,
-                                      color: colors.onSurfaceVariant,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                            const Divider(height: 1),
-                            ListTile(
-                              leading: Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: colors.surfaceContainerHighest,
-                                  borderRadius: BorderRadius.circular(
-                                    ShopTokens.radiusControl,
-                                  ),
-                                ),
-                                child: _checkingUpdate
-                                    ? const Padding(
-                                        padding: EdgeInsets.all(10),
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : Icon(
-                                        Icons.system_update_alt,
-                                        size: 20,
-                                        color: colors.primary,
-                                      ),
-                              ),
-                              title: Text(l10n.checkForUpdate),
-                              subtitle: _checkingUpdate
-                                  ? Text(l10n.checkingForUpdate)
-                                  : null,
-                              onTap: _checkingUpdate ? null : _checkUpdate,
-                            ),
-                            if (supportsStartWithWindows) ...[
-                              const Divider(height: 1),
-                              SwitchListTile(
-                                secondary: Icon(
-                                  Icons.power_settings_new,
-                                  size: 20,
-                                  color: colors.primary,
-                                ),
-                                title: Text(l10n.startWithWindows),
-                                subtitle: Text(l10n.startWithWindowsHelp),
-                                value: _startWithWindows ?? false,
-                                onChanged: _startWithWindows == null
-                                    ? null
-                                    : _toggleStartWithWindows,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: ShopTokens.section),
-                      SizedBox(
-                        height: ShopTokens.tapTarget,
-                        child: OutlinedButton.icon(
-                          onPressed: () => auth.signOut(),
-                          icon: const Icon(Icons.logout, size: 18),
-                          label: Text(l10n.logout),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: colors.error,
-                            side: BorderSide(color: colors.outlineVariant),
-                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                V2Chip(
+                  label: profile.isAdmin
+                      ? l10n.roleAdminLabel
+                      : l10n.roleEmployeePosLabel,
+                  tone: V2Tone.primary,
+                  outlined: false,
+                  dense: true,
+                ),
+              ],
+            ),
+          ),
+        SizedBox(height: isWide ? 16 : 10),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.accountTitle,
+                style: context.texts.labelMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        sectionCard([
+          tile(
+            icon: Icons.manage_accounts_outlined,
+            title: l10n.accountSettingsTitle,
+            subtitle: l10n.moreAccountTileHelp,
+            onTap: () => context.push('/account-settings'),
+          ),
+        ]),
+        SizedBox(height: isWide ? 16 : 10),
+        Text(
+          l10n.moreToolsTitle,
+          style: context.texts.labelMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 6),
+        sectionCard([
+          tile(
+            icon: Icons.group_outlined,
+            title: l10n.navEmployees,
+            subtitle: l10n.moreTeamHelp,
+            onTap: () => context.push('/more/team'),
+          ),
+          tile(
+            icon: Icons.download_outlined,
+            title: l10n.exportTitle,
+            subtitle: l10n.moreExportHelp,
+            onTap: () => context.push('/more/export'),
+          ),
+        ]),
+        SizedBox(height: isWide ? 16 : 10),
+        Text(
+          l10n.moreAppTitle,
+          style: context.texts.labelMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 6),
+        sectionCard([
+          FutureBuilder<String>(
+            future: _version,
+            builder: (context, snapshot) => tile(
+              icon: Icons.info_outline,
+              title: l10n.versionLabel,
+              subtitle: l10n.brandName,
+              onTap: null,
+              trailing: Text(
+                snapshot.data ?? l10n.loading,
+                style: ShopTheme.mono(context, color: colors.onSurfaceVariant),
+              ),
+            ),
+          ),
+          tile(
+            icon: Icons.system_update_alt,
+            title: l10n.checkForUpdate,
+            subtitle: _checkingUpdate ? l10n.checkingForUpdate : null,
+            onTap: _checkingUpdate ? null : _checkUpdate,
+            trailing: _checkingUpdate
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : null,
+          ),
+          if (supportsStartWithWindows)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.power_settings_new,
+                      size: 18,
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.startWithWindows,
+                          style: context.texts.labelLarge,
+                        ),
+                        Text(
+                          l10n.startWithWindowsHelp,
+                          style: context.texts.labelMedium?.copyWith(
+                            fontSize: 11,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: _startWithWindows ?? false,
+                    onChanged: _startWithWindows == null
+                        ? null
+                        : _toggleStartWithWindows,
+                  ),
+                ],
+              ),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        V2Button(
+          label: l10n.logout,
+          icon: Icons.logout,
+          variant: V2ButtonVariant.danger,
+          expand: true,
+          onPressed: () => signOutWithOutboxGuard(context, ref),
+        ),
+      ],
+    );
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        isWide ? 16 : 12,
+        isWide ? 16 : 12,
+        isWide ? 16 : 12,
+        isWide ? 16 : 24,
       ),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 860),
+            child: content,
+          ),
+        ),
+      ],
     );
   }
 }

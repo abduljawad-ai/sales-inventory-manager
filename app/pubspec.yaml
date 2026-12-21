@@ -1,7 +1,7 @@
 name: shopstock
 description: "ShopStock — stock and sales tracker"
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.12.2
@@ -52,15 +52,16 @@ flutter:
 
   assets:
     - assets/icons/tray_icon.ico
+    - assets/images/
 
   fonts:
     # Variable fonts (OFL) bundled so the app looks the same offline.
-    - family: SchibstedGrotesk
+    - family: HubotSans
       fonts:
-        - asset: assets/fonts/SchibstedGrotesk.ttf
+        - asset: assets/fonts/HubotSans.ttf
     - family: Commissioner
       fonts:
         - asset: assets/fonts/Commissioner.ttf
-    - family: SplineSansMono
+    - family: RedditMono
       fonts:
-        - asset: assets/fonts/SplineSansMono.ttf
+        - asset: assets/fonts/RedditMono.ttf

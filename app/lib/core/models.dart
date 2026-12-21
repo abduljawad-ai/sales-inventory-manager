@@ -112,6 +112,7 @@ class PaymentMethod {
     this.sortOrder = 0,
     this.active = true,
     this.isCredit = false,
+    this.isInstallment = false,
   });
 
   final String id;
@@ -119,6 +120,7 @@ class PaymentMethod {
   final int sortOrder;
   final bool active;
   final bool isCredit;
+  final bool isInstallment;
 
   factory PaymentMethod.fromMap(Map<String, dynamic> map) {
     return PaymentMethod(
@@ -127,6 +129,7 @@ class PaymentMethod {
       sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
       active: (map['active'] as bool?) ?? true,
       isCredit: (map['is_credit'] as bool?) ?? false,
+      isInstallment: (map['is_installment'] as bool?) ?? false,
     );
   }
 }
@@ -178,6 +181,7 @@ class SaleLine {
     this.productId,
     this.trackMode,
     this.imei,
+    this.imei2,
   });
 
   final String productName;
@@ -195,11 +199,11 @@ class SaleLine {
   final String? productId;
   final String? trackMode;
   final String? imei;
+  final String? imei2;
 
   bool get isUnit => trackMode == 'unit';
 
-  double? get profit =>
-      unitCost == null ? null : (unitPrice - unitCost!) * qty;
+  double? get profit => unitCost == null ? null : (unitPrice - unitCost!) * qty;
 
   factory SaleLine.fromMap(Map<String, dynamic> map) {
     final product = _embeddedProduct(map['products']);
@@ -213,6 +217,7 @@ class SaleLine {
       productId: (map['product_id'] as String?) ?? product?['id'] as String?,
       trackMode: product?['track_mode'] as String?,
       imei: product?['imei'] as String?,
+      imei2: product?['imei2'] as String?,
     );
   }
 }
@@ -275,9 +280,7 @@ class SaleSummary {
       voided: (map['voided'] as bool?) ?? false,
       paymentMethodName: _embeddedName(map['payment_methods']),
       lines: _linesFrom(map['sale_items']),
-      soldByName: _embeddedFullName(
-        map['sold_by_profile'] ?? map['profiles'],
-      ),
+      soldByName: _embeddedFullName(map['sold_by_profile'] ?? map['profiles']),
       customerName: map['customer_name'] as String?,
       customerId: map['customer_id'] as String?,
       onCredit: (map['on_credit'] as bool?) ?? false,
@@ -315,6 +318,9 @@ class SaleDetail {
     this.nextReminderDate,
     this.reminderNote,
     this.downPayment = 0,
+    this.paymentMethodId,
+    this.paymentMethodIsInstallment = false,
+    this.plan,
   });
 
   final String id;
@@ -335,6 +341,9 @@ class SaleDetail {
   final DateTime? nextReminderDate;
   final String? reminderNote;
   final double downPayment;
+  final String? paymentMethodId;
+  final bool paymentMethodIsInstallment;
+  final EmiPlan? plan;
 
   bool get hasSavedCustomer => customerId != null && customerId!.isNotEmpty;
 
@@ -355,9 +364,7 @@ class SaleDetail {
       note: map['note'] as String?,
       customerId: map['customer_id'] as String?,
       onCredit: (map['on_credit'] as bool?) ?? false,
-      soldByName: _embeddedFullName(
-        map['sold_by_profile'] ?? map['profiles'],
-      ),
+      soldByName: _embeddedFullName(map['sold_by_profile'] ?? map['profiles']),
       soldById: map['sold_by'] as String?,
       voidReason: map['void_reason'] as String?,
       voidedAt: map['voided_at'] == null
@@ -366,8 +373,38 @@ class SaleDetail {
       nextReminderDate: parseDateOnly(map['next_reminder_date']),
       reminderNote: map['reminder_note'] as String?,
       downPayment: (map['down_payment'] as num?)?.toDouble() ?? 0,
+      paymentMethodId: _embeddedField(map['payment_methods'], 'id') as String?,
+      paymentMethodIsInstallment:
+          (_embeddedField(map['payment_methods'], 'is_installment') as bool?) ??
+          false,
+      plan: _embeddedPlan(map['installment_plans']),
     );
   }
+}
+
+Map<String, dynamic>? _embeddedMap(Object? embedded) {
+  if (embedded is Map) return Map<String, dynamic>.from(embedded);
+  if (embedded is List) {
+    for (final item in embedded) {
+      if (item is Map) return Map<String, dynamic>.from(item);
+    }
+  }
+  return null;
+}
+
+Object? _embeddedField(Object? embedded, String key) {
+  return _embeddedMap(embedded)?[key];
+}
+
+EmiPlan? _embeddedPlan(Object? embedded) {
+  final map = _embeddedMap(embedded);
+  if (map == null) return null;
+  String? methodName;
+  final downMethod = _embeddedMap(map['payment_methods']);
+  if (downMethod != null) {
+    methodName = downMethod['name'] as String?;
+  }
+  return EmiPlan.fromMap(map, downPaymentMethodName: methodName);
 }
 
 /// A customer with their current udhaar balance (`customer_balances`).
@@ -379,6 +416,7 @@ class UdhaarCustomer {
     required this.balance,
     this.nextReminderDate,
     this.nextDueDate,
+    this.installmentUnpaid = 0,
   });
 
   final String id;
@@ -390,7 +428,13 @@ class UdhaarCustomer {
   /// Earliest due date across simple reminders and unpaid EMI installments.
   final DateTime? nextDueDate;
 
+  /// Unpaid amount across this customer's active installment plans. Combined
+  /// with [balance] to find the plain-udhaar portion.
+  final double installmentUnpaid;
+
   DateTime? get effectiveDueDate => nextDueDate ?? nextReminderDate;
+
+  bool get hasInstallments => installmentUnpaid > 0.005;
 
   UdhaarCustomer copyWith({
     String? name,
@@ -398,6 +442,7 @@ class UdhaarCustomer {
     double? balance,
     DateTime? nextReminderDate,
     DateTime? nextDueDate,
+    double? installmentUnpaid,
   }) {
     return UdhaarCustomer(
       id: id,
@@ -406,6 +451,7 @@ class UdhaarCustomer {
       balance: balance ?? this.balance,
       nextReminderDate: nextReminderDate ?? this.nextReminderDate,
       nextDueDate: nextDueDate ?? this.nextDueDate,
+      installmentUnpaid: installmentUnpaid ?? this.installmentUnpaid,
     );
   }
 
@@ -504,6 +550,7 @@ class CustomerLedger {
 }
 
 enum InstallmentTiming { overdue, dueToday, upcoming }
+
 enum InstallmentPaidTiming { early, onTime, late }
 
 /// One row of `installments` with derived paid/due statuses.
@@ -633,10 +680,7 @@ class EmiPlan {
     final schedule = raw is List
         ? raw
               .whereType<Map>()
-              .map(
-                (e) =>
-                    Installment.fromMap(Map<String, dynamic>.from(e)),
-              )
+              .map((e) => Installment.fromMap(Map<String, dynamic>.from(e)))
               .toList()
         : <Installment>[];
     schedule.sort((a, b) {
@@ -715,17 +759,24 @@ class CustomerRecord {
 
 /// Compact saved-customer item returned by `customer_picker()`.
 class CustomerPickerItem {
-  const CustomerPickerItem({required this.id, required this.name, this.phone});
+  const CustomerPickerItem({
+    required this.id,
+    required this.name,
+    this.phone,
+    this.cnic,
+  });
 
   final String id;
   final String name;
   final String? phone;
+  final String? cnic;
 
   factory CustomerPickerItem.fromMap(Map<String, dynamic> map) {
     return CustomerPickerItem(
       id: map['id'] as String,
       name: (map['name'] as String?) ?? '',
       phone: map['phone'] as String?,
+      cnic: map['cnic'] as String?,
     );
   }
 }
@@ -816,6 +867,7 @@ class CustomerPhoneEvent {
     required this.productId,
     required this.productName,
     this.imei,
+    this.imei2,
     required this.date,
     required this.amount,
     this.saleId,
@@ -825,6 +877,7 @@ class CustomerPhoneEvent {
   final String productId;
   final String productName;
   final String? imei;
+  final String? imei2;
   final DateTime date;
   final double amount;
   final String? saleId;
@@ -851,6 +904,7 @@ class PhoneHistoryEvent {
     this.paymentMethodName,
     this.soldByName,
     this.note,
+    this.plan,
   });
 
   final String id;
@@ -868,11 +922,11 @@ class PhoneHistoryEvent {
   final String? paymentMethodName;
   final String? soldByName;
   final String? note;
+  final EmiPlan? plan;
 
   bool get isPurchase => kind == PhoneEventKind.purchase;
   bool get isSale => kind == PhoneEventKind.sale;
-  double? get profit =>
-      unitCost == null ? null : (amount - unitCost!) * qty;
+  double? get profit => unitCost == null ? null : (amount - unitCost!) * qty;
 }
 
 class PhoneHistory {
@@ -880,6 +934,18 @@ class PhoneHistory {
 
   final Product product;
   final List<PhoneHistoryEvent> events;
+
+  int get timesBought => events.where((e) => e.isPurchase).length;
+  int get timesSold => events.where((e) => e.isSale && !e.voided).length;
+  double get totalBought => events
+      .where((e) => e.isPurchase)
+      .fold<double>(0, (sum, e) => sum + e.amount);
+  double get totalSold => events
+      .where((e) => e.isSale && !e.voided)
+      .fold<double>(0, (sum, e) => sum + e.amount);
+  double get totalProfit => events
+      .where((e) => e.isSale && !e.voided && e.profit != null)
+      .fold<double>(0, (sum, e) => sum + e.profit!);
 }
 
 String _embeddedName(Object? embedded) {
@@ -1052,6 +1118,7 @@ class Product {
     this.compatibleModels,
     this.condition = 'new',
     this.imei,
+    this.imei2,
     required this.salePrice,
     required this.qty,
     required this.lowStockThreshold,
@@ -1061,6 +1128,7 @@ class Product {
     this.notes,
     this.active = true,
     this.costPrice,
+    this.updatedAt,
   });
 
   final String id;
@@ -1071,6 +1139,7 @@ class Product {
   final String? compatibleModels;
   final String condition;
   final String? imei;
+  final String? imei2;
   final double salePrice;
   final int qty;
   final int lowStockThreshold;
@@ -1082,6 +1151,9 @@ class Product {
 
   /// Buying price (admin only; null/absent for employees).
   final double? costPrice;
+
+  /// Last update (used for the Inventory "Recently updated" sort).
+  final DateTime? updatedAt;
 
   bool get isUnit => trackMode == TrackMode.unit;
   bool get isOutOfStock => qty <= 0;
@@ -1099,6 +1171,7 @@ class Product {
       compatibleModels: map['compatible_models'] as String?,
       condition: (map['condition'] as String?) ?? 'new',
       imei: map['imei'] as String?,
+      imei2: map['imei2'] as String?,
       salePrice: (map['sale_price'] as num?)?.toDouble() ?? 0,
       qty: (map['qty'] as num?)?.toInt() ?? 0,
       lowStockThreshold: (map['low_stock_threshold'] as num?)?.toInt() ?? 0,
@@ -1108,6 +1181,7 @@ class Product {
       notes: map['notes'] as String?,
       active: (map['active'] as bool?) ?? true,
       costPrice: _costPriceFrom(map['product_costs']),
+      updatedAt: DateTime.tryParse((map['updated_at'] as String?) ?? ''),
     );
   }
 }

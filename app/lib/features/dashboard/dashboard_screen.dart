@@ -9,822 +9,360 @@ import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/product_image.dart';
-import '../../shared/widgets/status_badge.dart';
+import '../../shared/widgets/v2_ui.dart';
+import '../inventory/image_uploader.dart';
 import '../inventory/inventory_providers.dart';
 import '../sales/checkout_sheet.dart';
-import '../sales/sale_rules.dart';
 import '../udhaar/udhaar_providers.dart';
 import 'dashboard_providers.dart';
 
-/// Admin Home: today's numbers, live activity and small splits.
-/// Matches the "Shopify Polaris Ledger" design (mobile hero + wide stat row).
+/// Admin Home (uiv2 Dashboard): KPI row, live sales table, udhar due soon,
+/// low stock and employee leaderboard. All numbers come from live providers.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final dataAsync = ref.watch(dashboardControllerProvider);
+    final isWide = context.isWide;
+    final dashboard = ref.watch(dashboardControllerProvider);
+    final udhaarAsync = ref.watch(udhaarCustomersProvider);
+    final stockAsync = ref.watch(stockControllerProvider);
+    final storage = ref.watch(productImageStorageProvider);
 
-    return Scaffold(
-      backgroundColor: context.colors.surface,
-      body: _body(context, ref, l10n, dataAsync),
-    );
-  }
+    final today = shopToday();
+    final dateLong = DateFormat('EEEE, d MMMM yyyy', 'en_US').format(today);
+    final dateShort = DateFormat('EEE, MMM d, yyyy', 'en_US').format(today);
 
-  Widget _body(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-    AsyncValue<DashboardData> dataAsync,
-  ) {
-    if (!dataAsync.hasValue) {
-      if (dataAsync.hasError) {
-        return ErrorState(
-          title: l10n.somethingWentWrong,
-          message: friendlyError(dataAsync.error!, l10n),
-          onRetry: () =>
-              ref.read(dashboardControllerProvider.notifier).refresh(),
-          retryLabel: l10n.tryAgain,
-        );
-      }
-      return Center(
-        child: Semantics(
-          label: l10n.loading,
-          child: const CircularProgressIndicator(),
-        ),
-      );
-    }
-
-    final data = dataAsync.requireValue;
-    final storage = ref.read(productImageStorageProvider);
-    final udhaarCount = ref.watch(udhaarCustomersProvider).value?.length ?? 0;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final compact = width < 600;
-        final wideWorkspace = width >= 900;
-        final sideBySide = width >= 1000;
-        final pad = compact
-            ? const EdgeInsets.fromLTRB(12, 12, 12, 32)
-            : const EdgeInsets.all(ShopTokens.page);
-
-        final feedCard = _ActivityCard(
-          feed: data.feed,
-          thumbUrl: (path) => storage.publicUrl(path),
-          compact: compact,
-          wide: wideWorkspace,
-        );
-        final splits = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (data.summary.byPayment.any((p) => p.count > 0))
-              _SplitCard(
-                title: l10n.byPaymentTitle,
-                trailing: l10n.todayLabel,
-                rows: [
-                  for (final p in data.summary.byPayment)
-                    if (p.count > 0)
-                      _SplitBar(
-                        leading: _PaymentIcon(name: p.name),
-                        label: p.name,
-                        amount: p.total,
-                        fraction: data.summary.totalSales <= 0
-                            ? 0
-                            : p.total / data.summary.totalSales,
-                      ),
-                ],
-              ),
-            if (data.summary.byPayment.any((p) => p.count > 0) &&
-                data.summary.byEmployee.any((e) => e.count > 0))
-              const SizedBox(height: ShopTokens.lg),
-            if (data.summary.byEmployee.any((e) => e.count > 0))
-              _SplitCard(
-                title: l10n.byEmployeeTitle,
-                trailing: l10n.salesCount(data.summary.saleCount),
-                rows: [
-                  for (final e in data.summary.byEmployee)
-                    if (e.count > 0)
-                      _SplitBar(
-                        label: '${e.fullName} · ${l10n.salesCount(e.count)}',
-                        amount: e.total,
-                        fraction: data.summary.totalSales <= 0
-                            ? 0
-                            : e.total / data.summary.totalSales,
-                      ),
-                ],
-              ),
-          ],
-        );
-
-        return RefreshIndicator(
-          onRefresh: () =>
-              ref.read(dashboardControllerProvider.notifier).refresh(),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: pad,
-            children: [
-              _Header(
-                compact: compact,
-                wide: wideWorkspace,
-                onNewSale: () => showNewSaleDialog(context),
-                onAddProduct: () => context.push('/stock/new'),
-              ),
-              SizedBox(height: compact ? 12 : ShopTokens.lg),
-              if (compact)
-                _MobileStats(data: data, udhaarCount: udhaarCount)
-              else
-                _WideStats(
-                  data: data,
-                  columns: width >= 820 ? 4 : 2,
-                  udhaarCount: udhaarCount,
-                ),
-              SizedBox(height: compact ? 12 : ShopTokens.xl),
-              if (sideBySide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 8, child: feedCard),
-                    const SizedBox(width: ShopTokens.lg),
-                    Expanded(flex: 4, child: splits),
-                  ],
-                )
-              else ...[
-                feedCard,
-                if (data.summary.byPayment.any((p) => p.count > 0) ||
-                    data.summary.byEmployee.any((e) => e.count > 0)) ...[
-                  const SizedBox(height: ShopTokens.lg),
-                  splits,
-                ],
-              ],
-            ],
-          ),
-        );
+    return RefreshIndicator(
+      onRefresh: () async {
+        await Future.wait([
+          ref.read(dashboardControllerProvider.notifier).refresh(),
+          ref.read(stockControllerProvider.notifier).refresh(),
+          ref.read(udhaarCustomersProvider.notifier).refresh(),
+        ]);
       },
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.compact,
-    required this.wide,
-    required this.onNewSale,
-    required this.onAddProduct,
-  });
-
-  final bool compact;
-  final bool wide;
-  final VoidCallback onNewSale;
-  final VoidCallback onAddProduct;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final now = DateTime.now();
-    final dateText = wide
-        ? '${DateFormat('EEEE, d MMM yyyy', 'en_US').format(now)} · ${l10n.shopTimeLabel}'
-        : DateFormat('EEE, d MMM', 'en_US').format(now);
-
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          l10n.navHome,
-          style: wide
-              ? context.texts.headlineLarge
-              : context.texts.headlineMedium,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          dateText,
-          style: wide
-              ? context.texts.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                )
-              : context.texts.labelSmall,
-        ),
-      ],
-    );
-
-    final newSaleButton = FilledButton.icon(
-      onPressed: onNewSale,
-      icon: const Icon(Icons.point_of_sale, size: 18),
-      label: Text(l10n.newSaleTitle),
-      style: compact
-          ? FilledButton.styleFrom(
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              textStyle: context.texts.labelMedium,
-            )
-          : null,
-    );
-    final addButton = OutlinedButton.icon(
-      onPressed: onAddProduct,
-      icon: const Icon(Icons.add, size: 18),
-      label: Text(l10n.addProduct),
-      style: compact
-          ? OutlinedButton.styleFrom(
-              minimumSize: const Size(44, 44),
-              padding: EdgeInsets.zero,
-            )
-          : null,
-    );
-
-    if (compact) {
-      return Row(
-        children: [
-          Expanded(child: titleBlock),
-          const SizedBox(width: 8),
-          newSaleButton,
-          const SizedBox(width: 4),
-          IconButton.outlined(
-            tooltip: l10n.addProduct,
-            onPressed: onAddProduct,
-            icon: const Icon(Icons.add, size: 20),
-          ),
-        ],
-      );
-    }
-
-    return Row(
-      children: [
-        Expanded(child: titleBlock),
-        const SizedBox(width: ShopTokens.md),
-        addButton,
-        const SizedBox(width: ShopTokens.sm),
-        newSaleButton,
-      ],
-    );
-  }
-}
-
-class _MobileStats extends StatelessWidget {
-  const _MobileStats({required this.data, required this.udhaarCount});
-
-  final DashboardData data;
-  final int udhaarCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final shop = context.shopColors;
-    final s = data.summary;
-    final margin = s.totalSales <= 0
-        ? '0.0'
-        : (s.profit / s.totalSales * 100).toStringAsFixed(1);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _CardBox(
-          padding: const EdgeInsets.all(ShopTokens.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.todaySalesWithCount(s.saleCount),
-                      style: context.texts.labelSmall,
-                    ),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        formatMoney(s.totalSales),
-                        style: context.texts.headlineLarge,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: ShopTokens.sm),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${l10n.homeProfit} ($margin%)',
-                    style: context.texts.labelSmall,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${s.profit >= 0 ? '+' : ''}${formatMoney(s.profit)}',
-                    style: context.texts.titleLarge?.copyWith(
-                      color: shop.success,
-                      fontFeatures: const [],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+      child: dashboard.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => EmptyState(
+          icon: Icons.error_outline,
+          title: l10n.somethingWentWrong,
+          message: friendlyError(error, l10n),
+          action: V2Button(
+            label: l10n.tryAgain,
+            variant: V2ButtonVariant.primary,
+            onPressed: () {
+              ref.invalidate(dashboardControllerProvider);
+              ref.invalidate(udhaarCustomersProvider);
+              ref.invalidate(stockControllerProvider);
+            },
           ),
         ),
-        const SizedBox(height: ShopTokens.sm),
-        _CardBox(
-          padding: const EdgeInsets.all(10),
-          onTap: () => context.go('/stock?lowStock=1'),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.lowStock, style: context.texts.labelSmall),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.lowItemsCount(s.lowStockCount),
-                      style: context.texts.titleLarge?.copyWith(
-                        color: shop.warning,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.warning_amber_rounded, size: 20, color: shop.warning),
-            ],
-          ),
-        ),
-        const SizedBox(height: ShopTokens.sm),
-        _CardBox(
-          padding: const EdgeInsets.all(10),
-          onTap: () => context.go('/udhaar'),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.udhaarOwed, style: context.texts.labelSmall),
-                    const SizedBox(height: 2),
-                    Text(
-                      formatMoney(s.udhaarOwed),
-                      style: context.texts.titleLarge,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.udhaarOwedSubtitle(udhaarCount),
-                      style: context.texts.labelSmall?.copyWith(
-                        color: context.colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.account_balance_wallet_outlined,
-                size: 20,
-                color: shop.warning,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
+        data: (data) {
+          final summary = data.summary;
+          final feed = data.feed.where((e) => !e.voided).toList();
+          final customers = udhaarAsync.value ?? const <UdhaarCustomer>[];
+          final products = stockAsync.value ?? const <Product>[];
+          final lowProducts = products.where((p) => p.isLowStock).toList()
+            ..sort((a, b) => a.qty.compareTo(b.qty));
+          final dueSoon = customers.where((c) => c.balance > 0.005).toList()
+            ..sort((a, b) {
+              final ad = a.effectiveDueDate;
+              final bd = b.effectiveDueDate;
+              if (ad == null && bd == null) return 0;
+              if (ad == null) return 1;
+              if (bd == null) return -1;
+              return ad.compareTo(bd);
+            });
 
-class _WideStats extends StatelessWidget {
-  const _WideStats({
-    required this.data,
-    required this.columns,
-    required this.udhaarCount,
-  });
-
-  final DashboardData data;
-  final int columns;
-  final int udhaarCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final shop = context.shopColors;
-    final s = data.summary;
-    final margin = s.totalSales <= 0
-        ? '0.0'
-        : (s.profit / s.totalSales * 100).toStringAsFixed(1);
-    final lastSale = data.feed.isEmpty
-        ? l10n.noSalesYet
-        : l10n.lastSaleAt(formatShopTime(data.feed.first.createdAt));
-    final paymentTypes = s.byPayment.where((p) => p.count > 0).length;
-
-    final cards = [
-      _StatCard(
-        label: l10n.homeSalesToday,
-        value: formatMoney(s.totalSales),
-        subtitle: l10n.acrossPaymentTypes(paymentTypes),
-        icon: Icons.payments_outlined,
-      ),
-      _StatCard(
-        label: l10n.homeSaleCount,
-        value: '${s.saleCount}',
-        subtitle: lastSale,
-        icon: Icons.shopping_bag_outlined,
-      ),
-      _StatCard(
-        label: l10n.homeProfit,
-        value: formatMoney(s.profit),
-        subtitle: l10n.marginToday(margin),
-        icon: Icons.trending_up,
-        valueColor: shop.success,
-      ),
-      _StatCard(
-        label: l10n.homeLowStock,
-        value: '${s.lowStockCount}',
-        subtitle: l10n.viewStock,
-        icon: Icons.warning_amber_rounded,
-        valueColor: s.lowStockCount > 0 ? shop.warning : null,
-        highlight: s.lowStockCount > 0,
-        onTap: () => context.go('/stock?lowStock=1'),
-      ),
-      _StatCard(
-        label: l10n.udhaarOwed,
-        value: formatMoney(s.udhaarOwed),
-        subtitle: l10n.udhaarOwedSubtitle(udhaarCount),
-        icon: Icons.account_balance_wallet_outlined,
-        valueColor: s.udhaarOwed > 0 ? shop.warning : null,
-        onTap: () => context.go('/udhaar'),
-      ),
-    ];
-
-    if (columns == 4) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < cards.length; i++) ...[
-            if (i > 0) const SizedBox(width: ShopTokens.md),
-            Expanded(child: cards[i]),
-          ],
-        ],
-      );
-    }
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(child: cards[0]),
-            const SizedBox(width: ShopTokens.md),
-            Expanded(child: cards[1]),
-          ],
-        ),
-        const SizedBox(height: ShopTokens.md),
-        Row(
-          children: [
-            Expanded(child: cards[2]),
-            const SizedBox(width: ShopTokens.md),
-            Expanded(child: cards[3]),
-          ],
-        ),
-        const SizedBox(height: ShopTokens.md),
-        Row(
-          children: [
-            Expanded(child: cards[4]),
-            const SizedBox(width: ShopTokens.md),
-            const Expanded(child: SizedBox.shrink()),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _CardBox extends StatelessWidget {
-  const _CardBox({
-    required this.child,
-    this.padding = EdgeInsets.zero,
-    this.onTap,
-  });
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.subtitle,
-    required this.icon,
-    this.valueColor,
-    this.highlight = false,
-    this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final String subtitle;
-  final IconData icon;
-  final Color? valueColor;
-  final bool highlight;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final shop = context.shopColors;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      color: highlight ? shop.warningContainer : null,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(ShopTokens.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.texts.labelSmall?.copyWith(
-                        color: highlight
-                            ? shop.onWarningContainer
-                            : colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: ShopTokens.sm),
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: highlight
-                          ? shop.warning.withValues(alpha: 0.14)
-                          : colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(
-                        ShopTokens.radiusControl,
-                      ),
-                    ),
-                    child: Icon(
-                      icon,
-                      size: 18,
-                      color: highlight
-                          ? shop.onWarningContainer
-                          : colors.primary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: ShopTokens.sm),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  value,
-                  style: context.texts.headlineLarge?.copyWith(
-                    color: highlight
-                        ? shop.onWarningContainer
-                        : (valueColor ?? colors.onSurface),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.texts.labelSmall?.copyWith(
-                  color: highlight
-                      ? shop.onWarningContainer
-                      : colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActivityCard extends StatelessWidget {
-  const _ActivityCard({
-    required this.feed,
-    required this.thumbUrl,
-    required this.compact,
-    required this.wide,
-  });
-
-  final List<ActivityEntry> feed;
-  final String? Function(String?) thumbUrl;
-  final bool compact;
-  final bool wide;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              compact ? 12 : ShopTokens.xl,
-              compact ? 10 : ShopTokens.lg,
-              compact ? 12 : ShopTokens.xl,
-              compact ? 10 : ShopTokens.md,
+          final kpis = [
+            V2KpiCard(
+              title: l10n.homeSalesToday,
+              value: formatMoney(summary.totalSales),
+              brand: true,
+              compact: !isWide,
+              icon: Icons.bar_chart,
+              subtitle: l10n.salesCount(summary.saleCount),
             ),
-            child: Row(
+            V2KpiCard(
+              title: l10n.todayNetProfit,
+              value: formatMoney(summary.profit),
+              compact: !isWide,
+              icon: Icons.trending_up,
+              tone: V2Tone.success,
+              subtitle: summary.totalSales > 0
+                  ? l10n.marginToday(
+                      ((summary.profit / summary.totalSales) * 100)
+                          .toStringAsFixed(1),
+                    )
+                  : l10n.noSalesYet,
+            ),
+            V2KpiCard(
+              title: l10n.udharOutstanding,
+              value: formatMoney(summary.udhaarOwed),
+              compact: !isWide,
+              icon: Icons.account_balance_wallet_outlined,
+              tone: V2Tone.warning,
+              subtitle: l10n.udhaarOwedSubtitle(customers.length),
+              onTap: () => context.go('/udhaar'),
+            ),
+            V2KpiCard(
+              title: l10n.lowStock,
+              value: l10n.lowItemsCount(summary.lowStockCount),
+              compact: !isWide,
+              icon: Icons.error_outline,
+              tone: V2Tone.danger,
+              subtitle: l10n.lowStockSummary(summary.lowStockCount),
+              onTap: () => context.push('/stock?lowStock=1'),
+            ),
+          ];
+
+          final header = V2PageHeader(
+            title: l10n.brandDashboardTitle,
+            subtitle: isWide ? dateLong : dateShort,
+            actions: [
+              V2Chip(
+                label: l10n.liveLabel,
+                outlined: true,
+                leading: const V2LiveDot(),
+              ),
+              V2Button(
+                label: l10n.addStockButton,
+                icon: Icons.add,
+                small: !isWide,
+                onPressed: () => context.push('/stock/new'),
+              ),
+              V2Button(
+                label: l10n.newSaleButton,
+                icon: Icons.shopping_cart_outlined,
+                variant: V2ButtonVariant.primary,
+                small: !isWide,
+                onPressed: () => showNewSaleDialog(context),
+              ),
+            ],
+          );
+
+          if (!isWide) {
+            return ListView(
+              padding: const EdgeInsets.all(12),
               children: [
-                Expanded(
-                  child: Text(
-                    l10n.liveActivity,
-                    style: wide
-                        ? context.texts.titleLarge
-                        : context.texts.titleMedium,
-                  ),
+                header,
+                const SizedBox(height: 10),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const spacing = 8.0;
+                    final w = (constraints.maxWidth - spacing) / 2;
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: [
+                        for (final k in kpis) SizedBox(width: w, child: k),
+                      ],
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () => context.go('/sales'),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 4,
-                    ),
-                    child: Text(
-                      l10n.viewAllSales,
-                      style: context.texts.labelMedium?.copyWith(
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 10),
+                _LiveSalesCard(entries: feed, storage: storage, compact: true),
+                const SizedBox(height: 10),
+                _DueSoonCard(customers: dueSoon, compact: true),
+                const SizedBox(height: 10),
+                _LowStockCard(products: lowProducts, compact: true),
+                const SizedBox(height: 10),
+                _LeaderboardCard(employees: summary.byEmployee),
               ],
-            ),
-          ),
-          const Divider(height: 1),
-          if (feed.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(ShopTokens.xl),
-              child: Text(
-                l10n.noActivityYet,
-                style: context.texts.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            )
-          else
-            for (var i = 0; i < feed.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              _FeedRow(
-                entry: feed[i],
-                thumbUrl: thumbUrl(feed[i].lines.firstOrNull?.thumbPath),
-                compact: compact,
-                wide: wide,
-              ),
-            ],
-        ],
-      ),
-    );
-  }
-}
+            );
+          }
 
-class _FeedRow extends StatelessWidget {
-  const _FeedRow({
-    required this.entry,
-    required this.thumbUrl,
-    required this.compact,
-    required this.wide,
-  });
-
-  final ActivityEntry entry;
-  final String? thumbUrl;
-  final bool compact;
-  final bool wide;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-
-    final names = entry.lines.map((l) {
-      final qty = l.qty > 1 ? ' (×${l.qty})' : '';
-      return '${l.productName}$qty';
-    }).toList();
-    final title = names.isEmpty
-        ? l10n.saleLabel
-        : names.take(2).join(' + ') +
-              (names.length > 2 ? ' +${names.length - 2}' : '');
-
-    final customer = saleCustomerName(
-      customerName: entry.customerName,
-      unknownLabel: l10n.unknownCustomerLabel,
-    );
-    final meta = compact
-        ? [
-            if (entry.paymentMethodName.isNotEmpty) entry.paymentMethodName,
-            customer,
-            if (entry.employeeName.isNotEmpty) entry.employeeName,
-            formatShopTime(entry.createdAt),
-          ].join(' · ')
-        : [
-            if (entry.paymentMethodName.isNotEmpty) entry.paymentMethodName,
-            customer,
-            l10n.itemsCount(entry.itemCount),
-            if (entry.employeeName.isNotEmpty) entry.employeeName,
-            formatShopTime(entry.createdAt),
-          ].join(' · ');
-
-    final thumbSize = compact ? 40.0 : 56.0;
-
-    return InkWell(
-      onTap: () => context.push('/sales/${entry.id}'),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 12 : ShopTokens.xl,
-          vertical: compact ? 10 : ShopTokens.lg,
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(
-                compact ? ShopTokens.radiusControl : ShopTokens.radiusControl,
-              ),
-              child: Container(
-                width: thumbSize,
-                height: thumbSize,
-                decoration: BoxDecoration(
-                  border: Border.all(color: colors.outlineVariant),
-                  borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
-                ),
-                child: ProductImage(url: thumbUrl, iconSize: compact ? 18 : 22),
-              ),
-            ),
-            SizedBox(width: compact ? 10 : ShopTokens.lg),
-            Expanded(
-              child: Column(
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              header,
+              const SizedBox(height: 16),
+              V2KpiGrid(desktopColumns: 4, firstFlex: 1, children: kpis),
+              const SizedBox(height: 16),
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.texts.titleMedium?.copyWith(
-                      decoration: entry.voided
-                          ? TextDecoration.lineThrough
-                          : null,
-                      color: entry.voided
-                          ? colors.onSurfaceVariant
-                          : colors.onSurface,
+                  Expanded(
+                    flex: 8,
+                    child: _LiveSalesCard(
+                      entries: feed,
+                      storage: storage,
+                      compact: false,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Wrap(
-                    spacing: ShopTokens.sm,
-                    runSpacing: ShopTokens.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 4,
+                    child: Column(
+                      children: [
+                        _DueSoonCard(customers: dueSoon, compact: false),
+                        const SizedBox(height: 16),
+                        _LowStockCard(products: lowProducts, compact: false),
+                        const SizedBox(height: 16),
+                        _LeaderboardCard(employees: summary.byEmployee),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _LiveSalesCard extends StatelessWidget {
+  const _LiveSalesCard({
+    required this.entries,
+    required this.storage,
+    required this.compact,
+  });
+
+  final List<ActivityEntry> entries;
+  final ProductImageStorage storage;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final visible = entries.take(compact ? 4 : 6).toList();
+
+    final header = Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, compact ? 8 : 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.liveSalesTitle,
+                  style: compact
+                      ? context.texts.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        )
+                      : context.texts.headlineMedium,
+                ),
+                if (!compact)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      l10n.liveSalesSubtitle,
+                      style: context.texts.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          V2Link(label: l10n.viewAllLabel, onTap: () => context.go('/sales')),
+        ],
+      ),
+    );
+
+    if (visible.isEmpty) {
+      return V2Card(
+        padding: EdgeInsets.zero,
+        clip: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+              child: Text(
+                l10n.noActivityYet,
+                style: context.texts.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (compact) {
+      return V2Card(
+        padding: EdgeInsets.zero,
+        clip: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            for (final e in visible) ...[
+              Divider(height: 1, color: colors.outlineVariant),
+              InkWell(
+                onTap: () => context.push('/sales/${e.id}'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Row(
                     children: [
-                      if (entry.soldBelowPrice)
-                        StatusBadge(
-                          label: l10n.soldBelowPrice,
-                          tone: StatusTone.warning,
+                      V2Thumb(
+                        url: storage.publicUrl(
+                          e.lines.isNotEmpty ? e.lines.first.thumbPath : null,
                         ),
-                      if (entry.voided)
-                        StatusBadge(
-                          label: l10n.moveSaleVoid,
-                          tone: StatusTone.danger,
+                        size: 32,
+                        icon: e.lines.isNotEmpty && e.lines.first.isUnit
+                            ? Icons.smartphone
+                            : Icons.build_outlined,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              e.lines.isEmpty
+                                  ? l10n.saleLabel
+                                  : _itemTitle(e.lines),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.texts.labelLarge,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              e.employeeName.trim().isEmpty
+                                  ? l10n.employeeLabel
+                                  : e.employeeName.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.texts.labelMedium?.copyWith(
+                                fontSize: 11,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          _PaymentIcon(
-                            name: entry.paymentMethodName,
-                            size: compact ? 14 : 16,
-                            bare: true,
-                          ),
-                          const SizedBox(width: 4),
                           Text(
-                            meta,
-                            style: context.texts.labelSmall?.copyWith(
+                            formatMoney(e.total),
+                            style: context.texts.labelLarge?.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            e.paymentMethodName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.texts.labelMedium?.copyWith(
+                              fontSize: 11,
                               color: colors.onSurfaceVariant,
                             ),
                           ),
@@ -832,163 +370,493 @@ class _FeedRow extends StatelessWidget {
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
-            SizedBox(width: compact ? 4 : ShopTokens.md),
-            Text(
-              formatMoney(entry.total),
-              style: ShopTheme.mono(
-                context,
-                size: compact ? 13 : 15,
-                weight: FontWeight.w500,
-                color: entry.voided ? colors.onSurfaceVariant : null,
+            ],
+            if (entries.length > visible.length)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: V2Link(
+                  label: l10n.viewAllWithCount(entries.length),
+                  onTap: () => context.go('/sales'),
+                ),
               ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              size: compact ? 18 : 20,
-              color: colors.onSurfaceVariant,
-            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Below price label is localized in ARB `soldBelowPrice`, kept inline here
-/// via the shared status badge text passed from callers when needed.
-class _PaymentIcon extends StatelessWidget {
-  const _PaymentIcon({required this.name, this.size = 20, this.bare = false});
-
-  final String name;
-  final double size;
-  final bool bare;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final lower = name.toLowerCase();
-    final IconData icon;
-    if (lower.contains('cash')) {
-      icon = Icons.payments_outlined;
-    } else if (lower.contains('bank')) {
-      icon = Icons.account_balance;
-    } else if (lower.contains('wallet') || lower.contains('udhaar')) {
-      icon = Icons.account_balance_wallet_outlined;
-    } else {
-      icon = Icons.phone_android;
+      );
     }
-    if (bare) {
-      return Icon(icon, size: size, color: colors.primary);
-    }
-    return Container(
-      width: 20,
-      height: 20,
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Icon(icon, size: 13, color: colors.primary),
-    );
-  }
-}
 
-class _SplitCard extends StatelessWidget {
-  const _SplitCard({
-    required this.title,
-    required this.trailing,
-    required this.rows,
-  });
-
-  final String title;
-  final String trailing;
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(ShopTokens.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+    return V2Card(
+      padding: EdgeInsets.zero,
+      clip: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          V2TableScroll(
+            minWidth: 560,
+            child: Column(
               children: [
-                Expanded(child: Text(title, style: context.texts.titleMedium)),
-                const SizedBox(width: ShopTokens.sm),
-                Text(
-                  trailing,
-                  style: context.texts.labelSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
+                Container(
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerLow,
+                    border: Border.symmetric(
+                      horizontal: BorderSide(color: colors.outlineVariant),
+                    ),
                   ),
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 8),
+                      V2Th(l10n.colEmployee, width: 110),
+                      V2Th(l10n.colItem),
+                      V2Th(l10n.colSold, width: 96, align: TextAlign.right),
+                      V2Th(l10n.colPayment, width: 100),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+                ),
+                for (final e in visible) ...[
+                  Divider(height: 1, color: colors.outlineVariant),
+                  InkWell(
+                    onTap: () => context.push('/sales/${e.id}'),
+                    hoverColor: colors.surfaceContainerLow,
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 8),
+                        V2Td(
+                          V2CellText(
+                            e.employeeName.trim().isEmpty
+                                ? l10n.employeeLabel
+                                : e.employeeName,
+                            maxLines: 1,
+                          ),
+                          width: 110,
+                        ),
+                        V2Td(
+                          Row(
+                            children: [
+                              V2Thumb(
+                                url: storage.publicUrl(
+                                  e.lines.isNotEmpty
+                                      ? e.lines.first.thumbPath
+                                      : null,
+                                ),
+                                size: 32,
+                                icon: e.lines.isNotEmpty && e.lines.first.isUnit
+                                    ? Icons.smartphone
+                                    : Icons.build_outlined,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      e.lines.isEmpty
+                                          ? l10n.saleLabel
+                                          : _itemTitle(e.lines),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.texts.labelLarge,
+                                    ),
+                                    Text(
+                                      e.customerName?.trim().isNotEmpty == true
+                                          ? e.customerName!.trim()
+                                          : l10n.itemsCount(e.itemCount),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.texts.labelMedium
+                                          ?.copyWith(
+                                            fontSize: 11,
+                                            color: colors.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        V2Td(
+                          V2CellText(
+                            formatMoney(e.total),
+                            align: TextAlign.right,
+                            bold: true,
+                          ),
+                          width: 96,
+                          align: TextAlign.right,
+                        ),
+                        V2Td(
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: V2PayBadge(name: e.paymentMethodName),
+                          ),
+                          width: 100,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (entries.length > visible.length)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: V2Link(
+                  label: l10n.viewAllWithCount(entries.length),
+                  onTap: () => context.go('/sales'),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _itemTitle(List<SaleLine> lines) {
+    final first = lines.first;
+    if (lines.length == 1) return first.productName;
+    final more = lines.length - 1;
+    final qty = lines.fold<int>(0, (s, l) => s + l.qty);
+    return '${first.productName} +$more · $qty';
+  }
+}
+
+class _DueSoonCard extends StatelessWidget {
+  const _DueSoonCard({required this.customers, required this.compact});
+
+  final List<UdhaarCustomer> customers;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final today = shopToday();
+    final soon = customers
+        .where((c) {
+          final due = c.effectiveDueDate;
+          if (due == null) return false;
+          return daysBetweenDateOnly(due, today) <= 7;
+        })
+        .take(compact ? 3 : 4)
+        .toList();
+
+    return V2Card(
+      padding: EdgeInsets.zero,
+      clip: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              compact ? 10 : 16,
+              16,
+              compact ? 6 : 10,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.udharDueSoon,
+                    style: compact
+                        ? context.texts.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          )
+                        : context.texts.headlineMedium,
+                  ),
+                ),
+                V2Link(
+                  label: l10n.viewAllWithCount(customers.length),
+                  onTap: () => context.go('/udhaar'),
                 ),
               ],
             ),
-            const SizedBox(height: ShopTokens.sm),
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) const SizedBox(height: ShopTokens.sm),
-              rows[i],
+          ),
+          if (soon.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(
+                l10n.noUdharDue,
+                style: context.texts.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            )
+          else
+            for (final c in soon) ...[
+              Divider(height: 1, color: colors.outlineVariant),
+              InkWell(
+                onTap: () => context.push('/udhaar/${c.id}'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              c.name.trim().isEmpty
+                                  ? l10n.customerUnknown
+                                  : c.name.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.texts.labelLarge,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _dueText(l10n, c.effectiveDueDate, today),
+                              style: context.texts.labelMedium?.copyWith(
+                                fontSize: 11,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            formatMoney(c.balance),
+                            style: context.texts.labelLarge?.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          V2Button(
+                            label: l10n.collectButton,
+                            small: true,
+                            onPressed: () => context.push('/udhaar/${c.id}'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
-          ],
-        ),
+        ],
+      ),
+    );
+  }
+
+  static String _dueText(AppLocalizations l10n, DateTime? due, DateTime today) {
+    if (due == null) return l10n.noDueDateLabel;
+    final diff = daysBetweenDateOnly(due, today);
+    if (diff < 0) return l10n.daysOverdueLabel(-diff);
+    if (diff == 0) return l10n.dueTodayShort;
+    if (diff == 1) return l10n.dueTomorrowLabel;
+    if (diff <= 7) return l10n.dueInDaysLabel(diff);
+    return formatDateOnly(due);
+  }
+}
+
+class _LowStockCard extends StatelessWidget {
+  const _LowStockCard({required this.products, required this.compact});
+
+  final List<Product> products;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final storage = ProviderScope.containerOf(
+      context,
+    ).read(productImageStorageProvider);
+    final visible = products.take(compact ? 3 : 4).toList();
+
+    return V2Card(
+      padding: EdgeInsets.zero,
+      clip: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              compact ? 10 : 16,
+              16,
+              compact ? 6 : 10,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.lowStock,
+                    style: compact
+                        ? context.texts.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          )
+                        : context.texts.headlineMedium,
+                  ),
+                ),
+                V2Link(
+                  label: l10n.viewAllWithCount(products.length),
+                  onTap: () => context.push('/stock?lowStock=1'),
+                ),
+              ],
+            ),
+          ),
+          if (visible.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(
+                l10n.noLowStock,
+                style: context.texts.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            )
+          else
+            for (final p in visible) ...[
+              Divider(height: 1, color: colors.outlineVariant),
+              InkWell(
+                onTap: () => context.push('/stock/product/${p.id}'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      V2Thumb(
+                        url: storage.publicUrl(p.thumbPath),
+                        size: 32,
+                        icon: p.isUnit
+                            ? Icons.smartphone
+                            : Icons.build_outlined,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.texts.labelLarge,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              p.isOutOfStock
+                                  ? l10n.outOfStock
+                                  : l10n.leftCount(p.qty),
+                              style: context.texts.labelMedium?.copyWith(
+                                fontSize: 11,
+                                color: p.isOutOfStock
+                                    ? colors.error
+                                    : colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      V2Button(
+                        label: l10n.lowStockRestock,
+                        small: true,
+                        onPressed: () => context.push('/stock/product/${p.id}'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+        ],
       ),
     );
   }
 }
 
-class _SplitBar extends StatelessWidget {
-  const _SplitBar({
-    required this.label,
-    required this.amount,
-    required this.fraction,
-    this.leading,
-  });
+class _LeaderboardCard extends StatelessWidget {
+  const _LeaderboardCard({required this.employees});
 
-  final String label;
-  final double amount;
-  final double fraction;
-  final Widget? leading;
+  final List<EmployeeSplit> employees;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final pct = fraction.isFinite ? fraction.clamp(0.0, 1.0) : 0.0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 8)],
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.texts.labelMedium,
-              ),
-            ),
-            const SizedBox(width: ShopTokens.sm),
+    final sorted = [...employees]..sort((a, b) => b.total.compareTo(a.total));
+    final max = sorted.isEmpty
+        ? 0.0
+        : sorted.first.total.clamp(1, double.infinity).toDouble();
+
+    return V2Card(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.employeeLeaderboard, style: context.texts.headlineMedium),
+          const SizedBox(height: 12),
+          if (sorted.isEmpty)
             Text(
-              formatMoney(amount),
-              style: ShopTheme.mono(context, size: 13, weight: FontWeight.w500),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(ShopTokens.radiusPill),
-          child: LinearProgressIndicator(
-            value: pct,
-            minHeight: 4,
-            backgroundColor: colors.surfaceContainerHigh,
-            valueColor: AlwaysStoppedAnimation(colors.primary),
-          ),
-        ),
-      ],
+              l10n.noSalesTodayShort,
+              style: context.texts.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            )
+          else
+            for (var i = 0; i < sorted.length && i < 5; i++) ...[
+              if (i > 0) const SizedBox(height: 12),
+              Row(
+                children: [
+                  V2Avatar(name: sorted[i].fullName, size: 28, primary: i == 0),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                sorted[i].fullName.trim().isEmpty
+                                    ? l10n.employeeLabel
+                                    : sorted[i].fullName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.texts.labelLarge,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              formatMoney(sorted[i].total),
+                              style: context.texts.labelMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        V2ProgressBar(value: sorted[i].total / max),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+        ],
+      ),
     );
   }
 }

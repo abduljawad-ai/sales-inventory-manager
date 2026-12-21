@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/filter_pill.dart';
+import '../../shared/widgets/v2_ui.dart';
 import '../customers/customer_picker_dialog.dart';
 import '../phones/phone_providers.dart';
 
@@ -114,6 +116,7 @@ class _BuybackDialogState extends ConsumerState<_BuybackDialog> {
   }
 
   void _submit() {
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final raw = _cost.text.trim().replaceAll(',', '');
     if (raw.isEmpty) {
@@ -191,10 +194,8 @@ class _BuybackDialogState extends ConsumerState<_BuybackDialog> {
                     ),
                     const SizedBox(height: ShopTokens.xs),
                     historyAsync.when(
-                      loading: () => Text(
-                        l10n.loading,
-                        style: context.texts.labelSmall,
-                      ),
+                      loading: () =>
+                          Text(l10n.loading, style: context.texts.labelSmall),
                       error: (_, _) => Text(
                         l10n.phoneHistoryNoEvents,
                         style: context.texts.labelSmall,
@@ -225,18 +226,14 @@ class _BuybackDialogState extends ConsumerState<_BuybackDialog> {
                                     const SizedBox(width: ShopTokens.sm),
                                     Text(
                                       formatMoney(e.amount),
-                                      style: ShopTheme.mono(
-                                        context,
-                                        size: 12,
-                                      ),
+                                      style: ShopTheme.mono(context, size: 12),
                                     ),
                                     const SizedBox(width: ShopTokens.sm),
                                     Text(
                                       formatDateOnly(e.date),
-                                      style: context.texts.labelSmall
-                                          ?.copyWith(
-                                            color: colors.onSurfaceVariant,
-                                          ),
+                                      style: context.texts.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -266,13 +263,11 @@ class _BuybackDialogState extends ConsumerState<_BuybackDialog> {
                       style: context.texts.bodyMedium,
                     ),
                   ),
-                  TextButton(
-                    onPressed: _pickSeller,
-                    child: Text(
-                      _sellerCustomerId == null
-                          ? l10n.customerPickButton
-                          : l10n.saleCustomerPickerChange,
-                    ),
+                  V2Link(
+                    label: _sellerCustomerId == null
+                        ? l10n.customerPickButton
+                        : l10n.saleCustomerPickerChange,
+                    onTap: _pickSeller,
                   ),
                 ],
               ),
@@ -331,14 +326,19 @@ class _BuybackDialogState extends ConsumerState<_BuybackDialog> {
           ),
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       actions: [
-        TextButton(
+        V2Button(
+          label: l10n.cancelButton,
+          variant: V2ButtonVariant.ghost,
+          small: true,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancelButton),
         ),
-        FilledButton(
+        V2Button(
+          label: l10n.buybackButton,
+          variant: V2ButtonVariant.primary,
+          small: true,
           onPressed: _submit,
-          child: Text(l10n.buybackButton),
         ),
       ],
     );

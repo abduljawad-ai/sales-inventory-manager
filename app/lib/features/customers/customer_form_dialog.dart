@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors.dart';
+import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/v2_ui.dart';
 import 'customer_providers.dart';
 
 /// Opens the admin customer create/edit dialog. Returns the saved customer
@@ -25,7 +28,8 @@ class _CustomerFormDialog extends ConsumerStatefulWidget {
   final CustomerRecord? existing;
 
   @override
-  ConsumerState<_CustomerFormDialog> createState() => _CustomerFormDialogState();
+  ConsumerState<_CustomerFormDialog> createState() =>
+      _CustomerFormDialogState();
 }
 
 class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
@@ -53,7 +57,9 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
     _email = TextEditingController(text: c?.email ?? '');
     _notes = TextEditingController(text: c?.notes ?? '');
     _opening = TextEditingController(
-      text: c != null && c.openingBalance != 0 ? _numText(c.openingBalance) : '',
+      text: c != null && c.openingBalance != 0
+          ? _numText(c.openingBalance)
+          : '',
     );
   }
 
@@ -76,6 +82,7 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
 
   Future<void> _save() async {
     if (_busy) return;
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final name = _name.text.trim();
     if (name.isEmpty) {
@@ -97,9 +104,10 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
       opening = parsed;
     }
 
+    final cnic = normalizeCnic(_cnic.text);
     final fields = <String, dynamic>{
       'name': name,
-      'cnic': _cnic.text.trim(),
+      'cnic': cnic,
       'phone': _phone.text.trim(),
       'address': _address.text.trim(),
       'email': _email.text.trim(),
@@ -129,13 +137,14 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
         id: id,
         name: name,
         phone: fields['phone'] as String?,
+        cnic: cnic.isEmpty ? null : cnic,
       );
       Navigator.of(context).pop(item);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = friendlyError(e, l10n);
+        _error = setupError(e, l10n);
       });
     }
   }
@@ -166,9 +175,7 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: '${l10n.nameLabel} *',
-                ),
+                decoration: InputDecoration(labelText: '${l10n.nameLabel} *'),
               ),
               const SizedBox(height: ShopTokens.md),
               TextField(
@@ -218,7 +225,9 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
               TextField(
                 controller: _opening,
                 enabled: !_busy,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   labelText: l10n.customerOpeningBalanceLabel,
                   prefixText: 'Rs ',
@@ -230,7 +239,9 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
                   padding: const EdgeInsets.all(ShopTokens.md),
                   decoration: BoxDecoration(
                     color: colors.errorContainer,
-                    borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
+                    borderRadius: BorderRadius.circular(
+                      ShopTokens.radiusControl,
+                    ),
                   ),
                   child: Text(
                     _error!,
@@ -244,14 +255,19 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
           ),
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       actions: [
-        TextButton(
+        V2Button(
+          label: l10n.cancelButton,
+          variant: V2ButtonVariant.ghost,
+          small: true,
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.cancelButton),
         ),
-        FilledButton(
+        V2Button(
+          label: _busy ? l10n.savingLabel : l10n.saveButton,
+          variant: V2ButtonVariant.primary,
+          small: true,
           onPressed: _busy ? null : _save,
-          child: Text(_busy ? l10n.savingLabel : l10n.saveButton),
         ),
       ],
     );

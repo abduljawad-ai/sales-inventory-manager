@@ -60,8 +60,19 @@ class ShopStockApp extends ConsumerWidget {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
-        builder: (context, child) => AppConnectivityFrame(
-          child: child ?? const SizedBox.shrink(),
+        builder: (context, child) => ListenableBuilder(
+          listenable: router.routerDelegate,
+          builder: (context, _) {
+            final path = router.routerDelegate.currentConfiguration.uri.path;
+            final width = MediaQuery.sizeOf(context).width;
+            final scale = path == '/login' ? 0.85 : (width >= 1024 ? 1.2 : 1.0);
+            return UiZoom(
+              scale: scale,
+              child: AppConnectivityFrame(
+                child: child ?? const SizedBox.shrink(),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -108,6 +119,48 @@ class _SetupMissingApp extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Scales the whole UI like browser zoom (Ctrl +/-): the app lays out in a
+/// virtual viewport of `size / scale` and is then painted at `scale`.
+class UiZoom extends StatelessWidget {
+  const UiZoom({super.key, required this.scale, required this.child});
+
+  final double scale;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (scale == 1) return child;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth / scale;
+        final height = constraints.maxHeight / scale;
+        final media = MediaQuery.of(context);
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: width,
+            maxWidth: width,
+            minHeight: height,
+            maxHeight: height,
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: MediaQuery(
+                  data: media.copyWith(size: Size(width, height)),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

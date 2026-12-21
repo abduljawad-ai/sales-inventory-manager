@@ -6,12 +6,11 @@ import '../../core/errors.dart';
 import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/price_text.dart';
-import '../../shared/widgets/status_badge.dart';
-import '../../shared/widgets/theme_toggle_button.dart';
+import '../../shared/widgets/v2_ui.dart';
 import '../auth/auth_providers.dart';
 import '../customers/customer_picker_dialog.dart';
 import '../customers/customer_providers.dart';
@@ -24,11 +23,7 @@ import 'sales_providers.dart';
 /// Detail of one sale. Employees see their own sale read-only; the admin
 /// also sees buying price + profit, who sold it, and can cancel the sale.
 class SaleDetailScreen extends ConsumerWidget {
-  const SaleDetailScreen({
-    super.key,
-    required this.saleId,
-    this.admin = false,
-  });
+  const SaleDetailScreen({super.key, required this.saleId, this.admin = false});
 
   final String saleId;
   final bool admin;
@@ -38,47 +33,57 @@ class SaleDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final detailAsync = ref.watch(saleDetailProvider(saleId));
 
+    void goBack() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(admin ? '/sales' : '/my-sales');
+      }
+    }
+
     return Scaffold(
       backgroundColor: context.colors.surface,
-      body: Column(
-        children: [
-          ContextualHeader(
-            title: l10n.saleDetailTitle,
-            backLabel: l10n.backLabel,
-            onBack: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go(admin ? '/sales' : '/my-sales');
-              }
-            },
-            trailing: const ThemeToggleButton(compact: true),
-          ),
-          Expanded(
-            child: detailAsync.when(
-              loading: () => Center(
-                child: Semantics(
-                  label: l10n.loading,
-                  child: const CircularProgressIndicator(),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: V2PageHeader(
+                leading: Align(
+                  alignment: Alignment.centerLeft,
+                  child: V2Link(label: l10n.backLabel, onTap: goBack),
                 ),
+                title: l10n.saleDetailTitle,
               ),
-              error: (error, _) {
-                final notFound =
-                    error is StateError && error.message == 'sale_not_found';
-                return ErrorState(
-                  title: notFound ? l10n.saleNotFound : l10n.somethingWentWrong,
-                  message: notFound ? null : friendlyError(error, l10n),
-                  onRetry: notFound
-                      ? null
-                      : () => ref.invalidate(saleDetailProvider(saleId)),
-                  retryLabel: l10n.tryAgain,
-                );
-              },
-              data: (sale) =>
-                  SaleDetailBody(sale: sale, admin: admin),
             ),
-          ),
-        ],
+            Expanded(
+              child: detailAsync.when(
+                loading: () => Center(
+                  child: Semantics(
+                    label: l10n.loading,
+                    child: const CircularProgressIndicator(),
+                  ),
+                ),
+                error: (error, _) {
+                  final notFound =
+                      error is StateError && error.message == 'sale_not_found';
+                  return ErrorState(
+                    title: notFound
+                        ? l10n.saleNotFound
+                        : l10n.somethingWentWrong,
+                    message: notFound ? null : friendlyError(error, l10n),
+                    onRetry: notFound
+                        ? null
+                        : () => ref.invalidate(saleDetailProvider(saleId)),
+                    retryLabel: l10n.tryAgain,
+                  );
+                },
+                data: (sale) => SaleDetailBody(sale: sale, admin: admin),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -102,6 +107,7 @@ class SaleDetailBody extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations l10n,
   ) async {
+    if (!requireOnline(context, ref)) return;
     final reason = await showDialog<String>(
       context: context,
       builder: (_) => _CancelSaleDialog(sale: sale),
@@ -117,6 +123,7 @@ class SaleDetailBody extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations l10n,
   ) async {
+    if (!requireOnline(context, ref)) return;
     final isAdmin = ref.read(authProfileProvider)?.isAdmin ?? false;
     final choice = await showCustomerPickerDialog(
       context,
@@ -165,7 +172,7 @@ class SaleDetailBody extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(friendlyError(e, l10n))));
+      ).showSnackBar(SnackBar(content: Text(setupError(e, l10n))));
     }
   }
 
@@ -192,70 +199,83 @@ class SaleDetailBody extends ConsumerWidget {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
+        V2Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    formatShopDateTime(sale.createdAt),
-                    style: embedded
-                        ? context.texts.titleMedium
-                        : context.texts.headlineMedium,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    sale.paymentMethodName,
-                    style: context.texts.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          formatShopDateTime(sale.createdAt),
+                          style: embedded
+                              ? context.texts.titleMedium
+                              : context.texts.titleLarge,
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            V2PayBadge(name: sale.paymentMethodName),
+                            if (admin && sale.soldByName.isNotEmpty) ...[
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  '${l10n.soldByLabel}: ${sale.soldByName}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.texts.labelMedium?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  if (admin && sale.soldByName.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      '${l10n.soldByLabel}: ${sale.soldByName}',
-                      style: context.texts.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                  const SizedBox(width: 8),
+                  if (sale.onCredit || sale.voided)
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (sale.onCredit)
+                          V2Chip(
+                            label: sale.paymentMethodIsInstallment
+                                ? l10n.installmentPanelTitle
+                                : l10n.onUdhaarBadge,
+                            tone: sale.paymentMethodIsInstallment
+                                ? V2Tone.primary
+                                : V2Tone.warning,
+                            dense: true,
+                          ),
+                        if (sale.voided)
+                          V2Chip(
+                            label: l10n.moveSaleVoid,
+                            tone: V2Tone.danger,
+                            dense: true,
+                          ),
+                      ],
                     ),
-                  ],
                 ],
               ),
-            ),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                if (sale.onCredit)
-                  StatusBadge(
-                    label: l10n.onUdhaarBadge,
-                    tone: StatusTone.warning,
-                  ),
-                if (sale.voided)
-                  StatusBadge(
-                    label: l10n.moveSaleVoid,
-                    tone: StatusTone.danger,
-                  ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: ShopTokens.lg),
-        Card(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
+        const SizedBox(height: 12),
+        V2Card(
+          padding: EdgeInsets.zero,
+          clip: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  ShopTokens.lg,
-                  ShopTokens.md,
-                  ShopTokens.lg,
-                  ShopTokens.sm,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                 child: Row(
                   children: [
                     Expanded(
@@ -266,29 +286,29 @@ class SaleDetailBody extends ConsumerWidget {
                     ),
                     Text(
                       l10n.itemsSoldUnits(totalUnits),
-                      style: context.texts.labelSmall,
+                      style: context.texts.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              for (final line in sale.lines)
-                _LineRow(
-                  line: line,
-                  showCosts: showAdminCosts,
-                  admin: admin,
-                ),
-              const Divider(height: 1),
+              Divider(height: 1, color: colors.outlineVariant),
+              for (final line in sale.lines) ...[
+                _LineRow(line: line, showCosts: showAdminCosts, admin: admin),
+                Divider(height: 1, color: colors.outlineVariant),
+              ],
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: ShopTokens.lg,
-                  vertical: ShopTokens.md,
+                  horizontal: 16,
+                  vertical: 12,
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         l10n.totalPaid,
-                        style: context.texts.titleMedium,
+                        style: context.texts.titleSmall,
                       ),
                     ),
                     PriceText(sale.total, size: 18, weight: FontWeight.w700),
@@ -296,18 +316,19 @@ class SaleDetailBody extends ConsumerWidget {
                 ),
               ),
               if (showAdminCosts) ...[
-                const Divider(height: 1),
-                Padding(
+                Divider(height: 1, color: colors.outlineVariant),
+                Container(
+                  color: colors.surfaceContainerLow,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: ShopTokens.lg,
-                    vertical: ShopTokens.md,
+                    horizontal: 16,
+                    vertical: 12,
                   ),
                   child: Row(
                     children: [
                       Expanded(
                         child: Text(
                           l10n.saleTotalProfit,
-                          style: context.texts.titleMedium,
+                          style: context.texts.titleSmall,
                         ),
                       ),
                       Text(
@@ -326,186 +347,184 @@ class SaleDetailBody extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: ShopTokens.md),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(ShopTokens.lg),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(
-                      ShopTokens.radiusControl,
-                    ),
-                  ),
-                  child: Icon(
-                    _paymentIcon(sale.paymentMethodName),
-                    size: 20,
-                    color: colors.primary,
-                  ),
+        const SizedBox(height: 12),
+        V2Card(
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(ShopTokens.radiusControl),
                 ),
-                const SizedBox(width: ShopTokens.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        sale.paymentMethodName,
-                        style: context.texts.titleMedium,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        sale.onCredit
-                            ? l10n.onUdhaarBadge
-                            : l10n.paidAtCounter,
-                        style: context.texts.labelSmall,
-                      ),
-                      if (sale.downPayment > 0) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          '${l10n.downPaymentAtSale}: ${formatMoney(sale.downPayment)}',
-                          style: context.texts.labelSmall,
-                        ),
-                      ],
-                    ],
-                  ),
+                child: Icon(
+                  _paymentIcon(sale.paymentMethodName),
+                  size: 20,
+                  color: colors.primary,
                 ),
-                PriceText(sale.total, size: 15, weight: FontWeight.w600),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: ShopTokens.md),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(ShopTokens.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Text(
-                        l10n.saleCustomerLabel,
-                        style: context.texts.labelSmall,
-                      ),
+                    Text(
+                      sale.paymentMethodName,
+                      style: context.texts.titleSmall,
                     ),
-                    if (sale.hasSavedCustomer)
-                      StatusBadge(
-                        label: l10n.customerSavedBadge,
-                        tone: StatusTone.primary,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  customerLabel,
-                  style: context.texts.bodyLarge?.copyWith(
-                    fontStyle: sale.hasSavedCustomer
-                        ? FontStyle.normal
-                        : FontStyle.italic,
-                  ),
-                ),
-                if (sale.customerPhone?.isNotEmpty == true) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    sale.customerPhone!,
-                    style: context.texts.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                if (sale.nextReminderDate != null) ...[
-                  const SizedBox(height: ShopTokens.sm),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.event_outlined,
-                        size: 16,
+                    const SizedBox(height: 2),
+                    Text(
+                      sale.paymentMethodIsInstallment
+                          ? l10n.installmentPanelTitle
+                          : (sale.onCredit
+                                ? l10n.onUdhaarBadge
+                                : l10n.paidAtCounter),
+                      style: context.texts.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 4),
+                    ),
+                    if (sale.downPayment > 0) ...[
+                      const SizedBox(height: 2),
                       Text(
-                        '${l10n.reminderDateLabel}: ${formatDateOnly(sale.nextReminderDate)}',
-                        style: context.texts.labelSmall,
+                        '${l10n.downPaymentAtSale}: ${formatMoney(sale.downPayment)}',
+                        style: context.texts.labelMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
-                  ),
-                ],
-                if ((sale.reminderNote ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    sale.reminderNote!.trim(),
-                    style: context.texts.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
+                  ],
+                ),
+              ),
+              PriceText(sale.total, size: 15, weight: FontWeight.w600),
+            ],
+          ),
+        ),
+        if (sale.plan != null) ...[
+          const SizedBox(height: 12),
+          _SalePlanCard(plan: sale.plan!, admin: admin),
+        ],
+        const SizedBox(height: 12),
+        V2Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.saleCustomerLabel,
+                      style: context.texts.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
+                  if (sale.hasSavedCustomer)
+                    V2Chip(
+                      label: l10n.customerSavedBadge,
+                      tone: V2Tone.primary,
+                      dense: true,
+                    ),
                 ],
-                if (canEditCustomer ||
-                    (admin && sale.hasSavedCustomer)) ...[
-                  const SizedBox(height: ShopTokens.sm),
-                  Wrap(
-                    spacing: ShopTokens.sm,
-                    runSpacing: ShopTokens.xs,
-                    children: [
-                      if (canEditCustomer)
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              _editCustomer(context, ref, l10n),
-                          icon: const Icon(Icons.edit_outlined, size: 18),
-                          label: Text(l10n.updateSaleButton),
-                        ),
-                      if (admin && sale.hasSavedCustomer) ...[
-                        TextButton.icon(
-                          onPressed: () => context.push(
-                            '/more/customers/${sale.customerId}',
-                          ),
-                          icon: const Icon(Icons.person_outline, size: 18),
-                          label: Text(l10n.viewCustomerProfile),
-                        ),
-                        TextButton.icon(
-                          onPressed: () =>
-                              context.push('/udhaar/${sale.customerId}'),
-                          icon: const Icon(
-                            Icons.account_balance_wallet_outlined,
-                            size: 18,
-                          ),
-                          label: Text(l10n.viewUdhaar),
-                        ),
-                      ],
-                    ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                customerLabel,
+                style: context.texts.titleSmall?.copyWith(
+                  fontStyle: sale.hasSavedCustomer
+                      ? FontStyle.normal
+                      : FontStyle.italic,
+                ),
+              ),
+              if (sale.customerPhone?.isNotEmpty == true) ...[
+                const SizedBox(height: 2),
+                Text(
+                  sale.customerPhone!,
+                  style: context.texts.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
-                ],
+                ),
               ],
-            ),
+              if (sale.nextReminderDate != null) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.event_outlined,
+                      size: 16,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${l10n.reminderDateLabel}: ${formatDateOnly(sale.nextReminderDate)}',
+                      style: context.texts.labelMedium,
+                    ),
+                  ],
+                ),
+              ],
+              if ((sale.reminderNote ?? '').trim().isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  sale.reminderNote!.trim(),
+                  style: context.texts.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (canEditCustomer || (admin && sale.hasSavedCustomer)) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (canEditCustomer)
+                      V2Button(
+                        label: l10n.updateSaleButton,
+                        icon: Icons.edit_outlined,
+                        small: true,
+                        onPressed: () => _editCustomer(context, ref, l10n),
+                      ),
+                    if (admin && sale.hasSavedCustomer) ...[
+                      V2Link(
+                        label: l10n.viewCustomerProfile,
+                        onTap: () =>
+                            context.push('/customers/${sale.customerId}'),
+                      ),
+                      V2Link(
+                        label: l10n.viewUdhaar,
+                        onTap: () => context.push('/udhaar/${sale.customerId}'),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
         if (sale.note?.isNotEmpty == true) ...[
-          const SizedBox(height: ShopTokens.md),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(ShopTokens.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.notesLabel, style: context.texts.labelSmall),
-                  const SizedBox(height: 4),
-                  Text(sale.note!, style: context.texts.bodyLarge),
-                ],
-              ),
+          const SizedBox(height: 12),
+          V2Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.notesLabel,
+                  style: context.texts.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(sale.note!, style: context.texts.bodyMedium),
+              ],
             ),
           ),
         ],
         if (sale.voided) ...[
-          const SizedBox(height: ShopTokens.md),
+          const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(ShopTokens.md),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: colors.errorContainer,
               borderRadius: BorderRadius.circular(ShopTokens.radiusCard),
@@ -518,7 +537,7 @@ class SaleDetailBody extends ConsumerWidget {
                   size: 18,
                   color: colors.onErrorContainer,
                 ),
-                const SizedBox(width: ShopTokens.sm),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,7 +552,7 @@ class SaleDetailBody extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           l10n.cancelledBecause(sale.voidReason!.trim()),
-                          style: context.texts.bodyMedium?.copyWith(
+                          style: context.texts.bodySmall?.copyWith(
                             color: colors.onErrorContainer,
                           ),
                         ),
@@ -546,11 +565,11 @@ class SaleDetailBody extends ConsumerWidget {
           ),
         ],
         if (!admin) ...[
-          const SizedBox(height: ShopTokens.md),
+          const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(ShopTokens.md),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
+              color: colors.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(ShopTokens.radiusCard),
               border: Border.all(color: colors.outlineVariant),
             ),
@@ -558,7 +577,7 @@ class SaleDetailBody extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.info_outline, size: 18, color: shop.success),
-                const SizedBox(width: ShopTokens.sm),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.saleFixNotice,
@@ -573,18 +592,13 @@ class SaleDetailBody extends ConsumerWidget {
           ),
         ],
         if (admin && !sale.voided) ...[
-          const SizedBox(height: ShopTokens.lg),
-          SizedBox(
-            height: ShopTokens.tapTarget,
-            child: OutlinedButton.icon(
-              onPressed: () => _cancelSale(context, ref, l10n),
-              icon: const Icon(Icons.cancel_outlined, size: 18),
-              label: Text(l10n.cancelSaleButton),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: colors.error,
-                side: BorderSide(color: colors.outlineVariant),
-              ),
-            ),
+          const SizedBox(height: 16),
+          V2Button(
+            label: l10n.cancelSaleButton,
+            icon: Icons.cancel_outlined,
+            variant: V2ButtonVariant.danger,
+            expand: true,
+            onPressed: () => _cancelSale(context, ref, l10n),
           ),
         ],
       ],
@@ -592,23 +606,127 @@ class SaleDetailBody extends ConsumerWidget {
 
     if (embedded) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.all(ShopTokens.lg),
+        padding: const EdgeInsets.all(16),
         child: content,
       );
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        ShopTokens.page,
-        ShopTokens.md,
-        ShopTokens.page,
-        ShopTokens.section,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: const BoxConstraints(maxWidth: 720),
           child: content,
         ),
+      ),
+    );
+  }
+}
+
+class _SalePlanCard extends StatelessWidget {
+  const _SalePlanCard({required this.plan, required this.admin});
+
+  final EmiPlan plan;
+  final bool admin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final statusLabel = plan.isCancelled
+        ? l10n.emiCancelledPlan
+        : plan.isFullyPaid
+        ? l10n.emiPlanPaidOff
+        : l10n.emiActivePlan;
+    final statusTone = plan.isCancelled
+        ? V2Tone.neutral
+        : plan.isFullyPaid
+        ? V2Tone.success
+        : V2Tone.primary;
+    return V2Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.emiPlanTitle,
+                  style: context.texts.titleSmall,
+                ),
+              ),
+              V2Chip(label: statusLabel, tone: statusTone, dense: true),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _PlanLine(
+            label: l10n.installmentAdvanceLabel,
+            value: formatMoney(plan.downPayment),
+          ),
+          if ((plan.downPaymentMethodName ?? '').trim().isNotEmpty)
+            _PlanLine(
+              label: l10n.installmentAdvanceMethodLabel,
+              value: plan.downPaymentMethodName!.trim(),
+            ),
+          _PlanLine(
+            label: l10n.emiFinancedLabel,
+            value: formatMoney(plan.financedAmount),
+          ),
+          _PlanLine(
+            label: l10n.installmentMonthsLabel,
+            value: '${plan.months}',
+          ),
+          _PlanLine(
+            label: l10n.emiPaidLabel,
+            value: formatMoney(plan.paidTowardPlan),
+          ),
+          _PlanLine(
+            label: l10n.emiRemainingLabel,
+            value: formatMoney(plan.remainingBalance),
+          ),
+          if (admin) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: V2Button(
+                label: l10n.installmentsOpen,
+                icon: Icons.arrow_forward,
+                small: true,
+                onPressed: () => context.push('/installments/${plan.id}'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PlanLine extends StatelessWidget {
+  const _PlanLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: context.texts.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: ShopTheme.mono(context, size: 13, weight: FontWeight.w600),
+          ),
+        ],
       ),
     );
   }
@@ -636,6 +754,7 @@ class _CancelSaleDialogState extends ConsumerState<_CancelSaleDialog> {
 
   Future<void> _confirm() async {
     if (_busy) return;
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final reason = _reason.text.trim();
     if (reason.isEmpty) {
@@ -656,7 +775,7 @@ class _CancelSaleDialogState extends ConsumerState<_CancelSaleDialog> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = friendlyError(e, l10n);
+        _error = setupError(e, l10n);
       });
     }
   }
@@ -728,9 +847,7 @@ class _CancelSaleDialogState extends ConsumerState<_CancelSaleDialog> {
             foregroundColor: colors.onError,
           ),
           onPressed: _busy || blocked || checking ? null : _confirm,
-          child: Text(
-            _busy ? l10n.savingLabel : l10n.cancelSaleButton,
-          ),
+          child: Text(_busy ? l10n.savingLabel : l10n.cancelSaleButton),
         ),
       ],
     );
@@ -821,7 +938,7 @@ class _LineRow extends StatelessWidget {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       onPressed: () =>
-                          context.push('/more/phones/${line.productId}'),
+                          context.push('/phones/${line.productId}'),
                       icon: const Icon(Icons.history, size: 16),
                       label: Text(l10n.phoneHistoryView),
                     ),

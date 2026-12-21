@@ -1,70 +1,57 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors.dart';
 import '../../core/formatters.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/supabase_provider.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/auth_providers.dart';
 
-const _paymentMethodsCacheKey = 'payment_methods_cache_v1';
+/// Active payment methods shown as chips at checkout. Cached per user on the
+/// device so a sale can still be queued while the internet is down.
+/// Employees never receive or save the Installment method.
+/// Parses payment-method rows for the signed-in role. Employees never see
+/// the Installment method, including from offline cache snapshots.
+List<PaymentMethod> safePaymentMethodsFromRaw(
+  Object? raw, {
+  required bool isAdmin,
+}) {
+  if (raw is! List) return const [];
+  return raw
+      .whereType<Map>()
+      .map((m) => PaymentMethod.fromMap(Map<String, dynamic>.from(m)))
+      .where((m) => isAdmin || !m.isInstallment)
+      .toList();
+}
 
-/// Active payment methods shown as chips at checkout. Cached on the device so
-/// a sale can still be queued while the internet is down.
 final paymentMethodsProvider = FutureProvider<List<PaymentMethod>>((ref) async {
   final client = ref.watch(supabaseProvider);
-  try {
-    final rows = await client
-        .from('payment_methods')
-        .select('id, name, sort_order, is_credit')
-        .eq('active', true)
-        .order('sort_order');
-    final list = (rows as List)
-        .map((r) => PaymentMethod.fromMap(Map<String, dynamic>.from(r as Map)))
-        .toList();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _paymentMethodsCacheKey,
-        jsonEncode([
-          for (final m in list)
-            {
-              'id': m.id,
-              'name': m.name,
-              'sort_order': m.sortOrder,
-              'active': m.active,
-              'is_credit': m.isCredit,
-            },
-        ]),
-      );
-    } catch (_) {
-      // Cache is only a convenience for offline checkout.
-    }
-    return list;
-  } catch (e) {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_paymentMethodsCacheKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List && decoded.isNotEmpty) {
-          return decoded
-              .whereType<Map>()
-              .map(
-                (m) => PaymentMethod.fromMap(Map<String, dynamic>.from(m)),
-              )
-              .toList();
-        }
-      }
-    } catch (_) {}
-    rethrow;
-  }
+  final profile = ref.watch(authProfileProvider);
+  final isAdmin = profile?.isAdmin ?? false;
+
+  final data = await cachedRaw(
+    userId: profile?.id,
+    key: 'payment_methods',
+    fetch: () async {
+      final rows = await client
+          .from('payment_methods')
+          .select('id, name, sort_order, is_credit, is_installment')
+          .eq('active', true)
+          .order('sort_order');
+      final safe = (rows as List)
+          .whereType<Map>()
+          .where((r) => isAdmin || r['is_installment'] != true)
+          .map((r) => Map<String, dynamic>.from(r))
+          .toList();
+      return safe;
+    },
+  );
+  return safePaymentMethodsFromRaw(data, isAdmin: isAdmin);
 });
 
 class CartLine {
@@ -176,6 +163,7 @@ class SalesRepository {
     String? downPaymentMethodId,
     int? emiMonths,
     String? emiFirstDue,
+    List<double>? installmentAmounts,
   }) async {
     final res = await _client.rpc(
       'record_sale',
@@ -193,6 +181,7 @@ class SalesRepository {
         'p_down_payment_method_id': downPaymentMethodId,
         'p_emi_months': emiMonths,
         'p_emi_first_due': emiFirstDue,
+        'p_installment_amounts': installmentAmounts,
       },
     );
     return res as String;
@@ -324,22 +313,29 @@ class MySalesController extends AsyncNotifier<List<SaleSummary>> {
 
   Future<List<SaleSummary>> _fetch(String? userId) async {
     if (userId == null) return const [];
-    final client = ref.read(supabaseProvider);
-    final range = shopDayRange(DateTime.now());
-    final rows = await client
-        .from('sales')
-        .select(
-          'id, created_at, total, voided, customer_name, customer_id, '
-          'on_credit, payment_methods!sales_payment_method_id_fkey(name), '
-          'sale_items(product_name, qty, unit_price, list_price, '
-          'products(id, thumb_path, track_mode, imei))',
-        )
-        .eq('sold_by', userId)
-        .gte('created_at', range.from.toIso8601String())
-        .lt('created_at', range.to.toIso8601String())
-        .order('created_at', ascending: false);
-    return (rows as List)
-        .map((r) => SaleSummary.fromMap(Map<String, dynamic>.from(r as Map)))
+    final raw = await cachedRaw(
+      userId: userId,
+      key: 'my_sales',
+      fetch: () async {
+        final client = ref.read(supabaseProvider);
+        final range = shopDayRange(DateTime.now());
+        return client
+            .from('sales')
+            .select(
+              'id, created_at, total, voided, customer_name, customer_id, '
+              'on_credit, payment_methods!sales_payment_method_id_fkey(name), '
+              'sale_items(product_name, qty, unit_price, list_price, '
+              'products(id, thumb_path, track_mode, imei, imei2))',
+            )
+            .eq('sold_by', userId)
+            .gte('created_at', range.from.toIso8601String())
+            .lt('created_at', range.to.toIso8601String())
+            .order('created_at', ascending: false);
+      },
+    );
+    return (raw as List? ?? const [])
+        .whereType<Map>()
+        .map((r) => SaleSummary.fromMap(Map<String, dynamic>.from(r)))
         .toList();
   }
 
@@ -368,52 +364,61 @@ class MySalesController extends AsyncNotifier<List<SaleSummary>> {
 
 /// Whether cancelling this sale is blocked because its active EMI plan has
 /// taken a down payment or at least one installment payment. Admin only.
-final saleVoidBlockedProvider = FutureProvider.autoDispose
-    .family<bool, String>((ref, saleId) async {
-      final client = ref.watch(supabaseProvider);
-      final plan = await client
-          .from('installment_plans')
-          .select('status, down_payment, installments(paid_amount)')
-          .eq('sale_id', saleId)
-          .maybeSingle();
-      if (plan == null) return false;
-      final map = Map<String, dynamic>.from(plan);
-      if (map['status'] != 'active') return false;
-      if (((map['down_payment'] as num?)?.toDouble() ?? 0) > 0.005) {
-        return true;
-      }
-      final insts = map['installments'];
-      if (insts is List) {
-        for (final item in insts) {
-          if (item is Map &&
-              ((item['paid_amount'] as num?)?.toDouble() ?? 0) > 0.005) {
-            return true;
-          }
+final saleVoidBlockedProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, saleId) async {
+    final client = ref.watch(supabaseProvider);
+    final plan = await client
+        .from('installment_plans')
+        .select('status, down_payment, installments(paid_amount)')
+        .eq('sale_id', saleId)
+        .maybeSingle();
+    if (plan == null) return false;
+    final map = Map<String, dynamic>.from(plan);
+    if (map['status'] != 'active') return false;
+    if (((map['down_payment'] as num?)?.toDouble() ?? 0) > 0.005) {
+      return true;
+    }
+    final insts = map['installments'];
+    if (insts is List) {
+      for (final item in insts) {
+        if (item is Map &&
+            ((item['paid_amount'] as num?)?.toDouble() ?? 0) > 0.005) {
+          return true;
         }
       }
-      return false;
-    });
+    }
+    return false;
+  },
+);
 
 /// Read-only detail for one sale (employee's own sale, enforced by RLS).
-final saleDetailProvider = FutureProvider.autoDispose.family<SaleDetail, String>((
-  ref,
-  id,
-) async {
-  final client = ref.watch(supabaseProvider);
-  final row = await client
-      .from('sales')
-      .select(
-        'id, created_at, total, voided, customer_name, customer_phone, '
-        'customer_id, on_credit, note, void_reason, voided_at, sold_by, '
-        'next_reminder_date, reminder_note, down_payment, '
-        'payment_methods!sales_payment_method_id_fkey(name), '
-        'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
-        'sale_items(product_name, qty, unit_price, list_price, '
-        'sale_item_costs(unit_cost), '
-        'products(id, thumb_path, track_mode, imei))',
-      )
-      .eq('id', id)
-      .maybeSingle();
-  if (row == null) throw StateError('sale_not_found');
-  return SaleDetail.fromMap(Map<String, dynamic>.from(row));
-});
+final saleDetailProvider = FutureProvider.autoDispose
+    .family<SaleDetail, String>((ref, id) async {
+      final client = ref.watch(supabaseProvider);
+      final userId = ref.watch(authProfileProvider)?.id;
+      final raw = await cachedRaw(
+        userId: userId,
+        key: 'sale_detail_$id',
+        fetch: () async {
+          final row = await client
+              .from('sales')
+              .select(
+                'id, created_at, total, voided, customer_name, customer_phone, '
+                'customer_id, on_credit, note, void_reason, voided_at, sold_by, '
+                'next_reminder_date, reminder_note, down_payment, '
+                'payment_methods!sales_payment_method_id_fkey(id, name, is_installment), '
+                'sold_by_profile:profiles!sales_sold_by_fkey(full_name), '
+                'installment_plans(*, payment_methods(name), installments(*)), '
+                'sale_items(product_name, qty, unit_price, list_price, '
+                'sale_item_costs(unit_cost), '
+                'products(id, thumb_path, track_mode, imei, imei2))',
+              )
+              .eq('id', id)
+              .maybeSingle();
+          if (row == null) throw StateError('sale_not_found');
+          return row;
+        },
+      );
+      if (raw is! Map) throw StateError('sale_not_found');
+      return SaleDetail.fromMap(Map<String, dynamic>.from(raw));
+    });

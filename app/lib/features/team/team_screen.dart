@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors.dart';
+import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/page_header.dart';
-import '../../shared/widgets/status_badge.dart';
-import '../../shared/widgets/theme_toggle_button.dart';
+import '../../shared/widgets/v2_ui.dart';
 import '../auth/auth_providers.dart';
 import 'team_providers.dart';
 
-/// Team (admin): add employees, turn access on/off, reset passwords.
+/// Employees (uiv2): staff KPIs and directory with add/disable/reset actions.
 class TeamScreen extends ConsumerWidget {
   const TeamScreen({super.key});
 
@@ -22,16 +21,22 @@ class TeamScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    final isWide = context.isWide;
     final profilesAsync = ref.watch(teamProfilesProvider);
+    final todayStats =
+        ref.watch(teamTodaySalesProvider).value ??
+        const <String, TeamTodayStat>{};
     final myId = ref.watch(authProfileProvider)?.id;
 
     Future<void> refresh() async {
       try {
         await ref.read(teamProfilesProvider.notifier).refresh();
       } catch (_) {}
+      ref.invalidate(teamTodaySalesProvider);
     }
 
     Future<void> setAccess(AppProfile p, bool active) async {
+      if (!requireOnline(context, ref)) return;
       final l10n = AppLocalizations.of(context);
       if (!active) {
         final ok = await showDialog<bool>(
@@ -59,9 +64,7 @@ class TeamScreen extends ConsumerWidget {
       }
       final messenger = ScaffoldMessenger.maybeOf(context);
       try {
-        await ref
-            .read(teamRepositoryProvider)
-            .setActive(p.id, active);
+        await ref.read(teamRepositoryProvider).setActive(p.id, active);
         await refresh();
         messenger?.showSnackBar(
           SnackBar(
@@ -72,241 +75,445 @@ class TeamScreen extends ConsumerWidget {
         );
       } catch (e) {
         messenger?.showSnackBar(
-          SnackBar(content: Text(friendlyError(e, l10n))),
+          SnackBar(content: Text(setupError(e, l10n))),
         );
       }
     }
 
-    Widget body;
     if (!profilesAsync.hasValue) {
       if (profilesAsync.hasError) {
-        body = ErrorState(
+        return ErrorState(
           title: l10n.teamLoadFailed,
           message: friendlyError(profilesAsync.error!, l10n),
           onRetry: refresh,
           retryLabel: l10n.tryAgain,
         );
-      } else {
-        body = Center(
-          child: Semantics(
-            label: l10n.loading,
-            child: const CircularProgressIndicator(),
-          ),
-        );
       }
-    } else {
-      final profiles = profilesAsync.requireValue;
-      final employees = profiles.where((p) => !p.isAdmin).toList();
-      final admins = profiles.where((p) => p.isAdmin).toList();
-      final ordered = [...admins, ...employees];
-      body = RefreshIndicator(
-        onRefresh: refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            ShopTokens.md,
-            ShopTokens.md,
-            ShopTokens.md,
-            ShopTokens.section,
-          ),
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 860),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: ShopTokens.tapTarget,
-                      child: FilledButton.icon(
-                        onPressed: () => showDialog<void>(
-                          context: context,
-                          builder: (_) => const _AddEmployeeDialog(),
-                        ),
-                        icon: const Icon(Icons.person_add_alt_1, size: 20),
-                        label: Text(l10n.addEmployee),
-                      ),
-                    ),
-                    const SizedBox(height: ShopTokens.lg),
-                    if (ordered.isEmpty)
-                      Text(
-                        l10n.noEmployeesYet,
-                        style: context.texts.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      )
-                    else
-                      Card(
-                        margin: EdgeInsets.zero,
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < ordered.length; i++) ...[
-                              if (i > 0) const Divider(height: 1),
-                              _ProfileRow(
-                                profile: ordered[i],
-                                isSelf: ordered[i].id == myId,
-                                onResetPassword: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) => _ResetPasswordDialog(
-                                    profile: ordered[i],
-                                  ),
-                                ),
-                                onSetAccess: (active) =>
-                                    setAccess(ordered[i], active),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+      return Center(
+        child: Semantics(
+          label: l10n.loading,
+          child: const CircularProgressIndicator(),
         ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      body: Column(
-        children: [
-          ContextualHeader(
-            title: l10n.teamTitle,
-            backLabel: l10n.backLabel,
-            onBack: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/more');
-              }
-            },
-            trailing: const ThemeToggleButton(compact: true),
+    final profiles = profilesAsync.requireValue;
+    final ordered = [
+      ...profiles.where((p) => p.isAdmin),
+      ...profiles.where((p) => !p.isAdmin),
+    ];
+    final staff = profiles.where((p) => !p.isAdmin).toList();
+    final activeStaff = staff.where((p) => p.active).length;
+    final totalItems = staff.fold<int>(
+      0,
+      (sum, p) => sum + (todayStats[p.id]?.items ?? 0),
+    );
+    final totalSales = staff.fold<double>(
+      0,
+      (sum, p) => sum + (todayStats[p.id]?.total ?? 0),
+    );
+    final totalOrders = staff.fold<int>(
+      0,
+      (sum, p) => sum + (todayStats[p.id]?.orders ?? 0),
+    );
+    AppProfile? top;
+    var topTotal = -1.0;
+    for (final p in profiles) {
+      final total = todayStats[p.id]?.total ?? 0;
+      if (total > topTotal) {
+        topTotal = total;
+        top = p;
+      }
+    }
+    final hasTop = top != null && topTotal > 0;
+    final avg = staff.isEmpty ? 0.0 : totalSales / staff.length;
+    final topItems = hasTop ? (todayStats[top.id]?.items ?? 0) : 0;
+
+    final header = V2PageHeader(
+      title: l10n.navEmployees,
+      subtitle: l10n.employeesSubtitle,
+      actions: [
+        V2Button(
+          label: l10n.addStaffButton,
+          icon: Icons.person_add_alt_1,
+          variant: V2ButtonVariant.primary,
+          small: !isWide,
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => const _AddEmployeeDialog(),
           ),
-          Expanded(child: body),
+        ),
+      ],
+    );
+
+    final kpis = <Widget>[
+      V2KpiCard(
+        title: l10n.activeStaff,
+        value: '$activeStaff',
+        brand: true,
+        compact: !isWide,
+        icon: Icons.group_outlined,
+        footer: Text(l10n.registeredAccounts(profiles.length)),
+      ),
+      V2KpiCard(
+        title: l10n.topPerformer,
+        value: hasTop ? top.fullName : '—',
+        compact: !isWide,
+        icon: Icons.emoji_events_outlined,
+        tone: V2Tone.success,
+        footer: Text(
+          hasTop
+              ? l10n.topPerformerSummary(formatMoney(topTotal), topItems)
+              : l10n.noTopPerformer,
+        ),
+      ),
+      V2KpiCard(
+        title: l10n.totalItemsSold,
+        value: l10n.unitsCountShort(totalItems),
+        compact: !isWide,
+        icon: Icons.inventory_2_outlined,
+        tone: V2Tone.primary,
+        footer: Text(l10n.salesCount(totalOrders)),
+      ),
+      V2KpiCard(
+        title: l10n.avgPerStaff,
+        value: formatMoney(avg),
+        compact: !isWide,
+        icon: Icons.insights_outlined,
+        tone: V2Tone.warning,
+        footer: Text(l10n.dailySalesAverage),
+      ),
+    ];
+
+    Widget manageButton(AppProfile p) {
+      return PopupMenuButton<String>(
+        tooltip: l10n.manageButton,
+        color: colors.surfaceContainerLowest,
+        onSelected: (value) {
+          if (value == 'reset') {
+            showDialog<void>(
+              context: context,
+              builder: (_) => _ResetPasswordDialog(profile: p),
+            );
+          } else if (value == 'toggle') {
+            setAccess(p, !p.active);
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem<String>(
+            value: 'reset',
+            height: 36,
+            child: Text(
+              l10n.resetPasswordButton,
+              style: context.texts.bodySmall,
+            ),
+          ),
+          PopupMenuItem<String>(
+            value: 'toggle',
+            height: 36,
+            child: Text(
+              p.active ? l10n.turnOffAccess : l10n.turnOnAccess,
+              style: context.texts.bodySmall?.copyWith(
+                color: p.active ? colors.error : colors.primary,
+              ),
+            ),
+          ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.manageButton,
+                style: context.texts.labelMedium?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(Icons.expand_more, size: 14, color: colors.primary),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final directory = V2Card(
+      padding: EdgeInsets.zero,
+      clip: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              isWide ? 16 : 12,
+              12,
+              isWide ? 16 : 12,
+              12,
+            ),
+            child: Text(l10n.staffDirectory, style: context.texts.titleMedium),
+          ),
+          Divider(height: 1, color: colors.outlineVariant),
+          if (ordered.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                l10n.noEmployeesYet,
+                textAlign: TextAlign.center,
+                style: context.texts.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            )
+          else if (isWide) ...[
+            V2TableScroll(
+              minWidth: 860,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    color: colors.surfaceContainerLow,
+                    child: Row(
+                      children: [
+                        V2Th(l10n.colEmployee, width: 230),
+                        V2Th(l10n.colRole, width: 110),
+                        V2Th(l10n.colTerminal, width: 92),
+                        V2Th(
+                          l10n.colItemsSold,
+                          width: 96,
+                          align: TextAlign.right,
+                        ),
+                        V2Th(
+                          l10n.colTodaysSales,
+                          width: 116,
+                          align: TextAlign.right,
+                        ),
+                        V2Th(l10n.colStatus, width: 96),
+                        V2Th(l10n.colAction, width: 96, align: TextAlign.right),
+                      ],
+                    ),
+                  ),
+                  for (var i = 0; i < ordered.length; i++) ...[
+                    Divider(height: 1, color: colors.outlineVariant),
+                    _StaffRow(
+                      profile: ordered[i],
+                      stat: todayStats[ordered[i].id],
+                      isSelf: ordered[i].id == myId,
+                      manage: ordered[i].isAdmin
+                          ? null
+                          : manageButton(ordered[i]),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ] else
+            for (var i = 0; i < ordered.length; i++) ...[
+              if (i > 0) Divider(height: 1, color: colors.outlineVariant),
+              _StaffMobileRow(
+                profile: ordered[i],
+                stat: todayStats[ordered[i].id],
+                manage: ordered[i].isAdmin ? null : manageButton(ordered[i]),
+              ),
+            ],
+        ],
+      ),
+    );
+
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          isWide ? 16 : 12,
+          isWide ? 16 : 12,
+          isWide ? 16 : 12,
+          isWide ? 16 : 24,
+        ),
+        children: [
+          header,
+          SizedBox(height: isWide ? 16 : 10),
+          V2KpiGrid(desktopColumns: 4, firstFlex: 1, children: kpis),
+          SizedBox(height: isWide ? 16 : 10),
+          directory,
         ],
       ),
     );
   }
 }
 
-class _ProfileRow extends StatelessWidget {
-  const _ProfileRow({
+class _StaffRow extends StatelessWidget {
+  const _StaffRow({
     required this.profile,
+    required this.stat,
     required this.isSelf,
-    required this.onResetPassword,
-    required this.onSetAccess,
+    required this.manage,
   });
 
   final AppProfile profile;
+  final TeamTodayStat? stat;
   final bool isSelf;
-  final VoidCallback onResetPassword;
-  final ValueChanged<bool> onSetAccess;
+  final Widget? manage;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ShopTokens.md,
-        vertical: ShopTokens.md,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              shape: BoxShape.circle,
+          V2Td(
+            Row(
+              children: [
+                V2Avatar(name: profile.fullName, size: 32),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        profile.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.labelLarge,
+                      ),
+                      if (profile.username != null &&
+                          profile.username!.isNotEmpty)
+                        Text(
+                          '@${profile.username}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.texts.labelMedium?.copyWith(
+                            fontSize: 11,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            child: Text(
-              _initials(profile.fullName),
-              style: context.texts.labelMedium?.copyWith(
-                color: colors.onPrimaryContainer,
+            width: 230,
+          ),
+          V2Td(
+            V2CellText(
+              profile.isAdmin ? l10n.ownerLabel : l10n.roleStaffLabel,
+              color: colors.onSurfaceVariant,
+            ),
+            width: 110,
+          ),
+          V2Td(
+            V2CellText(
+              profile.isAdmin ? '—' : 'POS-01',
+              mono: true,
+              color: colors.onSurfaceVariant,
+            ),
+            width: 92,
+          ),
+          V2Td(
+            V2CellText('${stat?.items ?? 0}', align: TextAlign.right),
+            width: 96,
+          ),
+          V2Td(
+            V2CellText(
+              formatMoney(stat?.total ?? 0),
+              align: TextAlign.right,
+              bold: true,
+            ),
+            width: 116,
+          ),
+          V2Td(
+            Align(
+              alignment: Alignment.centerLeft,
+              child: V2Chip(
+                label: profile.active
+                    ? l10n.employeeActiveBadge
+                    : l10n.employeeTurnedOffBadge,
+                tone: profile.active ? V2Tone.success : V2Tone.danger,
+                outlined: false,
+                dense: true,
               ),
             ),
+            width: 96,
           ),
-          const SizedBox(width: ShopTokens.sm),
+          V2Td(
+            Align(
+              alignment: Alignment.centerRight,
+              child: manage ?? const SizedBox.shrink(),
+            ),
+            width: 96,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StaffMobileRow extends StatelessWidget {
+  const _StaffMobileRow({
+    required this.profile,
+    required this.stat,
+    required this.manage,
+  });
+
+  final AppProfile profile;
+  final TeamTodayStat? stat;
+  final Widget? manage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          V2Avatar(name: profile.fullName, size: 36),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  profile.fullName,
-                  style: context.texts.titleMedium,
-                ),
-                const SizedBox(height: 2),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
                   children: [
-                    Text(
-                      profile.username != null &&
-                              profile.username!.isNotEmpty
-                          ? '@${profile.username}'
-                          : (profile.isAdmin
-                                ? l10n.ownerLabel
-                                : l10n.employeeLabel),
-                      style: context.texts.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                    Flexible(
+                      child: Text(
+                        profile.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.labelLarge,
                       ),
                     ),
-                    StatusBadge(
-                      label: profile.isAdmin
-                          ? l10n.ownerLabel
-                          : l10n.employeeLabel,
-                      tone: profile.isAdmin
-                          ? StatusTone.primary
-                          : StatusTone.neutral,
-                    ),
-                    StatusBadge(
+                    const SizedBox(width: 6),
+                    V2Chip(
                       label: profile.active
                           ? l10n.employeeActiveBadge
                           : l10n.employeeTurnedOffBadge,
-                      tone: profile.active
-                          ? StatusTone.success
-                          : StatusTone.danger,
+                      tone: profile.active ? V2Tone.success : V2Tone.danger,
+                      outlined: false,
+                      dense: true,
                     ),
                   ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${profile.isAdmin ? l10n.ownerLabel : l10n.roleStaffLabel} · ${stat?.items ?? 0} ${l10n.colItemsSold.toLowerCase()} · ${formatMoney(stat?.total ?? 0)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.texts.labelMedium?.copyWith(
+                    fontSize: 11,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
-          if (!profile.isAdmin) ...[
-            const SizedBox(width: ShopTokens.xs),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: l10n.resetPasswordButton,
-                  onPressed: onResetPassword,
-                  icon: const Icon(Icons.lock_reset, size: 22),
-                ),
-                TextButton(
-                  onPressed: () => onSetAccess(!profile.active),
-                  style: TextButton.styleFrom(
-                    foregroundColor: profile.active
-                        ? colors.error
-                        : colors.primary,
-                    minimumSize: const Size(0, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  child: Text(
-                    profile.active
-                        ? l10n.turnOffAccess
-                        : l10n.turnOnAccess,
-                    style: context.texts.labelSmall,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          if (manage != null) ...[const SizedBox(width: 8), manage!],
         ],
       ),
     );
@@ -342,6 +549,7 @@ class _AddEmployeeDialogState extends ConsumerState<_AddEmployeeDialog> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final name = _fullName.text.trim();
     final username = _username.text.trim().toLowerCase();
@@ -379,11 +587,7 @@ class _AddEmployeeDialogState extends ConsumerState<_AddEmployeeDialog> {
     try {
       await ref
           .read(teamRepositoryProvider)
-          .addEmployee(
-            fullName: name,
-            username: username,
-            password: password,
-          );
+          .addEmployee(fullName: name, username: username, password: password);
       try {
         await ref.read(teamProfilesProvider.notifier).refresh();
       } catch (_) {}
@@ -502,6 +706,7 @@ class _ResetPasswordDialogState extends ConsumerState<_ResetPasswordDialog> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    if (!requireOnline(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final password = _password.text;
     if (password.isEmpty) {
@@ -593,22 +798,14 @@ String _teamErrorMessage(Object error, AppLocalizations l10n) {
     final raw = (error.details as Map)['error'];
     if (raw is String && raw.trim().isNotEmpty) {
       final msg = raw.trim();
-      if (msg.toLowerCase().contains('already used')) return l10n.nameAlreadyUsed;
+      if (msg.toLowerCase().contains('already used')) {
+        return l10n.nameAlreadyUsed;
+      }
       if (msg.toLowerCase().contains('not allowed')) {
         return l10n.somethingWentWrong;
       }
       return msg;
     }
   }
-  return friendlyError(error, l10n);
-}
-
-String _initials(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return '?';
-  final parts = trimmed.split(RegExp(r'\s+'));
-  if (parts.length >= 2 && parts.last.isNotEmpty) {
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-  return trimmed.substring(0, 1).toUpperCase();
+  return setupError(error, l10n);
 }

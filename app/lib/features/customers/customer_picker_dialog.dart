@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/errors.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../../core/offline_actions.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/v2_ui.dart';
 import '../sales/sale_rules.dart';
 import 'customer_form_dialog.dart';
 import 'customer_providers.dart';
@@ -18,6 +20,7 @@ class CustomerChoice {
     this.customerId,
     this.customerName,
     this.customerPhone,
+    this.customerCnic,
   });
 
   CustomerChoice.saved(CustomerPickerItem item)
@@ -26,18 +29,19 @@ class CustomerChoice {
         customerId: item.id,
         customerName: item.name,
         customerPhone: item.phone,
+        customerCnic: item.cnic,
       );
 
   CustomerChoice.freeText(String name)
     : this._(kind: CustomerChoiceKind.freeText, customerName: name);
 
-  CustomerChoice.unknown()
-    : this._(kind: CustomerChoiceKind.unknown);
+  CustomerChoice.unknown() : this._(kind: CustomerChoiceKind.unknown);
 
   final CustomerChoiceKind kind;
   final String? customerId;
   final String? customerName;
   final String? customerPhone;
+  final String? customerCnic;
 
   bool get isSaved => kind == CustomerChoiceKind.saved;
   bool get isUnknown => kind == CustomerChoiceKind.unknown;
@@ -111,6 +115,7 @@ class _CustomerPickerDialogState extends ConsumerState<_CustomerPickerDialog> {
 
   Future<void> _addCustomer() async {
     if (_adding) return;
+    if (!requireOnline(context, ref)) return;
     setState(() => _adding = true);
     final saved = await showCustomerFormDialog(context);
     if (!mounted) return;
@@ -143,9 +148,10 @@ class _CustomerPickerDialogState extends ConsumerState<_CustomerPickerDialog> {
                 style: context.texts.bodyMedium?.copyWith(color: colors.error),
               ),
               const SizedBox(height: ShopTokens.sm),
-              TextButton(
+              V2Button(
+                label: l10n.tryAgain,
+                small: true,
                 onPressed: () => ref.invalidate(customerPickerProvider),
-                child: Text(l10n.tryAgain),
               ),
             ],
           ),
@@ -164,22 +170,54 @@ class _CustomerPickerDialogState extends ConsumerState<_CustomerPickerDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (allowTyped && typed.isNotEmpty) ...[
-            ListTile(
-              leading: Icon(Icons.edit_outlined, color: colors.primary),
-              title: Text(l10n.customerUseTypedName),
-              subtitle: Text(typed),
-              onTap: () => Navigator.of(
-                context,
-              ).pop(CustomerChoice.freeText(typed)),
+            Material(
+              color: Colors.transparent,
+              child: ListTile(
+                dense: true,
+                leading: Icon(
+                  Icons.edit_outlined,
+                  size: 20,
+                  color: colors.primary,
+                ),
+                title: Text(
+                  l10n.customerUseTypedName,
+                  style: context.texts.labelLarge,
+                ),
+                subtitle: Text(
+                  typed,
+                  style: context.texts.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                onTap: () =>
+                    Navigator.of(context).pop(CustomerChoice.freeText(typed)),
+              ),
             ),
             const Divider(height: 1),
           ],
           if (allowUnknown) ...[
-            ListTile(
-              leading: Icon(Icons.person_off_outlined, color: colors.primary),
-              title: Text(widget.unknownLabel ?? l10n.unknownCustomerLabel),
-              subtitle: Text(widget.unknownHelp ?? l10n.customerUnknownHelp),
-              onTap: () => Navigator.of(context).pop(CustomerChoice.unknown()),
+            Material(
+              color: Colors.transparent,
+              child: ListTile(
+                dense: true,
+                leading: Icon(
+                  Icons.person_off_outlined,
+                  size: 20,
+                  color: colors.primary,
+                ),
+                title: Text(
+                  widget.unknownLabel ?? l10n.unknownCustomerLabel,
+                  style: context.texts.labelLarge,
+                ),
+                subtitle: Text(
+                  widget.unknownHelp ?? l10n.customerUnknownHelp,
+                  style: context.texts.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                onTap: () =>
+                    Navigator.of(context).pop(CustomerChoice.unknown()),
+              ),
             ),
             const Divider(height: 1),
           ],
@@ -197,22 +235,28 @@ class _CustomerPickerDialogState extends ConsumerState<_CustomerPickerDialog> {
             )
           else
             for (final item in matches) ...[
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.onPrimaryContainer,
-                  child: Text(_initial(item.name)),
+              Material(
+                color: Colors.transparent,
+                child: ListTile(
+                  dense: true,
+                  leading: V2Avatar(name: item.name, size: 32),
+                  title: Text(item.name, style: context.texts.labelLarge),
+                  subtitle: (item.phone ?? '').trim().isEmpty
+                      ? null
+                      : Text(
+                          item.phone!.trim(),
+                          style: context.texts.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  onTap: () =>
+                      Navigator.of(context).pop(CustomerChoice.saved(item)),
                 ),
-                title: Text(item.name),
-                subtitle: (item.phone ?? '').trim().isEmpty
-                    ? null
-                    : Text(item.phone!.trim()),
-                trailing: Icon(
-                  Icons.chevron_right,
-                  color: colors.onSurfaceVariant,
-                ),
-                onTap: () =>
-                    Navigator.of(context).pop(CustomerChoice.saved(item)),
               ),
               if (item != matches.last) const Divider(height: 1),
             ],
@@ -228,26 +272,10 @@ class _CustomerPickerDialogState extends ConsumerState<_CustomerPickerDialog> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
+            V2SearchField(
               controller: _search,
               autofocus: true,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                hintText: widget.searchHint ?? l10n.customerSearchOrTypeHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).deleteButtonTooltip,
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _search.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-              ),
+              hint: widget.searchHint ?? l10n.customerSearchOrTypeHint,
               onChanged: (v) => setState(() => _query = v),
               onSubmitted: (v) {
                 final name = v.trim();
@@ -260,39 +288,35 @@ class _CustomerPickerDialogState extends ConsumerState<_CustomerPickerDialog> {
               const SizedBox(height: ShopTokens.sm),
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(
+                child: V2Button(
+                  label: l10n.customerInlineAdd,
+                  icon: _adding ? null : Icons.person_add_alt_1_outlined,
+                  variant: V2ButtonVariant.ghost,
+                  small: true,
                   onPressed: _adding ? null : _addCustomer,
-                  icon: _adding
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.person_add_alt_1_outlined, size: 18),
-                  label: Text(l10n.customerInlineAdd),
                 ),
               ),
+              if (_adding)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: LinearProgressIndicator(minHeight: 2),
+                ),
             ],
             const SizedBox(height: ShopTokens.sm),
             const Divider(height: 1),
-            Expanded(
-              child: SingleChildScrollView(child: listBody),
-            ),
+            Expanded(child: SingleChildScrollView(child: listBody)),
           ],
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       actions: [
-        TextButton(
+        V2Button(
+          label: l10n.closeButton,
+          variant: V2ButtonVariant.ghost,
+          small: true,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.closeButton),
         ),
       ],
     );
   }
-}
-
-String _initial(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return '?';
-  return trimmed.substring(0, 1).toUpperCase();
 }

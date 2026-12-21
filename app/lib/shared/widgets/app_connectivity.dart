@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/connectivity_provider.dart';
+import '../../core/formatters.dart';
+import '../../core/offline_cache.dart';
+import '../../core/offline_warmup.dart';
 import '../../core/router.dart';
 import '../../features/auth/auth_controller.dart';
 import '../../features/auth/auth_providers.dart';
@@ -11,6 +14,26 @@ import '../../features/notifications/app_notifications.dart';
 import '../../features/sales/offline_sale_queue.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'offline_banner.dart';
+import 'offline_sync_widgets.dart';
+
+/// Most recent time saved snapshots were written for the signed-in user,
+/// shown in the offline banner.
+final offlineSavedAtProvider = FutureProvider.autoDispose<DateTime?>((ref) async {
+  final userId = ref.watch(authProfileProvider)?.id;
+  if (userId == null) return null;
+  return OfflineCacheStore.latestSavedAt(userId);
+});
+
+String offlineSavedAtMessage(DateTime? at, AppLocalizations l10n) {
+  if (at == null) return l10n.offlineBanner;
+  final local = toShopTime(at);
+  final now = toShopTime(DateTime.now());
+  final sameDay =
+      local.year == now.year && local.month == now.month && local.day == now.day;
+  final time = formatShopTime(at);
+  final label = sameDay ? time : '${formatShopDate(at)}, $time';
+  return l10n.offlineShowingSavedAt(label);
+}
 
 /// App-wide glue for Release behaviour:
 /// - keeps the offline sale queue running for the signed-in user,
@@ -31,6 +54,7 @@ class _AppConnectivityFrameState extends ConsumerState<AppConnectivityFrame> {
   bool _wasOffline = false;
   bool _notificationsReady = false;
   String? _retriedForUser;
+  String? _warmedForUser;
   String? _pendingRoute;
 
   @override
@@ -81,8 +105,16 @@ class _AppConnectivityFrameState extends ConsumerState<AppConnectivityFrame> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final offline = isOfflineResults(ref.watch(connectivityProvider).value);
+    final connectivity = ref.watch(connectivityProvider).value;
+    final offline = isOfflineResults(connectivity);
+    final online = connectivity != null && !offline;
     _onConnectionChanged(offline, l10n);
+
+    ref.listen<ConnectionStatus>(connectionStatusProvider, (_, next) {
+      if (next == ConnectionStatus.connected) {
+        unawaited(ref.read(authControllerProvider).revalidateProfile());
+      }
+    });
 
     final auth = ref.watch(authControllerProvider);
     final signedIn = auth.status == AuthStatus.signedIn;
@@ -90,16 +122,24 @@ class _AppConnectivityFrameState extends ConsumerState<AppConnectivityFrame> {
     final userId = profile?.id;
 
     if (userId != null) {
-      ref.watch(offlineQueueProvider);
+      ref.watch(offlineOutboxProvider);
       if (_retriedForUser != userId) {
         _retriedForUser = userId;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          unawaited(ref.read(offlineQueueProvider.notifier).retryAll());
+          unawaited(ref.read(offlineOutboxProvider.notifier).retryAll());
         });
       }
-    } else if (_retriedForUser != null) {
-      _retriedForUser = null;
+      if (online && profile != null && _warmedForUser != userId) {
+        _warmedForUser = userId;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(warmOfflineCache(ref, profile));
+        });
+      }
+    } else {
+      if (_retriedForUser != null) _retriedForUser = null;
+      if (_warmedForUser != null) _warmedForUser = null;
     }
 
     // A notification tap that arrived before sign-in completes is opened once.
@@ -117,8 +157,17 @@ class _AppConnectivityFrameState extends ConsumerState<AppConnectivityFrame> {
         if (offline)
           SafeArea(
             bottom: false,
-            child: OfflineBanner(message: l10n.offlineBanner),
-          ),
+            child: OfflineBanner(
+              message: offlineSavedAtMessage(
+                signedIn
+                    ? ref.watch(offlineSavedAtProvider).value
+                    : null,
+                l10n,
+              ),
+            ),
+          )
+        else
+          const SafeArea(bottom: false, child: OfflineSyncStrip()),
         Expanded(child: widget.child),
       ],
     );

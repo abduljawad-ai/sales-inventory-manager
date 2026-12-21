@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/formatters.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/supabase_provider.dart';
 import '../auth/auth_providers.dart';
 
@@ -115,22 +116,29 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
 
   Future<List<UdhaarCustomer>> _fetch() async {
     final client = ref.read(supabaseProvider);
-    final results = await Future.wait<dynamic>([
-      client
-          .from('customer_balances')
-          .select('customer_id, name, phone, balance, next_reminder_date')
-          .gt('balance', 0)
-          .order('balance', ascending: false)
-          .order('name', ascending: true),
-      client
-          .from('installment_plans')
-          .select(
-            'customer_id, status, installments(due_date, amount, paid_amount)',
-          )
-          .eq('status', 'active'),
-    ]);
+    final userId = ref.read(authProfileProvider)?.id;
+    final raw = await cachedRaw(
+      userId: userId,
+      key: 'udhaar',
+      fetch: () async => Future.wait<dynamic>([
+        client
+            .from('customer_balances')
+            .select('customer_id, name, phone, balance, next_reminder_date')
+            .gt('balance', 0)
+            .order('balance', ascending: false)
+            .order('name', ascending: true),
+        client
+            .from('installment_plans')
+            .select(
+              'customer_id, status, installments(due_date, amount, paid_amount)',
+            )
+            .eq('status', 'active'),
+      ]),
+    );
+    final results = raw as List;
 
     final emiDue = <String, DateTime>{};
+    final emiUnpaid = <String, double>{};
     for (final raw in results[1] as List) {
       final plan = Map<String, dynamic>.from(raw as Map);
       final customerId = plan['customer_id'] as String?;
@@ -142,6 +150,10 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
         final amount = (item['amount'] as num?)?.toDouble() ?? 0;
         final paid = (item['paid_amount'] as num?)?.toDouble() ?? 0;
         if (paid >= amount - 0.005) continue;
+        final left = amount - paid;
+        if (left > 0) {
+          emiUnpaid[customerId] = (emiUnpaid[customerId] ?? 0) + left;
+        }
         final due = parseDateOnly(item['due_date']);
         if (due == null) continue;
         final current = emiDue[customerId];
@@ -155,10 +167,21 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
       final map = Map<String, dynamic>.from(raw as Map);
       final customer = UdhaarCustomer.fromMap(map);
       final due = emiDue[customer.id];
-      if (due == null) return customer;
       final simple = customer.nextReminderDate;
-      final earliest = simple == null || due.isBefore(simple) ? due : simple;
-      return customer.copyWith(nextDueDate: earliest);
+      final earliest = due == null
+          ? simple
+          : simple == null
+          ? due
+          : (due.isBefore(simple) ? due : simple);
+      return UdhaarCustomer(
+        id: customer.id,
+        name: customer.name,
+        phone: customer.phone,
+        balance: customer.balance,
+        nextReminderDate: simple,
+        nextDueDate: earliest,
+        installmentUnpaid: emiUnpaid[customer.id] ?? 0,
+      );
     }).toList();
   }
 
@@ -185,43 +208,79 @@ class UdhaarCustomersController extends AsyncNotifier<List<UdhaarCustomer>> {
   }
 }
 
+/// Plain-udhaar customers only (combined balance minus unpaid installments),
+/// with plain reminder dates. Used by the Udhaar page; Dashboard and Reports
+/// keep using the combined [udhaarCustomersProvider].
+final plainUdhaarCustomersProvider =
+    Provider<AsyncValue<List<UdhaarCustomer>>>((ref) {
+      final async = ref.watch(udhaarCustomersProvider);
+      return async.whenData((list) {
+        final plain = <UdhaarCustomer>[];
+        for (final c in list) {
+          final remaining = c.balance - c.installmentUnpaid;
+          if (remaining <= 0.005) continue;
+          plain.add(
+            UdhaarCustomer(
+              id: c.id,
+              name: c.name,
+              phone: c.phone,
+              balance: remaining,
+              nextReminderDate: c.nextReminderDate,
+              installmentUnpaid: c.installmentUnpaid,
+            ),
+          );
+        }
+        plain.sort((a, b) {
+          final byBalance = b.balance.compareTo(a.balance);
+          return byBalance != 0 ? byBalance : a.name.compareTo(b.name);
+        });
+        return plain;
+      });
+    });
+
 /// One customer's balance + full udhaar history (credit sales, payments and
 /// EMI plans), newest first. Refetches whenever the live customer list updates.
 final customerLedgerProvider = FutureProvider.autoDispose
     .family<CustomerLedger, String>((ref, customerId) async {
       ref.watch(udhaarCustomersProvider);
       final client = ref.watch(supabaseProvider);
+      final userId = ref.watch(authProfileProvider)?.id;
 
-      final results = await Future.wait<dynamic>([
-        client
-            .from('customer_balances')
-            .select('customer_id, name, phone, balance, next_reminder_date')
-            .eq('customer_id', customerId)
-            .maybeSingle(),
-        client
-            .from('sales')
-            .select(
-              'id, created_at, total, voided, note, next_reminder_date, '
-              'reminder_note, down_payment, payment_methods!sales_payment_method_id_fkey(name), '
-              'sale_reminder_logs(*), '
-              'sale_items(product_name, qty, unit_price, list_price)',
-            )
-            .eq('customer_id', customerId)
-            .eq('on_credit', true)
-            .order('created_at', ascending: false),
-        client
-            .from('customer_payments')
-            .select(
-              'id, created_at, paid_date, amount, note, payment_methods(name)',
-            )
-            .eq('customer_id', customerId)
-            .order('created_at', ascending: false),
-        client
-            .from('installment_plans')
-            .select('*, payment_methods(name), installments(*)')
-            .eq('customer_id', customerId)
-            .order('created_at', ascending: false),
-      ]);
+      final raw = await cachedRaw(
+        userId: userId,
+        key: 'customer_ledger_$customerId',
+        fetch: () async => Future.wait<dynamic>([
+          client
+              .from('customer_balances')
+              .select('customer_id, name, phone, balance, next_reminder_date')
+              .eq('customer_id', customerId)
+              .maybeSingle(),
+          client
+              .from('sales')
+              .select(
+                'id, created_at, total, voided, note, next_reminder_date, '
+                'reminder_note, down_payment, payment_methods!sales_payment_method_id_fkey(name), '
+                'sale_reminder_logs(*), '
+                'sale_items(product_name, qty, unit_price, list_price)',
+              )
+              .eq('customer_id', customerId)
+              .eq('on_credit', true)
+              .order('created_at', ascending: false),
+          client
+              .from('customer_payments')
+              .select(
+                'id, created_at, paid_date, amount, note, payment_methods(name)',
+              )
+              .eq('customer_id', customerId)
+              .order('created_at', ascending: false),
+          client
+              .from('installment_plans')
+              .select('*, payment_methods(name), installments(*)')
+              .eq('customer_id', customerId)
+              .order('created_at', ascending: false),
+        ]),
+      );
+      final results = raw as List;
 
       final row = results[0] as Map<String, dynamic>?;
       if (row == null) throw StateError('customer_not_found');
@@ -300,8 +359,10 @@ final customerLedgerProvider = FutureProvider.autoDispose
       }
 
       DateTime? nextDue = customer.nextReminderDate;
+      var installmentUnpaid = 0.0;
       for (final plan in plans) {
         if (!plan.isActive) continue;
+        installmentUnpaid += plan.remainingBalance;
         for (final inst in plan.installments) {
           if (inst.isPaid) continue;
           if (nextDue == null || inst.dueDate.isBefore(nextDue)) {
@@ -311,7 +372,10 @@ final customerLedgerProvider = FutureProvider.autoDispose
       }
 
       return CustomerLedger(
-        customer: customer.copyWith(nextDueDate: nextDue),
+        customer: customer.copyWith(
+          nextDueDate: nextDue,
+          installmentUnpaid: installmentUnpaid,
+        ),
         entries: entries,
         plans: plans,
       );
@@ -359,11 +423,7 @@ class UdhaarRepository {
   }) async {
     await _client.rpc(
       'extend_sale_reminder',
-      params: {
-        'p_sale_id': saleId,
-        'p_new_date': newDate,
-        'p_note': note,
-      },
+      params: {'p_sale_id': saleId, 'p_new_date': newDate, 'p_note': note},
     );
   }
 
@@ -396,3 +456,54 @@ class UdhaarRepository {
 final udhaarRepositoryProvider = Provider<UdhaarRepository>((ref) {
   return UdhaarRepository(ref.watch(supabaseProvider));
 });
+
+class RecentRepayment {
+  const RecentRepayment({
+    required this.id,
+    required this.customerName,
+    required this.methodName,
+    required this.amount,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String customerName;
+  final String methodName;
+  final double amount;
+  final DateTime createdAt;
+}
+
+/// Last 7 days of customer repayments (admin only via RLS).
+final recentRepaymentsProvider = FutureProvider<List<RecentRepayment>>((
+  ref,
+) async {
+  ref.watch(udhaarCustomersProvider);
+  ref.watch(authProfileProvider);
+  final client = ref.watch(supabaseProvider);
+  final today = shopDayRange(DateTime.now());
+  final from = today.from.subtract(const Duration(days: 6));
+  final rows = await client
+      .from('customer_payments')
+      .select('id, created_at, amount, customers(name), payment_methods(name)')
+      .gte('created_at', from.toIso8601String())
+      .order('created_at', ascending: false)
+      .limit(50);
+  return (rows as List).map((raw) {
+    final map = Map<String, dynamic>.from(raw as Map);
+    return RecentRepayment(
+      id: map['id'] as String,
+      customerName: _embeddedLabel(map['customers'], 'name'),
+      methodName: _embeddedLabel(map['payment_methods'], 'name'),
+      amount: (map['amount'] as num?)?.toDouble() ?? 0,
+      createdAt: DateTime.parse(map['created_at'] as String),
+    );
+  }).toList();
+});
+
+String _embeddedLabel(Object? value, String key) {
+  if (value is Map) return (value[key] as String?) ?? '';
+  if (value is List && value.isNotEmpty && value.first is Map) {
+    return ((value.first as Map)[key] as String?) ?? '';
+  }
+  return '';
+}
