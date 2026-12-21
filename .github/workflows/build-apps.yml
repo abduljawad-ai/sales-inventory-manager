@@ -114,6 +114,27 @@ jobs:
           Remove-Item "$release\*.lib", "$release\*.exp" -ErrorAction SilentlyContinue
           Get-ChildItem $release | Select-Object Name, Length
 
+      - name: Bundle Visual C++ runtime DLLs
+        shell: pwsh
+        run: |
+          # The app and plugins import MSVCP140/VCRUNTIME140/VCRUNTIME140_1.
+          # Ship them next to the exe so a fresh Windows PC needs no extra
+          # redistributable download.
+          $release = "build\windows\x64\runner\Release"
+          $needed = @("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+          $crt = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          foreach ($dll in $needed) {
+            $src = if ($crt -and (Test-Path (Join-Path $crt.FullName $dll))) {
+              Join-Path $crt.FullName $dll
+            } else {
+              Join-Path $env:SystemRoot "System32\$dll"
+            }
+            if (!(Test-Path $src)) { throw "Required runtime DLL not found: $src" }
+            Copy-Item $src $release -Force
+          }
+          Get-ChildItem $release -Filter "*140*.dll" | Select-Object Name, Length
+
       - name: Download Visual C++ runtime installer (fallback)
         shell: pwsh
         run: |
